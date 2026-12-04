@@ -1,11 +1,7 @@
-import type AudioPlayer from "@ts/features/playback/audio"
 import SongQueue from "@ts/features/playback/song-queue"
 import type { Song } from "@ts/features/song/model"
-import OggPlayer from "@ts/features/playback/audio/ogg"
-import YoutubePlayer from "@ts/features/playback/audio/youtube"
-import SwarmFMRadio from "@ts/features/playback/radio/swarmfm"
 import StoredValue from "@ts/utils/stored-value"
-import Neuro21Radio from "@ts/features/playback/radio/neuro-21"
+import PlayerManager, { type RadioType } from "@ts/features/playback/player-manager"
 
 type Callbacks = {
     loadedSong: (song: Song, iframe?: HTMLIFrameElement) => void
@@ -29,9 +25,7 @@ class PlaybackController {
     }
     public set volume(value: number) {
         this.volumeStore.set(value)
-        if (this.player) {
-            this.player.SetVolume(value)
-        }
+        this.audio.SetVolume(value)
 
         this.Trigger("volumeChange", value)
     }
@@ -57,70 +51,33 @@ class PlaybackController {
 
     private queue = new SongQueue()
 
-    private player?: AudioPlayer
-    private preload?: AudioPlayer
-
     private callbacks: { [K in keyof Callbacks]?: Function[] } = {}
 
-    private LoadPreloaded() {
-        this.player = this.preload
-        this.preload = undefined
+    private audio: PlayerManager
+
+    constructor() {
+        this.audio = new PlayerManager(
+            {
+                playPause: (playing) => this.Trigger("playPause", playing),
+                timeUpdate: () => this.OnTimeUpdate(),
+                ended: () => this.Next(),
+                loadedSong: (song, iframe) => this.Trigger("loadedSong", song, iframe),
+            },
+            () => this.volume,
+            () => !this.repeat,
+        )
     }
 
     private OnTimeUpdate() {
-        if (!this.player) {
+        const player = this.audio.activePlayer
+        if (!player) {
             return
         }
 
         this.Trigger("timeUpdate",
-            this.player.played,
-            this.player.duration,
+            player.played,
+            player.duration,
         )
-    }
-
-    private async UpdatePlayer(song: Song): Promise<AudioPlayer> {
-        let PlayerClass: typeof AudioPlayer
-
-        if (song.audioInfo!.type === "youtube") {
-            PlayerClass = YoutubePlayer
-        }
-        else {
-            PlayerClass = OggPlayer
-        }
-
-        if (!this.player || this.player.constructor !== PlayerClass) {
-            this.player?.Destroy()
-            // @ts-ignore
-            this.player = new PlayerClass(
-                () => this.Trigger("playPause", true),
-                () => this.Trigger("playPause", false),
-                () => this.OnTimeUpdate(),
-                () => this.Next(),
-            ) as AudioPlayer
-        }
-
-        this.preload?.Destroy()
-        this.preload = undefined
-
-        return this.player
-    }
-    private RadioPlayer(playerClass: typeof Neuro21Radio | typeof SwarmFMRadio) {
-        if (!this.player || this.player.constructor !== playerClass) {
-            this.player?.Destroy()
-            // @ts-ignore
-            this.player = new playerClass(
-                () => this.Trigger("playPause", true),
-                () => this.Trigger("playPause", false),
-                () => this.OnTimeUpdate(),
-                () => this.Next(),
-                (song) => this.Trigger("loadedSong", song, this.player!.GetIframe()),
-            ) as AudioPlayer
-        }
-
-        this.preload?.Destroy()
-        this.preload = undefined
-
-        return this.player
     }
 
     private async PlaySong(song: Song) {
@@ -129,32 +86,28 @@ class PlaybackController {
             return
         }
 
-        const player = await this.UpdatePlayer(song)
+        const player = this.audio.RequestPlayer(song)
         await player.Load(song)
         this.Trigger("loadedSong", song, player.GetIframe())
 
-        player.SetVolume(this.volume)
+        this.audio.BeginPlayback(player, song)
 
-        player.Play()
+        this.audio.Preload(this.queue.PeekNext())
     }
     private async PlaySwarmfm() {
-        const player = this.RadioPlayer(SwarmFMRadio)
+        const player = this.audio.RequestRadioPlayer("swarmfm")
         await player.Load(this.currentSong!)
 
-        player.SetVolume(this.volume)
-
-        player.Play()
+        this.audio.BeginPlayback(player, this.currentSong!)
     }
     private async PlayNeuro21() {
-        const player = this.RadioPlayer(Neuro21Radio)
+        const player = this.audio.RequestRadioPlayer("neuro21")
         await player.Load(this.currentSong!)
 
-        player.SetVolume(this.volume)
-
-        player.Play()
+        this.audio.BeginPlayback(player, this.currentSong!)
     }
 
-    public PlayRadio(type: "swarmfm" | "neuro21") {
+    public PlayRadio(type: RadioType) {
         switch (type) {
             case "swarmfm":
                 this.PlaySwarmfm()
@@ -180,15 +133,15 @@ class PlaybackController {
             this.PlaySong(this.currentSong!)
         }
         else {
-            this.player?.Play()
+            this.audio.activePlayer?.Play()
         }
 
     }
     public Pause() {
-        this.player?.Pause()
+        this.audio.Pause()
     }
     public PlayPause() {
-        if (this.player?.isPlaying) {
+        if (this.audio.activePlayer?.isPlaying) {
             this.Pause()
         } else {
             this.Play()
@@ -196,28 +149,31 @@ class PlaybackController {
     }
 
     public Seek(time: number) {
-        if (!this.player) {
+        const player = this.audio.activePlayer
+        if (!player) {
             return
         }
 
-        this.player.played = time
-        this.Trigger("timeUpdate", time, this.player.duration)
+        player.played = time
+        this.Trigger("timeUpdate", time, player.duration)
     }
     public SeekPercent(percent: number) {
-        if (!this.player) {
+        const player = this.audio.activePlayer
+        if (!player) {
             return
         }
 
-        this.player.played = this.player.duration * percent
-        this.Trigger("timeUpdate", this.player.duration * percent, this.player.duration)
+        player.played = player.duration * percent
+        this.Trigger("timeUpdate", player.duration * percent, player.duration)
     }
     public SeekSkip(relative: number) {
-        if (!this.player) {
+        const player = this.audio.activePlayer
+        if (!player) {
             return
         }
 
-        this.player.played += relative
-        this.Trigger("timeUpdate", this.player.played, this.player.duration)
+        player.played += relative
+        this.Trigger("timeUpdate", player.played, player.duration)
     }
 
     public SetShuffle(shuffle: boolean) {
@@ -228,6 +184,8 @@ class PlaybackController {
 
         this.shuffle = shuffle
         this.Trigger("shuffle", shuffle)
+
+        this.audio.Preload(this.queue.PeekNext())
     }
     public ToggleShuffle() {
         this.SetShuffle(!this.shuffle)
@@ -237,6 +195,13 @@ class PlaybackController {
 
         this.repeat = repeat
         this.Trigger("repeat", repeat)
+
+        if (repeat) {
+            this.audio.CancelPreload()
+        }
+        else {
+            this.audio.Preload(this.queue.PeekNext())
+        }
     }
     public ToggleRepeat() {
         this.SetRepeat(!this.repeat)
@@ -244,8 +209,9 @@ class PlaybackController {
 
     public async Next() {
         if (this.repeat) {
-            if (this.player) {
-                this.player.played = 0
+            const player = this.audio.activePlayer
+            if (player) {
+                player.played = 0
             }
             return
         }
@@ -256,17 +222,23 @@ class PlaybackController {
         }
         this.TriggerQueue()
 
-        if (this.preload) {
-            this.LoadPreloaded()
+        const promoted = this.audio.TryPromote(nextSong)
+        if (promoted) {
+            this.Trigger("loadedSong", nextSong, promoted.GetIframe())
+            this.audio.BeginPlayback(promoted, nextSong)
+
+            this.audio.Preload(this.queue.PeekNext())
             return
         }
 
         this.PlaySong(nextSong)
     }
     public async Previous() {
-        if (this.repeat || (this.player && this.player.played > 10)) {
-            if (this.player) {
-                this.player.played = 0
+        const player = this.audio.activePlayer
+
+        if (this.repeat || (player && player.played > 10)) {
+            if (player) {
+                player.played = 0
             }
             return
         }
@@ -289,6 +261,8 @@ class PlaybackController {
     public AddToQueue(song: Song) {
         this.queue.Add(song)
         this.TriggerQueue()
+
+        this.audio.Preload(this.queue.PeekNext())
     }
     public RemoveFromQueue(song: Song) {
         const previousSong = this.queue.currentSong
@@ -296,6 +270,9 @@ class PlaybackController {
 
         if (this.currentSong !== previousSong && this.currentSong) {
             this.PlaySong(this.currentSong)
+        }
+        else {
+            this.audio.Preload(this.queue.PeekNext())
         }
 
         this.TriggerQueue()
@@ -307,8 +284,15 @@ class PlaybackController {
         if (previousSong !== this.currentSong) {
             this.PlaySong(this.currentSong!)
         }
+        else {
+            this.audio.Preload(this.queue.PeekNext())
+        }
 
         this.TriggerQueue()
+    }
+
+    public Destroy() {
+        this.audio.Destroy()
     }
 
     public AddCallback<K extends keyof Callbacks>(event: K, callback: Callbacks[K]) {

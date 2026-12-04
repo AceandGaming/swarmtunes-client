@@ -22,6 +22,14 @@ export default class SongQueue {
         }
         return this.currentSong
     }
+    public PeekNext(): Song | undefined {
+        if (this.songs.length === 0) {
+            return undefined
+        }
+
+        const nextIndex = this.queuePointer + 1
+        return this.songs[nextIndex < this.songs.length ? nextIndex : 0]
+    }
     public Previous() {
         this.queuePointer--
         if (this.queuePointer < 0) {

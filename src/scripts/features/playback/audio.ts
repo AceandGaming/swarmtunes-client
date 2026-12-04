@@ -6,12 +6,48 @@ export default abstract class AudioPlayer {
     public abstract get duration(): number
     public abstract get isPlaying(): boolean
 
+    private active = true
+
     constructor(
-        onPlay: () => void,
-        onPause: () => void,
-        onUpdate: () => void,
-        onEnded: () => void
+        private readonly onPlay: () => void,
+        private readonly onPause: () => void,
+        private readonly onUpdate: () => void,
+        private readonly onEnded: () => void
     ) { }
+
+    public SetActive(active: boolean) {
+        this.active = active
+    }
+
+    protected TriggerPlay() {
+        if (this.active) {
+            this.onPlay()
+        }
+    }
+    protected TriggerPause() {
+        if (this.active) {
+            this.onPause()
+        }
+    }
+    protected TriggerUpdate() {
+        if (this.active) {
+            this.onUpdate()
+        }
+    }
+    protected TriggerEnded() {
+        if (this.active) {
+            this.onEnded()
+        }
+    }
+
+    public async WaitForReady(timeout: number = 15000): Promise<void> { }
+
+    /**
+     * Seconds of audio buffered ahead of the current playback position.
+     */
+    public get bufferedAhead(): number {
+        return 0
+    }
 
     public abstract Load(song: Song): Promise<void> | void
     public abstract Play(): void

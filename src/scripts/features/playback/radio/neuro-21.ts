@@ -42,10 +42,10 @@ export default class Neuro21Radio extends AudioPlayer {
 
         this.audio = new Audio()
     
-        this.audio.onplay = onPlay
-        this.audio.onpause = onPause
-        this.audio.ontimeupdate = onUpdate
-        this.audio.onended = onEnded
+        this.audio.onplay = () => this.TriggerPlay()
+        this.audio.onpause = () => this.TriggerPause()
+        this.audio.ontimeupdate = () => this.TriggerUpdate()
+        this.audio.onended = () => this.TriggerEnded()
 
         this.audio.onloadedmetadata = () => {
             onMetadata(this.CreateSong())

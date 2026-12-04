@@ -84,9 +84,9 @@ export default class SwarmFMRadio extends AudioPlayer {
             controls: false
         })
 
-        this.api.addEventListener("onplay", onPlay)
-        this.api.addEventListener("onpause", onPause)
-        this.api.addEventListener("ontimeupdate", onUpdate)
+        this.api.addEventListener("onplay", () => this.TriggerPlay())
+        this.api.addEventListener("onpause", () => this.TriggerPause())
+        this.api.addEventListener("ontimeupdate", () => this.TriggerUpdate())
         this.api.addEventListener("onmetadatachange", async (meta: SwarmFMMetadata) => {
             const current = meta.current
 

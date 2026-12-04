@@ -17,6 +17,23 @@ export default class YoutubePlayer extends AudioPlayer {
     public get isPlaying(): boolean {
         return !this.audio.paused
     }
+    public get bufferedAhead(): number {
+        const audio = this.audio
+        if (!audio) {
+            return 0
+        }
+
+        const time = audio.currentTime
+        const buffered = audio.buffered
+
+        for (let i = 0; i < buffered.length; i++) {
+            if (buffered.start(i) <= time && buffered.end(i) >= time) {
+                return Math.max(0, buffered.end(i) - time)
+            }
+        }
+
+        return 0
+    }
     public get volume(): number {
         return this.audio.volume
     }
@@ -27,23 +44,25 @@ export default class YoutubePlayer extends AudioPlayer {
 
     private audio: HTMLAudioElement
     private currentSong: Song | undefined
+    private destroyed = false
 
     constructor(onPlay: () => void, onPause: () => void, onUpdate: () => void, onEnded: () => void) {
         super(onPlay, onPause, onUpdate, onEnded)
 
         this.audio = new Audio()
+        this.audio.preload = "auto"
 
-        this.audio.onplay = onPlay
-        this.audio.onpause = onPause
-        this.audio.onended = onEnded
+        this.audio.onplay = () => this.TriggerPlay()
+        this.audio.onpause = () => this.TriggerPause()
+        this.audio.onended = () => this.TriggerEnded()
 
         this.audio.ontimeupdate = () => {
             
             if (this.currentSong && this.audio.currentTime > this.currentSong.seconds) {
-                onEnded()
+                this.TriggerEnded()
             }
 
-            onUpdate()
+            this.TriggerUpdate()
         }
     }
 
@@ -56,11 +75,45 @@ export default class YoutubePlayer extends AudioPlayer {
         const url = GetURLFromId(info.id)
         this.currentSong = song
 
+        if (this.destroyed) {
+            return
+        }
+
         this.audio.src = url
     }
 
+    public WaitForReady(timeout: number = 15000): Promise<void> {
+        const audio = this.audio
+
+        return new Promise((resolve) => {
+            if (this.destroyed || audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+                resolve()
+                return
+            }
+
+            let done = false
+            const finish = () => {
+                if (done) {
+                    return
+                }
+                done = true
+
+                clearTimeout(timer)
+                audio.removeEventListener("canplay", finish)
+                audio.removeEventListener("canplaythrough", finish)
+                audio.removeEventListener("error", finish)
+                resolve()
+            }
+            const timer = setTimeout(finish, timeout)
+
+            audio.addEventListener("canplay", finish)
+            audio.addEventListener("canplaythrough", finish)
+            audio.addEventListener("error", finish)
+        })
+    }
+
     public Play(): void {
-        if (this.audio.readyState === 4 || Device.behavesMobile) {
+        if (this.audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA || Device.behavesMobile) {
             this.audio.play()
         }
         else {
@@ -77,9 +130,14 @@ export default class YoutubePlayer extends AudioPlayer {
     }
 
     public Destroy(): void {
-        this.audio.src = ""
+        if (this.destroyed) {
+            return
+        }
+        this.destroyed = true
 
+        this.audio.src = ""
         this.audio.remove()
+
         // @ts-ignore
         this.audio = null
     }
