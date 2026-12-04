@@ -2,11 +2,11 @@ import PlaybackController from "@ts/features/playback/playback"
 import PlaylistProvider from "@ts/features/playlist/provider"
 import type { Collection } from "@ts/features/collection/model"
 import { ContextMenuGroup, type ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
-import { IconPlaylistAdd, IconPlayerPlayFilled, IconTrash } from "@tabler/icons-svelte-runes"
+import { IconPlaylistAdd, IconPlayerPlayFilled, IconTrash, IconBug } from "@tabler/icons-svelte-runes"
 import { auth } from "@ts/state/auth.svelte.ts"
 import Toasts from "@ui/toasts/state.svelte.ts"
 import { DeleteCollection } from "@ts/api/collection"
-import { ConfirmAction } from "@ui/popup/state.svelte"
+import { ConfirmAction, CopyToClipboard } from "@ui/popup/state.svelte"
 
 export function CreateCollectionContextMenu(collection: Collection): ContextMenuOption[] {
     return [
@@ -43,6 +43,12 @@ export function CreateCollectionContextMenu(collection: Collection): ContextMenu
                     Toasts.Add(`Deleted *${collection.title}*`, "success", true)
                 }
             }
+        },
+        {
+            label: "Copy ID",
+            group: ContextMenuGroup.Admin,
+            icon: IconBug,
+            Action: () => CopyToClipboard(collection.id)
         },
     ]
 }
