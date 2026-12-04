@@ -51,27 +51,43 @@
             Segment().nodes.push({ type: "emote", emote })
         }
 
+        
         for (let i = 0; i < content.length; i++) {
             const char = content[i]
+            const prev = content[i - 1]
+            const next = content[i + 1]
 
-            if (char === "*" && type !== "italic") {
-                Pop()
-                type = type === "plain" ? "bold" : "plain"
-                continue
+            const isWordBoundaryBefore = i === 0 || /\s/.test(prev)
+            const isWordBoundaryAfter = i === content.length - 1 || /\s/.test(next)
+
+            if (char === "*" && type !== "italic" && isWordBoundaryBefore) {
+                const end = content.indexOf("*", i + 1)
+
+                if (end !== -1 && end > i + 1 && (end === content.length - 1 || /\s/.test(content[end + 1]))) {
+                    Pop()
+                    type = type === "plain" ? "bold" : "plain"
+                    continue
+                }
             }
-            if (char === "_" && type !== "bold") {
-                Pop()
-                type = type === "plain" ? "italic" : "plain"
-                continue
+
+            if (char === "_" && type !== "bold" && isWordBoundaryBefore) {
+                const end = content.indexOf("_", i + 1)
+
+                if (end !== -1 && end > i + 1 && (end === content.length - 1 || /\s/.test(content[end + 1]))) {
+                    Pop()
+                    type = type === "plain" ? "italic" : "plain"
+                    continue
+                }
             }
-            if (char === ":" && (i === 0 || /\s/.test(content[i - 1]))) {
+
+            if (char === ":" && isWordBoundaryBefore) {
                 let end = i + 1
                 while (end < content.length && !/\s/.test(content[end])) {
                     end++
                 }
 
                 const emote = GetEmoteByName(content.slice(i + 1, end))
-                if (emote) {
+                if (emote && end > i + 2) {
                     PushEmote(emote)
                     i = end - 1
                     continue
@@ -80,6 +96,7 @@
 
             buffer += char
         }
+
 
         Pop()
 
