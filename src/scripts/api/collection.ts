@@ -1,5 +1,5 @@
 import { Collection } from "@ts/features/collection/model"
-import { Get, Post } from "./network"
+import { Delete, Get, Post } from "./network"
 
 type CollectionType = "setlist" | "collection"
 
@@ -39,4 +39,8 @@ export async function GetSongsOfCollection(id: id): Promise<id[]> {
 export async function SearchSongsOfCollection(id: id, query: string): Promise<id[]> {
     const json = await Get(`/collections/${id}/search?q=${query}`)
     return json
+}
+
+export async function DeleteCollection(id: id): Promise<void> {
+    await Delete(`/collections/${id}`)
 }

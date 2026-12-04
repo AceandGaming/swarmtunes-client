@@ -2,9 +2,11 @@ import PlaybackController from "@ts/features/playback/playback"
 import PlaylistProvider from "@ts/features/playlist/provider"
 import type { Collection } from "@ts/features/collection/model"
 import { ContextMenuGroup, type ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
-import { IconPlaylistAdd, IconPlayerPlayFilled } from "@tabler/icons-svelte-runes"
+import { IconPlaylistAdd, IconPlayerPlayFilled, IconTrash } from "@tabler/icons-svelte-runes"
 import { auth } from "@ts/state/auth.svelte.ts"
 import Toasts from "@ui/toasts/state.svelte.ts"
+import { DeleteCollection } from "@ts/api/collection"
+import { ConfirmAction } from "@ui/popup/state.svelte"
 
 export function CreateCollectionContextMenu(collection: Collection): ContextMenuOption[] {
     return [
@@ -29,6 +31,18 @@ export function CreateCollectionContextMenu(collection: Collection): ContextMenu
                 }
             },
             visible: auth.loggedIn
-        }
+        },
+        {
+            label: "Delete",
+            group: ContextMenuGroup.Admin,
+            icon: IconTrash,
+            Action: async () => {
+                const confirmed = await ConfirmAction("Are you sure you want to delete this collection?")
+                if (confirmed) {
+                    await DeleteCollection(collection.id)
+                    Toasts.Add(`Deleted *${collection.title}*`, "success", true)
+                }
+            }
+        },
     ]
 }

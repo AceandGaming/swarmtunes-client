@@ -36,7 +36,11 @@ export default class ContextMenu {
             return
         }
         state.visible = true
-        state.options = [...options].sort((a, b) => (a.group ?? 0) - (b.group ?? 0)).filter(o => o.group !== ContextMenuGroup.Admin || auth.admin)
+        state.options = (
+            [...options]
+            .sort((a, b) => (a.group ?? 0) - (b.group ?? 0))
+            .filter(o => o.group !== ContextMenuGroup.Admin || auth.admin)
+        )
         state.x = x
         state.y = y
     }
