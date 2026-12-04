@@ -57,6 +57,12 @@ async function Update() {
     await relaunch();
 }
 
+window.Debug = async () => {
+    const debug = await import("./debug/index");
+
+    debug.ImportDebug();
+};
+
 if (isTauri() && platform() == "windows") {
     Update()
 }

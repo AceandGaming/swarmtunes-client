@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
             alias: {
                 '@ts': path.resolve(__dirname, 'src/scripts'),
                 '@ui': path.resolve(__dirname, 'src/ui'),
+                '@debug': path.resolve(__dirname, 'src/debug'),
                 '@css': path.resolve(__dirname, 'src/styles'),
                 '@assets': path.resolve(__dirname, 'src/assets'),
             },

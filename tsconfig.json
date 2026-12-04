@@ -21,6 +21,9 @@
       "@ui/*": [
         "src/ui/*"
       ],
+      "@debug/*": [
+        "src/debug/*"
+      ],
       "@assets/*": [
         "src/assets/*"
       ]

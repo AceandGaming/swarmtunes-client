@@ -11,4 +11,8 @@ declare global {
 
     var YT: any
     var onYouTubeIframeAPIReady: () => void
+
+    interface Window {
+        Debug: () => Promise<void>;
+    }
 }
