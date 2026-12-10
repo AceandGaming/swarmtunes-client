@@ -76,7 +76,6 @@ export class Playlist {
 
         const items = await GetItemsOfPlaylist(this.id)
         this.items = items.map((item) => ({ song: item.songId, dateAdded: new Date(item.dateAdded) }))
-        this.items.sort((a, b) => a.dateAdded.getTime() - b.dateAdded.getTime())
 
         this._loaded = true
     }

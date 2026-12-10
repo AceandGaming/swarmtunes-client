@@ -6,7 +6,7 @@ export async function GetPlaylist(id: id): Promise<Playlist> {
     return Playlist.FromDict(json)
 }
 export async function GetPlaylists(ids?: id[]): Promise<Playlist[]> {
-    if (!ids) {
+    if (ids === undefined) {
         const json = await Get(`/playlists/`)
         return json.map(Playlist.FromDict)
     }

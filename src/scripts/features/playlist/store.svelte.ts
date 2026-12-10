@@ -4,33 +4,54 @@ import "@ts/state/session.svelte.ts"
 
 class PlaylistStore {
     private playlists = new SvelteMap<string, Playlist>()
-    private playlistArray = $derived(Array.from(this.playlists.values()))
+    private playlistOrder: string[] = $state([])
+
+    private playlistArray = $derived(
+        this.playlistOrder
+            .map(id => this.playlists.get(id))
+            .filter((playlist): playlist is Playlist => playlist !== undefined)
+    )
 
     public Init(playlists: Playlist[]) {
+        this.Clear()
+
         for (const playlist of playlists) {
             this.playlists.set(playlist.id, playlist)
+            this.playlistOrder.push(playlist.id)
         }
     }
+
     public Clear() {
         this.playlists.clear()
+        this.playlistOrder = []
     }
 
     public Get(id: id) {
         return this.playlists.get(id)
     }
+
     public GetMany(ids: id[]) {
-        return ids.map(id => this.Get(id)).filter(playlist => playlist !== undefined)
+        return ids.map(id => this.Get(id))
+            .filter(playlist => playlist !== undefined)
     }
+
     public GetAll() {
         return this.playlistArray
     }
 
-
     public Set(id: id, playlist: Playlist) {
+        if (!this.playlists.has(id)) {
+            this.playlistOrder.push(id)
+        }
+
         this.playlists.set(id, playlist)
     }
+
     public Delete(id: id) {
         this.playlists.delete(id)
+        this.playlistOrder = this.playlistOrder.filter(
+            playlistId => playlistId !== id
+        )
     }
 
     public async AddSongsToPlaylist(id: id, songIds: id[]) {
@@ -45,6 +66,7 @@ class PlaylistStore {
         for (const songId of songIds) {
             playlist.AddSong(songId)
         }
+
         this.Set(id, playlist)
     }
 
@@ -60,9 +82,11 @@ class PlaylistStore {
         for (const songId of songIds) {
             playlist.RemoveSong(songId)
         }
+
         this.Set(id, playlist)
     }
 }
+
 
 const playlistStore = new PlaylistStore()
 export default playlistStore
