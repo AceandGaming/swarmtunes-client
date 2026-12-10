@@ -5,7 +5,21 @@
     import { ShowLogin, CreatePlaylist } from "@ui/popup/state.svelte.ts"
     import { session } from "@ts/state/session.svelte.ts";
     import ErrorScreen from "@ui/components/error-screen.svelte"
+    import type { Playlist } from "@ts/features/playlist/model"
 
+    let order = $state("userOrder")
+
+    const items: Playlist[] = $derived.by(() => {
+        const playlists = [...PlaylistStore.GetAll()]
+
+        if (order === "title") {
+            playlists.sort((a, b) => a.displayTitle.localeCompare(b.displayTitle))
+        } else if (order === "dateCreated") {
+            playlists.sort((a, b) => a.dateCreated.getTime() - b.dateCreated.getTime())
+        }
+        
+        return playlists
+    })
 </script>
 
 <div id="playlists-tab">
@@ -13,8 +27,16 @@
         {#if session.loading}
             <div class="loading-text"></div>
         {:else}
-            <button onclick={() => CreatePlaylist()}>Create Playlist</button>
-            <ItemCards items={PlaylistStore.GetAll()} grid={true} />
+            <div class="buttons">
+                <button onclick={() => CreatePlaylist()}>Create Playlist</button>
+                <select bind:value={order} >
+                    <option value="userOrder">Default</option>
+                    <option value="title">Title</option>
+                    <option value="dateCreated">Date Created</option>
+                </select>
+            </div>
+            
+            <ItemCards {items} grid={true} />
         {/if}
     {:else}
         <ErrorScreen title="Login Required" >
