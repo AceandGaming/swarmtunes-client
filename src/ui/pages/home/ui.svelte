@@ -69,17 +69,17 @@
             <div class="recent">
                 <div class="box">
                     <div class="text">
-                        <h2>Recent Setlist</h2>
-                        <Link class="sub-text" href="setlists">More Setlists</Link>
+                        <h2>Recent Release</h2>
+                        <Link class="sub-text" href="setlists">View Setlists</Link>
                     </div>
                     <div class="recent-setlist">
-                        {#await setlists}
+                        {#await Promise.all([setlists, originals])}
                             <Cover />
                             <div class="info">
                                 <div class="loading-text"></div>
                             </div>
-                        {:then setlists}
-                            {const recent = setlists[0]}
+                        {:then [setlists, originals]}
+                            {const recent = setlists[0].date! > originals[0].date! ? setlists[0] : originals[0]}
                             <Cover item={recent} />
                             <div class="info">
                                 {#if recent}
