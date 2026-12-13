@@ -56,7 +56,7 @@
     >
         <IconArrowsSort size={16} />
         <span class="value">{selected?.label ?? "Sort"}</span>
-        <IconChevronDown size={14} class="chevron" />
+        <span class="chevron"><IconChevronDown size={14} /></span>
     </button>
 
     <menu
@@ -126,6 +126,7 @@
     }
     .sort-button .chevron {
         flex: 0 0 auto;
+        display: flex;
         color: var(--colour-text-muted);
         transition: transform 0.2s ease;
     }
