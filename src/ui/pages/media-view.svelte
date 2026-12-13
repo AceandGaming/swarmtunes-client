@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2 } from "@tabler/icons-svelte-runes"
+    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2, IconInfoCircle } from "@tabler/icons-svelte-runes"
     import { Song } from "@ts/features/song/model"
     import SongList from "@ui/components/item-list.svelte"
     import Cover from "@ui/components/cover.svelte"
@@ -187,6 +187,13 @@
         </nav>
         <button class="close icon-button" onclick={() => Ui.media.Hide()}><IconX size="unset" /></button>
     </header>
+    {#if media instanceof Playlist && order !== "userOrder"}
+        <div class="reorder-notice">
+            <IconInfoCircle size={16} />
+            <span>Reordering is only available when sorted by <strong>Default</strong>.</span>
+            <button class="no-defaults" onclick={() => order = "userOrder"}>Switch to Default</button>
+        </div>
+    {/if}
     <div class="content">
         {#if loading}
             <div class="loading-text"></div>
@@ -333,6 +340,42 @@
         display: none;
     }
 
+    .reorder-notice {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        margin: 12px 20px 0;
+        padding: 8px 12px;
+
+        border: 1px solid var(--colour-border);
+        border-radius: 10px;
+        background-color: var(--colour-surface-raised);
+
+        color: var(--colour-text-muted);
+        font-size: 0.8rem;
+    }
+    .reorder-notice :global(svg) {
+        flex: 0 0 auto;
+        color: var(--colour-icon);
+    }
+    .reorder-notice strong {
+        color: var(--colour-text);
+        font-weight: 600;
+    }
+    .reorder-notice button {
+        flex: 0 0 auto;
+
+        margin-left: auto;
+        padding: 4px 10px;
+
+        border: 1px solid var(--colour-border);
+        border-radius: 999px;
+        background-color: var(--colour-surface-alt);
+
+        font-size: 0.8rem;
+    }
+
     .content {
         padding: 20px;
     }
@@ -358,6 +401,10 @@
         button.close {
             right: 10px;
             width: 35px;
+        }
+        .reorder-notice {
+            flex-wrap: wrap;
+            margin: 10px 5px 0;
         }
         .content {
             padding: 10px 5px;
