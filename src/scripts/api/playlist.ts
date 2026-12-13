@@ -1,5 +1,5 @@
 import { Playlist } from "@ts/features/playlist/model"
-import { Get, Post, Patch, Delete } from "./network"
+import { Get, Post, Patch, Delete, Put } from "./network"
 
 export async function GetPlaylist(id: id): Promise<Playlist> {
     const json = await Get(`/playlists/${id}`)
@@ -47,4 +47,10 @@ export async function RenamePlaylist(id: id, title: string) {
 }
 export async function DeletePlaylist(id: id) {
     await Delete(`/playlists/${id}`)
+}
+export async function ReorderPlaylistSongs(id: id, newOrder: id[]) {
+    await Put(`/playlists/${id}/songs/order`, { order: newOrder })
+}
+export async function ReorderPlaylists(newOrder: id[]) {
+    await Put(`/playlists/order`, { order: newOrder })
 }

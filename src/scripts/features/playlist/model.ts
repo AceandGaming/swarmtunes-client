@@ -50,7 +50,7 @@ export class Playlist {
         public readonly type: PlaylistType,
         private readonly _songCount: number,
         public readonly seconds: number,
-        private items?: { song: id, dateAdded: Date }[],
+        public items?: { song: id, dateAdded: Date }[],
         private _loaded: boolean = false
     ) { }
 

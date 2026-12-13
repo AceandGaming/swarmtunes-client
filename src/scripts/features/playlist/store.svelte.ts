@@ -85,6 +85,24 @@ class PlaylistStore {
 
         this.Set(id, playlist)
     }
+
+    public async ReorderPlaylist(id: id, newOrder: id[]) {
+        const playlist = this.Get(id)
+        if (!playlist) {
+            console.error("Playlist not found", id)
+            return
+        }
+
+        await playlist.LoadSongs()
+
+        playlist.items!.sort((a, b) => newOrder.indexOf(a.song) - newOrder.indexOf(b.song))
+
+        return playlist
+    }
+
+     public async ReorderPlaylists(newOrder: id[]) {
+        this.playlistOrder = newOrder
+    }
 }
 
 

@@ -20,10 +20,15 @@
     let loading = $state(true)
 
     let songs: Song[] = $state([])
+    $inspect(songs)
     let media = $derived(Ui.media.current)
 
     let query: string = $state("")
     let currentSongs: Song[] = $state([])
+
+    let order: string = $state("userOrder")
+
+    let canReorder = $derived(media instanceof Playlist && query.length === 0 && order == "userOrder")
 
     async function SearchSongs(query: string) {
         if (media instanceof Song) {
@@ -42,7 +47,19 @@
     $effect(() => {
         query;
         if (query.length === 0) {
-            currentSongs = songs
+            const songsCopy = songs.slice()
+            
+            if (order === "title") {
+                songsCopy.sort((a, b) => a.title.localeCompare(b.title))
+            } 
+            else if (order === "date") {
+                songsCopy.sort((a, b) => b.dateReleased.getTime() - a.dateReleased.getTime())
+            } 
+            else if (order === "duration") {
+                songsCopy.sort((a, b) => b.seconds - a.seconds)
+            }
+
+            currentSongs = songsCopy
         }
         else {
             const timeout = setTimeout(() => {
@@ -80,7 +97,6 @@
         PlaybackController.Play({songs})
     }
 
-
     function CreatePlaylistItemContextMenu(song: Song) {
         const menu = CreateSongContextMenu(song)
         menu.push({
@@ -101,6 +117,13 @@
             }
         })
         return menu
+    }
+
+    function OnReorder(newOrder: Song[]) {
+        if (!(media instanceof Playlist)) {
+            return
+        }
+        PlaylistProvider.ReorderPlaylist(media.id, newOrder.map(song => song.id))
     }
 </script>
 
@@ -124,6 +147,15 @@
         <nav>
             <button class="icon-button play-button" onclick={OnCoverClick}><IconPlayerPlayFilled size=40 /></button>
             <input class="search" bind:value={query} placeholder="Search" type="text">
+            <select bind:value={order} >
+                <option value="userOrder">Default</option>
+                <option value="title">Title</option>
+                <option value="date">Date Released</option>
+                <!-- {#if media instanceof Playlist}
+                   <option value="dateAdded">Date Added</option>
+                {/if} -->
+                <option value="duration">Duration</option>
+            </select>
             {#if media instanceof Playlist}
                 {const downloading = $derived(Downloading())}
                 {#key downloading}
@@ -158,7 +190,13 @@
         {#if loading}
             <div class="loading-text"></div>
         {:else}
-            <SongList items={currentSongs} onItemClick={OnItemClick} contextMenu={media instanceof Playlist ? CreatePlaylistItemContextMenu : CreateSongContextMenu }/>
+            <SongList 
+                items={currentSongs} 
+                onItemClick={OnItemClick} 
+                contextMenu={media instanceof Playlist ? CreatePlaylistItemContextMenu : CreateSongContextMenu }
+                onReorder={canReorder ? OnReorder : undefined}
+                animate={canReorder}
+            />
         {/if}
     </div>
 </div>

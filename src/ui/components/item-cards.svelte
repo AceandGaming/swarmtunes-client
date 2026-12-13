@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="T extends Item">
     import { Collection } from "@ts/features/collection/model"
     import { Playlist } from "@ts/features/playlist/model"
     import { Song } from "@ts/features/song/model"
@@ -13,15 +13,69 @@
     import { CreatePlaylistContextMenu } from "@ts/features/playlist/context-menu"
     import { Interaction } from "@ts/utils/interaction"
     import Markup from "@ui/components/markup.svelte"
+    import type Sortable from "sortablejs"
 
-    type item = Song | Collection | Playlist
+    type Item = Song | Collection | Playlist
 
-    let { items, grid = false}: {items: item[], grid?: boolean} = $props()
+    type Props<T extends Item> = {
+        items: T[], 
+        grid?: boolean, 
+        onReorder?: (items: T[]) => void
+    }
 
-    function OnCardClick(item: item) {
+    let { 
+        items = $bindable(), 
+        grid = false, 
+        onReorder
+    }: Props<T> = $props()
+
+    let element: HTMLElement
+
+    let sortable: Sortable | undefined
+    let creatingSortable = false
+
+    let draggable = $derived(onReorder !== undefined)
+    let itemLookup = $derived(new Map(items.map(item => [item.id, item])))
+
+    async function CreateSortable() {
+        if (!draggable || sortable || creatingSortable) {
+            return
+        }
+
+        creatingSortable = true
+        try {
+            const Sortable = (await import("sortablejs")).default
+
+            sortable = new Sortable(element, {
+                animation: 150,
+                disabled: !draggable,
+                onUpdate: (e) => {
+                    const ids = [...e.to.children]
+                        .filter(el => el !== e.clone)
+                        .map(el => (el as HTMLElement).dataset.id)
+                        .filter(id => id !== undefined)
+
+                    items = ids
+                        .map(id => itemLookup.get(id))
+                        .filter(item => item !== undefined)
+
+                    onReorder?.(items)
+                }
+            })
+        } finally {
+            creatingSortable = false
+        }
+    }
+
+    $effect(() => {
+        CreateSortable()
+        sortable?.option("disabled", !draggable)
+    })
+
+    function OnCardClick(item: T) {
         Ui.media.Show(item)
     }
-    function ShowContextMenu(event: PointerEvent, item: item) {
+    function ShowContextMenu(event: PointerEvent, item: T) {
         let menu
         if (item instanceof Song) {
             menu = CreateSongContextMenu(item)
@@ -38,7 +92,7 @@
     }
 </script>
 
-{#snippet Card(item: item)}
+{#snippet Card(item: T)}
     {let colour: Color | undefined = $state()}
     {let colourCss = $derived.by(() => {
         if (!colour) {
@@ -51,6 +105,7 @@
     <div 
         class="card" 
         style:--colour={colourCss}
+        data-id={item.id}
 
         {@attach Interaction({ 
             onContextMenu: (e) => ShowContextMenu(e, item),
@@ -70,8 +125,9 @@
 <div 
     class="item-cards"
     class:grid
+    bind:this={element}
 >
-    {#each items as item}
+    {#each items as item (item.id)}
         {@render Card(item)}
     {/each}
 </div>

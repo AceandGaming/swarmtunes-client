@@ -6,20 +6,30 @@
     import { session } from "@ts/state/session.svelte.ts";
     import ErrorScreen from "@ui/components/error-screen.svelte"
     import type { Playlist } from "@ts/features/playlist/model"
+    import PlaylistProvider from "@ts/features/playlist/provider"
 
     let order = $state("userOrder")
+    let canReorder = $derived(order == "userOrder")
 
     const items: Playlist[] = $derived.by(() => {
         const playlists = [...PlaylistStore.GetAll()]
 
         if (order === "title") {
-            playlists.sort((a, b) => a.displayTitle.localeCompare(b.displayTitle))
-        } else if (order === "dateCreated") {
-            playlists.sort((a, b) => a.dateCreated.getTime() - b.dateCreated.getTime())
+            playlists.sort((a, b) => a.title.localeCompare(b.title))
+        } 
+        else if (order === "date") {
+            playlists.sort((a, b) => b.dateCreated.getTime() - a.dateCreated.getTime())
+        } 
+        else if (order === "duration") {
+            playlists.sort((a, b) => b.seconds - a.seconds)
         }
         
         return playlists
     })
+
+    async function OnReorder(newOrder: Playlist[]) {
+        PlaylistProvider.ReorderPlaylists(newOrder.map(p => p.id))
+    }
 </script>
 
 <div id="playlists-tab">
@@ -32,11 +42,12 @@
                 <select bind:value={order} >
                     <option value="userOrder">Default</option>
                     <option value="title">Title</option>
-                    <option value="dateCreated">Date Created</option>
+                    <option value="date">Date Created</option>
+                    <option value="duration">Duration</option>
                 </select>
             </div>
             
-            <ItemCards {items} grid={true} />
+            <ItemCards {items} grid={true} onReorder={canReorder ? OnReorder : undefined} />
         {/if}
     {:else}
         <ErrorScreen title="Login Required" >
