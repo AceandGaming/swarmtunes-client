@@ -16,11 +16,18 @@
     import { SearchItemsOfPlaylist } from "@ts/api/playlist.ts"
     import { Collection } from "@ts/features/collection/model.ts"
     import SongProvider from "@ts/features/song/provider.ts"
+    import SortMenu from "@ui/components/sort-menu.svelte"
+
+    const sortOptions = [
+        { value: "userOrder", label: "Default" },
+        { value: "title", label: "Title" },
+        { value: "date", label: "Date Released" },
+        { value: "duration", label: "Duration" },
+    ]
 
     let loading = $state(true)
 
     let songs: Song[] = $state([])
-    $inspect(songs)
     let media = $derived(Ui.media.current)
 
     let query: string = $state("")
@@ -147,15 +154,9 @@
         <nav>
             <button class="icon-button play-button" onclick={OnCoverClick}><IconPlayerPlayFilled size=40 /></button>
             <input class="search" bind:value={query} placeholder="Search" type="text">
-            <select bind:value={order} >
-                <option value="userOrder">Default</option>
-                <option value="title">Title</option>
-                <option value="date">Date Released</option>
-                <!-- {#if media instanceof Playlist}
-                   <option value="dateAdded">Date Added</option>
-                {/if} -->
-                <option value="duration">Duration</option>
-            </select>
+            <div class="sort-control">
+                <SortMenu bind:value={order} options={sortOptions} />
+            </div>
             {#if media instanceof Playlist}
                 {const downloading = $derived(Downloading())}
                 {#key downloading}
@@ -324,6 +325,9 @@
     }
     header > nav .search:focus {
         filter: opacity(1);
+    }
+    header > nav .sort-control {
+        margin-left: auto;
     }
     header > nav .play-button {
         display: none;

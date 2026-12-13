@@ -7,6 +7,14 @@
     import ErrorScreen from "@ui/components/error-screen.svelte"
     import type { Playlist } from "@ts/features/playlist/model"
     import PlaylistProvider from "@ts/features/playlist/provider"
+    import SortMenu from "@ui/components/sort-menu.svelte"
+
+    const sortOptions = [
+        { value: "userOrder", label: "Default" },
+        { value: "title", label: "Title" },
+        { value: "date", label: "Date Created" },
+        { value: "duration", label: "Duration" },
+    ]
 
     let order = $state("userOrder")
     let canReorder = $derived(order == "userOrder")
@@ -39,12 +47,7 @@
         {:else}
             <div class="buttons">
                 <button onclick={() => CreatePlaylist()}>Create Playlist</button>
-                <select bind:value={order} >
-                    <option value="userOrder">Default</option>
-                    <option value="title">Title</option>
-                    <option value="date">Date Created</option>
-                    <option value="duration">Duration</option>
-                </select>
+                <SortMenu bind:value={order} options={sortOptions} />
             </div>
             
             <ItemCards {items} grid={true} onReorder={canReorder ? OnReorder : undefined} />
@@ -64,9 +67,16 @@
         overflow-y: auto;
     }
 
-    button {
-        width: 140px;
+    .buttons {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+
         margin-bottom: 20px;
+    }
+    .buttons > button {
+        width: 140px;
     }
 
     .loading-text {
@@ -77,8 +87,7 @@
         #playlists-tab {
             padding: 10px;
         }
-        button {
-            margin: 20px auto;
+        .buttons > button {
             padding: 5px 8px;
         }
     }
