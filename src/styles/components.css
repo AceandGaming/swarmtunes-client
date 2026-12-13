@@ -92,6 +92,7 @@ select {
     background-color: var(--colour-surface-alt);
     color: var(--text-colour);
     padding: 5px 10px;
+    font-size: 1rem;
 }
 
 p {

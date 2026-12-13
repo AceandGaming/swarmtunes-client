@@ -7,7 +7,8 @@
     import ErrorScreen from "@ui/components/error-screen.svelte"
     import type { Playlist } from "@ts/features/playlist/model"
     import PlaylistProvider from "@ts/features/playlist/provider"
-    import SortMenu from "@ui/components/sort-menu.svelte"
+    import { IconArrowsSort } from "@tabler/icons-svelte-runes"
+    import SelectMenu from "@ui/components/select-menu.svelte"
 
     const sortOptions = [
         { value: "userOrder", label: "Default" },
@@ -47,7 +48,7 @@
         {:else}
             <div class="buttons">
                 <button onclick={() => CreatePlaylist()}>Create Playlist</button>
-                <SortMenu bind:value={order} options={sortOptions} />
+                <SelectMenu bind:value={order} options={sortOptions} icon={IconArrowsSort} placeholder="Sort"/>
             </div>
             
             <ItemCards {items} grid={true} onReorder={canReorder ? OnReorder : undefined} />

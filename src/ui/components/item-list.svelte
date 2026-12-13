@@ -4,7 +4,7 @@
     import { Song } from "@ts/features/song/model"
     import Cover from "@ui/components/cover.svelte"
     import { flipNoScale, FormatDuration } from "@ts/utils/misc"
-    import { IconDotsVertical, IconCircleArrowDownFilled as IconDown, IconHeart, IconHeartFilled, IconBaselineDensitySmall as IconGripVertical } from "@tabler/icons-svelte-runes"
+    import { IconDotsVertical, IconCircleArrowDownFilled as IconDown, IconHeart, IconHeartFilled, IconMenu2 as IconGripVertical } from "@tabler/icons-svelte-runes"
     import { Interaction } from "@ts/utils/interaction"
     import { GetDownloads } from "@ts/features/song/downloads.svelte.ts"
     import type Sortable from "sortablejs"
@@ -58,7 +58,7 @@
         const Sortable = (await import("sortablejs")).default
 
         sortable = new Sortable(element, {
-            animation: animate ? 150 : 0,
+            animation: Device.behavesMobile ? 0 : 150,
             disabled: !draggable,
             handle: Device.behavesMobile ? ".drag-handle" : "",
             onUpdate: (e) => {
@@ -77,10 +77,9 @@
     }
 
     $effect(() => {
-        //CreateSortable()
+        CreateSortable()
 
         sortable?.option("disabled", !draggable)
-        sortable?.option("animation", animate ? 150 : 0)
         sortable?.option("handle", Device.behavesMobile ? ".drag-handle" : "")
     })
 </script>
@@ -154,7 +153,7 @@
                     title="Drag to reorder"
                     aria-label="Drag to reorder"
                 >
-                    <IconGripVertical />
+                    <IconGripVertical size={18} />
                 </button>
             {/if}
 

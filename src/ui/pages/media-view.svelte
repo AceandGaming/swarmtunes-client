@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2 } from "@tabler/icons-svelte-runes"
+    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2, IconArrowsSort } from "@tabler/icons-svelte-runes"
     import { Song } from "@ts/features/song/model"
     import SongList from "@ui/components/item-list.svelte"
     import Cover from "@ui/components/cover.svelte"
@@ -16,8 +16,7 @@
     import { SearchItemsOfPlaylist } from "@ts/api/playlist.ts"
     import { Collection } from "@ts/features/collection/model.ts"
     import SongProvider from "@ts/features/song/provider.ts"
-    import SortMenu from "@ui/components/sort-menu.svelte"
-    import Device from "@ts/environment/device.svelte.ts"
+    import SelectMenu from "@ui/components/select-menu.svelte"
 
     const sortOptions = [
         { value: "userOrder", label: "Default" },
@@ -183,7 +182,7 @@
                 {/key}
             {/if}
             <div class="sort-control">
-                <SortMenu bind:value={order} options={sortOptions} iconOnly={Device.looksMobile} />
+                <SelectMenu bind:value={order} options={sortOptions} icon={IconArrowsSort} placeholder="Sort" />
             </div>
         </nav>
         <button class="close icon-button" onclick={() => Ui.media.Hide()}><IconX size="unset" /></button>
@@ -197,7 +196,6 @@
                 onItemClick={OnItemClick} 
                 contextMenu={media instanceof Playlist ? CreatePlaylistItemContextMenu : CreateSongContextMenu }
                 onReorder={canReorder ? OnReorder : undefined}
-                animate={!Device.behavesMobile}
             />
         {/if}
     </div>

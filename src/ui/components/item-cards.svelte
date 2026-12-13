@@ -15,6 +15,7 @@
     import { flipNoScale } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
     import type Sortable from "sortablejs"
+    import Device from "@ts/environment/device.svelte"
 
     type Item = Song | Collection | Playlist
 
@@ -22,12 +23,14 @@
         items: T[], 
         grid?: boolean, 
         onReorder?: (items: T[]) => void
+        animate?: boolean
     }
 
     let { 
         items = $bindable(), 
         grid = false, 
-        onReorder
+        onReorder,
+        animate = false
     }: Props<T> = $props()
 
     let element: HTMLElement
@@ -36,7 +39,7 @@
     let creatingSortable = false
 
     let draggable = $derived(onReorder !== undefined)
-    let toggledFlip = $derived(draggable ? flipNoScale : () => ({ duration: 0 }))
+    let toggledFlip = $derived(animate ? flipNoScale : () => ({ duration: 0 }))
     let itemLookup = $derived(new Map(items.map(item => [item.id, item])))
 
     async function CreateSortable() {
@@ -49,7 +52,7 @@
             const Sortable = (await import("sortablejs")).default
 
             sortable = new Sortable(element, {
-                animation: 150,
+                animation: Device.behavesMobile ? 0 : 150,
                 disabled: !draggable,
                 onUpdate: (e) => {
                     const ids = [...e.to.children]
