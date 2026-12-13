@@ -154,9 +154,6 @@
         <nav>
             <button class="icon-button play-button" onclick={OnCoverClick}><IconPlayerPlayFilled size=40 /></button>
             <input class="search" bind:value={query} placeholder="Search" type="text">
-            <div class="sort-control">
-                <SortMenu bind:value={order} options={sortOptions} />
-            </div>
             {#if media instanceof Playlist}
                 {const downloading = $derived(Downloading())}
                 {#key downloading}
@@ -184,6 +181,9 @@
                     {/await}
                 {/key}
             {/if}
+            <div class="sort-control">
+                <SortMenu bind:value={order} options={sortOptions} />
+            </div>
         </nav>
         <button class="close icon-button" onclick={() => Ui.media.Hide()}><IconX size="unset" /></button>
     </header>
