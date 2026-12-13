@@ -1,6 +1,6 @@
 import { Playlist } from "@ts/features/playlist/model"
 import PlaylistStore from "@ts/features/playlist/store.svelte.ts"
-import { GetPlaylist, AddSongsToPlaylist, RemoveSongsFromPlaylist, RenamePlaylist, DeletePlaylist, CreatePlaylist, GetPlaylists } from "@ts/api/playlist"
+import { GetPlaylist, AddSongsToPlaylist, RemoveSongsFromPlaylist, RenamePlaylist, DeletePlaylist, CreatePlaylist, GetPlaylists, ReorderPlaylistSongs, ReorderPlaylists } from "@ts/api/playlist"
 import { GetPlaylistsWithSong } from "@ts/api/song"
 
 export default class PlaylistProvider {
@@ -77,6 +77,11 @@ export default class PlaylistProvider {
         return playlist
     }
 
+    public static async ReorderPlaylist(id: id, newOrder: id[]) {
+        await ReorderPlaylistSongs(id, newOrder)
+        await PlaylistStore.ReorderPlaylist(id, newOrder)
+    }
+
     public static async GetWithSong(songId: id) {
         const playlists = PlaylistStore.GetAll()
     
@@ -88,5 +93,10 @@ export default class PlaylistProvider {
             const ids = await GetPlaylistsWithSong(songId)
             return playlists.filter(playlist => ids.includes(playlist.id))
         }
+    }
+
+    public static async ReorderPlaylists(newOrder: id[]) {
+        await ReorderPlaylists(newOrder)
+        await PlaylistStore.ReorderPlaylists(newOrder)
     }
 }

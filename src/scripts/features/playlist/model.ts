@@ -50,7 +50,7 @@ export class Playlist {
         public readonly type: PlaylistType,
         private readonly _songCount: number,
         public readonly seconds: number,
-        private items?: { song: id, dateAdded: Date }[],
+        public items?: { song: id, dateAdded: Date }[],
         private _loaded: boolean = false
     ) { }
 
@@ -76,7 +76,6 @@ export class Playlist {
 
         const items = await GetItemsOfPlaylist(this.id)
         this.items = items.map((item) => ({ song: item.songId, dateAdded: new Date(item.dateAdded) }))
-        this.items.sort((a, b) => a.dateAdded.getTime() - b.dateAdded.getTime())
 
         this._loaded = true
     }

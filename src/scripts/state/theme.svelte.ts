@@ -34,13 +34,19 @@ export default {
     get current() {
         return themes[currentTheme]
     },
+
+    get currentId() {
+        return themes[currentTheme].id
+    },
+    set currentId(id: string) {
+        const index = themes.findIndex(t => t.id === id)
+        if (index !== -1) currentTheme = index
+    },
+
     get themes() {
         return themes
     },
     Cycle() {
         currentTheme = (currentTheme + 1) % themes.length
-    },
-    SetTheme(id: string) {
-        currentTheme = themes.findIndex(theme => theme.id === id)
     }
 }

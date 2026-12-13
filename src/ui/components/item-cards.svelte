@@ -1,27 +1,84 @@
-<script lang="ts">
+<script lang="ts" generics="T extends Item">
     import { Collection } from "@ts/features/collection/model"
     import { Playlist } from "@ts/features/playlist/model"
     import { Song } from "@ts/features/song/model"
     import Cover from "@ui/components/cover.svelte"
     import type { Color } from "colorthief"
     import Ui from "@ts/state/ui.svelte.ts"
-    import { IconDisc, IconPlaylist } from "@tabler/icons-svelte-runes"
-    import IconNote from "@assets/note.svelte"
     import ContextMenu from "@ui/context-menu/state.svelte.ts"
     import { CreateSongContextMenu } from "@ts/features/song/context-menu"
     import { CreateCollectionContextMenu } from "@ts/features/collection/context-menu"
     import { CreatePlaylistContextMenu } from "@ts/features/playlist/context-menu"
     import { Interaction } from "@ts/utils/interaction"
+    import { flipNoScale, FormatDuration } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
+    import type Sortable from "sortablejs"
+    import Device from "@ts/environment/device.svelte"
 
-    type item = Song | Collection | Playlist
+    type Item = Song | Collection | Playlist
 
-    let { items, grid = false}: {items: item[], grid?: boolean} = $props()
+    type Props<T extends Item> = {
+        items: T[], 
+        grid?: boolean, 
+        onReorder?: (items: T[]) => void
+        animate?: boolean
+    }
 
-    function OnCardClick(item: item) {
+    let { 
+        items = $bindable(), 
+        grid = false, 
+        onReorder,
+        animate = false
+    }: Props<T> = $props()
+
+    let element: HTMLElement
+
+    let sortable: Sortable | undefined
+    let creatingSortable = false
+
+    let draggable = $derived(onReorder !== undefined)
+    let toggledFlip = $derived(animate ? flipNoScale : () => ({ duration: 0 }))
+    let itemLookup = $derived(new Map(items.map(item => [item.id, item])))
+
+    async function CreateSortable() {
+        if (!draggable || sortable || creatingSortable) {
+            return
+        }
+
+        creatingSortable = true
+        try {
+            const Sortable = (await import("sortablejs")).default
+
+            sortable = new Sortable(element, {
+                animation: Device.behavesMobile ? 0 : 150,
+                disabled: !draggable,
+                onUpdate: (e) => {
+                    const ids = [...e.to.children]
+                        .filter(el => el !== e.clone)
+                        .map(el => (el as HTMLElement).dataset.id)
+                        .filter(id => id !== undefined)
+
+                    items = ids
+                        .map(id => itemLookup.get(id))
+                        .filter(item => item !== undefined)
+
+                    onReorder?.(items)
+                }
+            })
+        } finally {
+            creatingSortable = false
+        }
+    }
+
+    $effect(() => {
+        CreateSortable()
+        sortable?.option("disabled", !draggable)
+    })
+
+    function OnCardClick(item: T) {
         Ui.media.Show(item)
     }
-    function ShowContextMenu(event: PointerEvent, item: item) {
+    function ShowContextMenu(event: PointerEvent, item: T) {
         let menu
         if (item instanceof Song) {
             menu = CreateSongContextMenu(item)
@@ -38,7 +95,7 @@
     }
 </script>
 
-{#snippet Card(item: item)}
+{#snippet Card(item: T)}
     {let colour: Color | undefined = $state()}
     {let colourCss = $derived.by(() => {
         if (!colour) {
@@ -57,9 +114,8 @@
             onClick: () => OnCardClick(item)
         })}
     >
-        {const Icon = item instanceof Song ? IconNote : item instanceof Collection ? IconDisc : IconPlaylist}
         <div class="art-container">
-            <div class="icon"><Icon size=20/></div>
+            <div class="duration">{FormatDuration(item.seconds)}</div>
             <Cover item={item} --size="100%" bind:colour />
         </div>
         <h1><Markup content={item.displayTitle} /></h1>
@@ -70,9 +126,16 @@
 <div 
     class="item-cards"
     class:grid
+    bind:this={element}
 >
-    {#each items as item}
-        {@render Card(item)}
+    {#each items as item (item.id)}
+        <div 
+            class="card-wrapper"
+            data-id={item.id}
+            animate:toggledFlip={{ duration: 300 }}
+        >
+            {@render Card(item)}
+        </div>
     {/each}
 </div>
 
@@ -98,9 +161,13 @@
         justify-content: center;
     }
 
-    .card {
+    .card-wrapper {
         flex: 0 0 auto;
         width: clamp(100px, 22vw, 180px);
+    }
+
+    .card {
+        width: 100%;
 
         display: flex;
         flex-direction: column;
@@ -144,14 +211,16 @@
 
         color: white;
     }
-    .card .icon {
+    .card .duration {
         position: absolute;
+
+        font-size: 0.8em;
 
         z-index: 1;
 
         color: white;
         background-color: #00000070;
-        padding: 2px;
+        padding: 0 4px;
 
         border-bottom-right-radius: 5px;
     }
