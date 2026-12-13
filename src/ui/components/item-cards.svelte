@@ -5,14 +5,12 @@
     import Cover from "@ui/components/cover.svelte"
     import type { Color } from "colorthief"
     import Ui from "@ts/state/ui.svelte.ts"
-    import { IconDisc, IconPlaylist } from "@tabler/icons-svelte-runes"
-    import IconNote from "@assets/note.svelte"
     import ContextMenu from "@ui/context-menu/state.svelte.ts"
     import { CreateSongContextMenu } from "@ts/features/song/context-menu"
     import { CreateCollectionContextMenu } from "@ts/features/collection/context-menu"
     import { CreatePlaylistContextMenu } from "@ts/features/playlist/context-menu"
     import { Interaction } from "@ts/utils/interaction"
-    import { flipNoScale } from "@ts/utils/misc"
+    import { flipNoScale, FormatDuration } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
     import type Sortable from "sortablejs"
     import Device from "@ts/environment/device.svelte"
@@ -116,9 +114,8 @@
             onClick: () => OnCardClick(item)
         })}
     >
-        {const Icon = item instanceof Song ? IconNote : item instanceof Collection ? IconDisc : IconPlaylist}
         <div class="art-container">
-            <div class="icon"><Icon size=20/></div>
+            <div class="duration">{FormatDuration(item.seconds)}</div>
             <Cover item={item} --size="100%" bind:colour />
         </div>
         <h1><Markup content={item.displayTitle} /></h1>
@@ -214,14 +211,16 @@
 
         color: white;
     }
-    .card .icon {
+    .card .duration {
         position: absolute;
+
+        font-size: 0.8em;
 
         z-index: 1;
 
         color: white;
         background-color: #00000070;
-        padding: 2px;
+        padding: 0 4px;
 
         border-bottom-right-radius: 5px;
     }
