@@ -195,7 +195,7 @@
                 onItemClick={OnItemClick} 
                 contextMenu={media instanceof Playlist ? CreatePlaylistItemContextMenu : CreateSongContextMenu }
                 onReorder={canReorder ? OnReorder : undefined}
-                animate={canReorder}
+                animate={true}
             />
         {/if}
     </div>
