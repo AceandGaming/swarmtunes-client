@@ -6,7 +6,6 @@
     type SelectOption = {
         value: string
         label: string
-        hint?: string
     }
 
     type Props = {

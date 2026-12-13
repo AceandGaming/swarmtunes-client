@@ -11,7 +11,7 @@
     import SelectMenu from "@ui/components/select-menu.svelte"
 
     const sortOptions = [
-        { value: "userOrder", label: "Default" },
+        { value: "userOrder", label: "Custom" },
         { value: "title", label: "Title" },
         { value: "date", label: "Date Created" },
         { value: "duration", label: "Duration" },

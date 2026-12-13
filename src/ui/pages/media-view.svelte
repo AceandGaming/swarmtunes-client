@@ -17,13 +17,7 @@
     import { Collection } from "@ts/features/collection/model.ts"
     import SongProvider from "@ts/features/song/provider.ts"
     import SelectMenu from "@ui/components/select-menu.svelte"
-
-    const sortOptions = [
-        { value: "userOrder", label: "Default" },
-        { value: "title", label: "Title" },
-        { value: "date", label: "Date Released" },
-        { value: "duration", label: "Duration" },
-    ]
+    import Album from "@tabler/icons-svelte-runes/icons/album"
 
     let loading = $state(true)
 
@@ -36,6 +30,29 @@
     let order: string = $state("userOrder")
 
     let canReorder = $derived(media instanceof Playlist && query.length === 0 && order == "userOrder")
+
+
+    const sortOptions = $derived.by(() => {
+        if (media instanceof Collection) {
+            return [
+                { value: "userOrder", label: "Default" },
+                { value: "title", label: "Title" },
+                { value: "artist", label: "Artist" },
+            ]
+        }
+        if (media instanceof Playlist) {
+            return [
+                { value: "userOrder", label: "Custom" },
+                // { value: "dateAdded", label: "Date Added" }, //TODO
+                { value: "dateN", label: "Date Released (Newest First)"},
+                { value: "dateO", label: "Date Released (Oldest First)"},
+                { value: "title", label: "Title" },
+                { value: "artist", label: "Artist" }
+            ]
+        }
+
+        return []
+    })
 
     async function SearchSongs(query: string) {
         if (media instanceof Song) {
@@ -59,12 +76,15 @@
             if (order === "title") {
                 songsCopy.sort((a, b) => a.title.localeCompare(b.title))
             } 
-            else if (order === "date") {
+            else if (order === "dateN") {
                 songsCopy.sort((a, b) => b.dateReleased.getTime() - a.dateReleased.getTime())
-            } 
-            else if (order === "duration") {
-                songsCopy.sort((a, b) => b.seconds - a.seconds)
             }
+            else if (order === "dateO") {
+                songsCopy.sort((a, b) => a.dateReleased.getTime() - b.dateReleased.getTime())
+            }
+            else if (order === "artist") {
+                songsCopy.sort((a, b) => a.artists[0].name.localeCompare(b.artists[0].name))
+            } 
 
             currentSongs = songsCopy
         }
@@ -181,9 +201,11 @@
                     {/await}
                 {/key}
             {/if}
-            <div class="sort-control">
-                <SelectMenu bind:value={order} options={sortOptions} icon={IconArrowsSort} placeholder="Sort" />
-            </div>
+            {#if sortOptions.length > 0}
+                <div class="sort-control">
+                    <SelectMenu bind:value={order} options={sortOptions} icon={IconArrowsSort} placeholder="Sort" />
+                </div>
+            {/if}
         </nav>
         <button class="close icon-button" onclick={() => Ui.media.Hide()}><IconX size="unset" /></button>
     </header>
