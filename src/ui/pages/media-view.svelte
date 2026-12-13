@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2, IconLock } from "@tabler/icons-svelte-runes"
+    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2 } from "@tabler/icons-svelte-runes"
     import { Song } from "@ts/features/song/model"
     import SongList from "@ui/components/item-list.svelte"
     import Cover from "@ui/components/cover.svelte"
@@ -17,6 +17,7 @@
     import { Collection } from "@ts/features/collection/model.ts"
     import SongProvider from "@ts/features/song/provider.ts"
     import SortMenu from "@ui/components/sort-menu.svelte"
+    import Device from "@ts/environment/device.svelte.ts"
 
     const sortOptions = [
         { value: "userOrder", label: "Default" },
@@ -182,17 +183,7 @@
                 {/key}
             {/if}
             <div class="sort-control">
-                {#if media instanceof Playlist && order !== "userOrder"}
-                    <button
-                        class="icon-button reorder-lock"
-                        title="Reordering is only available in Default order. Click to switch."
-                        aria-label="Reordering is only available in Default order. Switch to Default order."
-                        onclick={() => order = "userOrder"}
-                    >
-                        <IconLock size={18} />
-                    </button>
-                {/if}
-                <SortMenu bind:value={order} options={sortOptions} />
+                <SortMenu bind:value={order} options={sortOptions} iconOnly={Device.looksMobile} />
             </div>
         </nav>
         <button class="close icon-button" onclick={() => Ui.media.Hide()}><IconX size="unset" /></button>
@@ -206,7 +197,7 @@
                 onItemClick={OnItemClick} 
                 contextMenu={media instanceof Playlist ? CreatePlaylistItemContextMenu : CreateSongContextMenu }
                 onReorder={canReorder ? OnReorder : undefined}
-                animate={true}
+                animate={!Device.behavesMobile}
             />
         {/if}
     </div>
@@ -328,6 +319,9 @@
         gap: 5px;
     }
     header > nav .search {
+        flex: 0 1 200px;
+        min-width: 0;
+
         filter: opacity(0.8);
         transition: filter 0.2s ease-in-out;
         padding: 5px 10px;
@@ -342,15 +336,6 @@
         gap: 4px;
 
         margin-left: auto;
-    }
-    header > nav .reorder-lock {
-        width: 22px;
-        opacity: 0.6;
-
-        transition: opacity 0.2s ease;
-    }
-    header > nav .reorder-lock:hover {
-        opacity: 1;
     }
     header > nav .play-button {
         display: none;
@@ -378,16 +363,20 @@
         }
     }
     @media (max-width: 600px) {
+        header {
+            padding: 10px;
+        }
         button.close {
+            top: 10px;
             right: 10px;
             width: 35px;
-        }
-        .content {
-            padding: 10px 5px;
         }
         header > nav .search {
             font-size: 16px;
             height: 35px;
+        }
+        .content {
+            padding: 10px 5px;
         }
     }
 

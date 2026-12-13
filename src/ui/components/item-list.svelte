@@ -4,11 +4,11 @@
     import { Song } from "@ts/features/song/model"
     import Cover from "@ui/components/cover.svelte"
     import { flipNoScale, FormatDuration } from "@ts/utils/misc"
-    import { IconDotsVertical, IconDots, IconCircleArrowDownFilled as IconDown, IconHeart, IconHeartFilled } from "@tabler/icons-svelte-runes"
+    import { IconDotsVertical, IconCircleArrowDownFilled as IconDown, IconHeart, IconHeartFilled, IconBaselineDensitySmall as IconGripVertical } from "@tabler/icons-svelte-runes"
     import { Interaction } from "@ts/utils/interaction"
     import { GetDownloads } from "@ts/features/song/downloads.svelte.ts"
     import type Sortable from "sortablejs"
-    import { onMount, type Snippet } from "svelte"
+    import { type Snippet } from "svelte"
     import type { ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
     import ContextMenu from "@ui/context-menu/state.svelte.ts"
     import { ToggleSongLike, IsSongLiked } from "@ts/state/liked-songs.svelte.ts"
@@ -41,6 +41,7 @@
 
     let toggledFlip = $derived(animate ? flipNoScale : () => ({ duration: 0 }))
     let draggable = $derived(onReorder !== undefined)
+    let showHandles = $derived(draggable && Device.behavesMobile)
 
     let sortable: Sortable | undefined
 
@@ -59,6 +60,7 @@
         sortable = new Sortable(element, {
             animation: animate ? 150 : 0,
             disabled: !draggable,
+            handle: Device.behavesMobile ? ".drag-handle" : "",
             onUpdate: (e) => {
                 const ids = [...e.to.children]
                     .filter(el => el !== e.clone)
@@ -74,15 +76,12 @@
         })
     }
 
-    onMount(() => {
-        if (sortable) {
-            sortable.option("disabled", !draggable);
-            sortable.option("animation", animate ? 150 : 0);
-        }
-    })
     $effect(() => {
-        CreateSortable()
-        sortable?.option("disabled", !draggable);
+        //CreateSortable()
+
+        sortable?.option("disabled", !draggable)
+        sortable?.option("animation", animate ? 150 : 0)
+        sortable?.option("handle", Device.behavesMobile ? ".drag-handle" : "")
     })
 </script>
 
@@ -148,6 +147,16 @@
                     {@render trailing(item)}
                 </div>
             {/if}
+            {#if showHandles}
+                <button
+                    class="drag-handle icon-button"
+                    data-ignore-interaction="true"
+                    title="Drag to reorder"
+                    aria-label="Drag to reorder"
+                >
+                    <IconGripVertical />
+                </button>
+            {/if}
 
         </li>
     {/each}
@@ -202,6 +211,16 @@
     li > button {
         height: var(--button-height, 50%);
         aspect-ratio: 1;
+    }
+    li > .drag-handle {
+        flex: 0 0 auto;
+        height: 65%;
+        color: var(--colour-text-muted);
+        cursor: grab;
+        touch-action: none;
+    }
+    li > .drag-handle:active {
+        cursor: grabbing;
     }
     .duration {
         text-align: center;

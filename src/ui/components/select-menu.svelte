@@ -14,6 +14,7 @@
         icon?: Component
         placeholder?: string
         onchange?: (value: string) => void
+        iconOnly?: boolean
     }
 
     let {
@@ -22,6 +23,7 @@
         icon,
         placeholder = "Select",
         onchange,
+        iconOnly = false
     }: Props = $props()
 
     const id = $props.id()
@@ -30,6 +32,7 @@
     let container: HTMLElement
 
     let selected = $derived(options.find(option => option.value === value))
+    let label = $derived(selected?.label ?? placeholder)
 
     function Select(option: SelectOption) {
         value = option.value
@@ -56,20 +59,22 @@
 
 <svelte:document onpointerdown={OnPointerDown} onkeydown={OnKeyDown} />
 
-<div class="select-menu" bind:this={container}>
+<div class="select-menu" class:icon-only={iconOnly} bind:this={container}>
     <button
         class="select-button no-defaults"
         class:open
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={iconOnly ? `${placeholder}: ${label}` : undefined}
+        title={iconOnly ? `${placeholder}: ${label}` : undefined}
         style:anchor-name={`--select-menu-${id}`}
         onclick={() => open = !open}
     >
         {#if icon}
             {const Icon = icon}
-            <span class="leading-icon"><Icon size={16} /></span>
+            <span class="leading-icon"><Icon size={iconOnly ? 22 : 16} /></span>
         {/if}
-        <span class="value">{selected?.label ?? placeholder}</span>
+        <span class="value">{label}</span>
         <span class="chevron"><IconChevronDown size={14} /></span>
     </button>
 
@@ -111,6 +116,26 @@
         width: var(--width, 160px);
         max-width: 100%;
     }
+    .select-menu.icon-only {
+        width: 30px;
+    }
+    .select-menu.icon-only .select-button {
+        justify-content: center;
+
+        padding: 0;
+
+        border: none;
+        background: none;
+
+        color: var(--colour-icon);
+    }
+    .select-menu.icon-only .select-button .leading-icon {
+        color: inherit;
+    }
+    .select-menu.icon-only .value,
+    .select-menu.icon-only .chevron {
+        display: none;
+    }
 
     .select-button {
         width: 100%;
@@ -127,7 +152,7 @@
         background-color: var(--colour-surface-alt);
         color: var(--colour-text);
 
-        font-size: 0.85rem;
+        font-size: 1rem;
     }
     .select-button:hover {
         filter: brightness(1.15);
@@ -217,7 +242,7 @@
         color: var(--colour-text);
 
         text-align: left;
-        font-size: 0.85rem;
+        font-size: 1rem;
     }
     .option:hover {
         background-color: #ffffff14;
@@ -236,16 +261,10 @@
     }
     .option small {
         color: var(--colour-text-muted);
-        font-size: 0.72rem;
+        font-size: 0.75rem;
     }
     .option :global(svg) {
         flex: 0 0 auto;
         color: var(--colour-accent);
-    }
-
-    @media (max-width: 600px) {
-        .select-button {
-            font-size: 0.8rem;
-        }
     }
 </style>

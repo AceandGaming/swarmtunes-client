@@ -19,9 +19,19 @@ export function Interaction({onClick, onHeld, onContextMenu, holdSeconds = 0.5, 
         startPos = undefined
     }
 
+    function isIgnored(e: PointerEvent) {
+        const target = e.target as HTMLElement | null
+        return !!target?.closest?.("[data-ignore-interaction]")
+    }
+
     function pointerDown(e: PointerEvent) {
-        fired = false
+        fired = isIgnored(e)
         moved = false
+
+        if (fired) {
+            clear()
+            return
+        }
 
         if (e.pointerType === "mouse") {
             if (e.button === 2) {

@@ -11,9 +11,10 @@
     type Props = {
         value: string
         options: SortOption[]
+        iconOnly?: boolean
     }
 
-    let { value = $bindable(), options }: Props = $props()
+    let { value = $bindable(), options, iconOnly = false }: Props = $props()
 </script>
 
-<SelectMenu bind:value {options} icon={IconArrowsSort} />
+<SelectMenu bind:value {options} {iconOnly} icon={IconArrowsSort} placeholder="Sort" />
