@@ -12,6 +12,7 @@
     import { CreateCollectionContextMenu } from "@ts/features/collection/context-menu"
     import { CreatePlaylistContextMenu } from "@ts/features/playlist/context-menu"
     import { Interaction } from "@ts/utils/interaction"
+    import { flipNoScale } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
     import type Sortable from "sortablejs"
 
@@ -35,6 +36,7 @@
     let creatingSortable = false
 
     let draggable = $derived(onReorder !== undefined)
+    let toggledFlip = $derived(draggable ? flipNoScale : () => ({ duration: 0 }))
     let itemLookup = $derived(new Map(items.map(item => [item.id, item])))
 
     async function CreateSortable() {
@@ -105,7 +107,6 @@
     <div 
         class="card" 
         style:--colour={colourCss}
-        data-id={item.id}
 
         {@attach Interaction({ 
             onContextMenu: (e) => ShowContextMenu(e, item),
@@ -128,7 +129,13 @@
     bind:this={element}
 >
     {#each items as item (item.id)}
-        {@render Card(item)}
+        <div 
+            class="card-wrapper"
+            data-id={item.id}
+            animate:toggledFlip={{ duration: 300 }}
+        >
+            {@render Card(item)}
+        </div>
     {/each}
 </div>
 
@@ -154,9 +161,13 @@
         justify-content: center;
     }
 
-    .card {
+    .card-wrapper {
         flex: 0 0 auto;
         width: clamp(100px, 22vw, 180px);
+    }
+
+    .card {
+        width: 100%;
 
         display: flex;
         flex-direction: column;
