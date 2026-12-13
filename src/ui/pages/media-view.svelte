@@ -312,6 +312,8 @@
         flex-direction: row;
         align-items: center;
 
+        min-width: 0;
+
         grid-column: 1 / -1;
         z-index: 0;
         gap: 5px;
@@ -329,6 +331,9 @@
         filter: opacity(1);
     }
     header > nav .sort-control {
+        flex: 0 1 max-content;
+        min-width: 0;
+
         display: flex;
         align-items: center;
         gap: 4px;

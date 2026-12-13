@@ -212,8 +212,13 @@
         aspect-ratio: 1;
     }
     li > .drag-handle {
+        box-sizing: content-box;
+
         flex: 0 0 auto;
         height: 65%;
+
+        padding: 10px 0;
+
         color: var(--colour-text-muted);
         cursor: grab;
         touch-action: none;

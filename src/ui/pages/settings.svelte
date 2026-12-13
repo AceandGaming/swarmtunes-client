@@ -14,6 +14,7 @@
         { value: "disc", label: "Discs" },
         { value: "plush", label: "Plushy" }
     ]
+    
 
     async function OnDebugButtonClick() {
         const { CreateDebugDump } = await import("@ts/core/debug.ts")
@@ -22,10 +23,6 @@
         const dump = await CreateDebugDump()
         CopyToClipboard(dump)
     }
-
-    $effect(() => {
-        Theme.SetTheme(Theme.current.id)
-    })
 </script>
 
 {#snippet settingInfo(text: string, description?: string)}
@@ -44,7 +41,7 @@
         {@render settingInfo("Theme")}
         <SelectMenu
             --width="clamp(150px, 20vw, 300px)"
-            value={Theme.current.id}
+            bind:value={Theme.currentId}
             options={themeOptions}
         />
     </div>

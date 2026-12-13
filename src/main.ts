@@ -13,6 +13,7 @@ import { LoadEmotes } from "@ts/emotes.ts"
 
 import { isTauri } from '@tauri-apps/api/core'
 import { platform } from '@tauri-apps/plugin-os';
+import { LoadTheme } from "@ts/state/theme.svelte"
 
 document.cookie = "cookie=A cookie for Neuro-sama; max-age=260000; secure; samesite=none; path=/"
 
@@ -24,6 +25,8 @@ function Main() {
 
     InitializeLogin()
     InitMediaSession()
+    LoadTheme()
+
     mount(App, { target: document.body })
 
     LoadEmotes()

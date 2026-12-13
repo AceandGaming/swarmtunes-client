@@ -58,10 +58,12 @@
 
 <style>
     .select-menu {
-        position: relative;
-        display: inline-block;
+        container-type: inline-size;
 
-        width: var(--width, auto);
+        position: relative;
+        display: block;
+
+        width: var(--width, max(150px));
         max-width: 100%;
         height: 30px;
     }
@@ -115,5 +117,11 @@
 
         opacity: 0;
         cursor: pointer;
+    }
+
+    @container (max-width: 120px) {
+        .leading-icon {
+            display: none;
+        }
     }
 </style>
