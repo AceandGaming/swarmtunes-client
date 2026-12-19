@@ -34,6 +34,19 @@ export default defineConfig(({ mode }) => {
                     changeOrigin: true,
                     secure: false,
                     rewrite: (path) => path.replace(/^\/api/, ""),
+                    configure: (proxy) => {
+                        proxy.on('proxyRes', (proxyRes) => {
+                        const setCookie = proxyRes.headers['set-cookie'];
+                        if (setCookie) {
+                            proxyRes.headers['set-cookie'] = setCookie.map((cookie) =>
+                            cookie
+                                .replace(/;\s*Secure/gi, '')
+                                .replace(/;\s*SameSite=None/gi, '; SameSite=Lax')
+                                .replace(/;\s*Domain=[^;]+/gi, '')
+                            );
+                        }
+                        });
+                    },
                 },
             },
             watch: {
