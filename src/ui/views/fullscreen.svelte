@@ -375,6 +375,7 @@
     }
     #fullscreen:not(.visible) {
         transform: translateY(100dvh);
+        content-visibility: hidden;
     }
     #fullscreen :global(*) {
         color: white;

@@ -178,6 +178,8 @@
 
         transition: background-color 0.1s ease;
         cursor: pointer;
+
+        content-visibility: auto;
     }
     li:hover {
         background-color: #ffffff20;
