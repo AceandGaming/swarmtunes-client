@@ -130,6 +130,7 @@
                 <option value="original">Original</option>
                 <option value="collab">Collab</option>
                 <option value="mashup">Mashup</option>
+                <option value="concert">Concert</option>
             </select>
         </div>
         <div class="artists-container">
