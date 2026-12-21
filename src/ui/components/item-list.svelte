@@ -84,6 +84,18 @@
     })
 </script>
 
+{#snippet likeButton(item: Item)}
+    {#if auth.loggedIn && item instanceof Song}
+        <button class="like-button icon-button" onclick={e => {e.stopPropagation(); ToggleSongLike(item.id)}}>
+            {#if IsSongLiked(item.id)}
+                <IconHeartFilled />
+            {:else}
+                <IconHeart />
+            {/if}
+        </button>
+    {/if}
+{/snippet}
+
 <ul bind:this={element} class="item-list">
     {#each items as item (item.id)}
         <li 
@@ -114,32 +126,32 @@
                 </h1>
                 <h2 class="sub-text">{item.subtitle}</h2>
             </div>
-            {#if extraInfo}
+            {#if extraInfo }
                 <p class="sub-text date-info">{item.displayDate}</p>
-            {/if}
-            {#if extraInfo && item instanceof Song}
-                {#if auth.loggedIn}
-                    <button class="like-button icon-button" onclick={e => {e.stopPropagation(); ToggleSongLike(item.id)}}>
-                        {#if IsSongLiked(item.id)}
-                            <IconHeartFilled />
-                        {:else}
-                            <IconHeart />
-                        {/if}
-                    </button>
+
+                {#if Device.behavesMobile}
+                    {@render likeButton(item)}
+                        
+                    {#if !Device.looksMobile}
+                        <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
+                    {/if}
+                {:else}
+                    <div class="extra-animation-wrapper">
+                        {@render likeButton(item)}
+
+                        <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
+                    </div>
                 {/if}
                 
-            {/if}
-            {#if extraInfo}
-                <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
-            {/if}
-            {#if contextMenu && extraInfo}
-                <button 
-                    class="context-menu-button icon-button" 
-                    style:--button-height={Device.behavesMobile ? "65%" : "50%"} 
-                    onclick={(e) => {e.stopPropagation(); ContextMenu.ShowWithEvent(e, contextMenu(item))}}
-                >
-                    <IconDotsVertical size="100%" />
-                </button>
+                {#if contextMenu}
+                    <button 
+                        class="context-menu-button icon-button" 
+                        style:--button-height={Device.behavesMobile ? "65%" : "50%"} 
+                        onclick={(e) => {e.stopPropagation(); ContextMenu.ShowWithEvent(e, contextMenu(item))}}
+                    >
+                        <IconDotsVertical size="100%" />
+                    </button>
+                {/if}
             {/if}
             {#if trailing}
                 <div class="trailing">
@@ -165,138 +177,150 @@
     li {
         container-type: inline-size;
 
-        height: 55px;
-
         display: flex;
         flex-direction: row;
         align-items: center;
+
+        height: 55px;
+
+        font-size: var(--font-size, 1rem);
     
-        gap: 5px;
-        padding: 5px;
+        gap: 0.25rem;
+        padding: 0.25rem;
     
         border-radius: 10px;
-
-        transition: background-color 0.1s ease;
         cursor: pointer;
 
+        transition: background-color 0.1s ease-out;
+
         content-visibility: auto;
-    }
-    li:hover {
-        background-color: #ffffff20;
-    }
-    li.unavailable {
-        filter: grayscale(1);
-        opacity: 0.5;
-        cursor: not-allowed;
+
+        &:hover {
+            background-color: #ffffff20;
+        }
+        &.unavailable {
+            filter: grayscale(1);
+            cursor: not-allowed;
+        }
     }
 
-    li .cover-wrapper {
-        flex: 0 0 auto;
-
+    .cover-wrapper {
         position: relative;
+
+        flex: 0 1 auto;
+
         height: 100%;
         aspect-ratio: 1;
-    }
-    .cover-wrapper > :global(.cover) {
-        height: 100%;
-        width: 100%;
-    }
-    .cover-wrapper > :global(svg) {
-        position: absolute;
-        right: 1px;
-        bottom: 1px;
-        height: 12px;
-        aspect-ratio: 1;
+
+
+        >:global(.cover) {
+            height: 100%;
+            width: 100%;
+        }
+        >:global(.tabler-icon) {
+            position: absolute;
+            right: 1px;
+            bottom: 1px;
+            
+            height: 14px;
+        }
     }
 
-    li > button {
-        height: var(--button-height, 50%);
-        aspect-ratio: 1;
-    }
-    li > .drag-handle {
-        box-sizing: content-box;
+    .info {
+        flex: 2;
+        min-width: 0;
 
-        flex: 0 0 auto;
-        height: 65%;
+        h1, h2 {
+            font-weight: normal;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-        padding: 10px 0;
+        h1 {
+            font-size: 1em;
+        }
+        h2 {
+            font-size: 0.8em;
+        }
+    }
 
-        color: var(--colour-text-muted);
-        cursor: grab;
-        touch-action: none;
+    .date-info {
+        flex: 1;
+        text-align: center;
+        font-size: 0.8em;
     }
-    li > .drag-handle:active {
-        cursor: grabbing;
+
+    .context-menu-button {
+        height: var(--button-height);
     }
+
     .duration {
         text-align: center;
-        white-space: nowrap;
+        font-size: 0.8em;
     }
-    .like-button, .duration {
-        flex: 0.15;
-        min-width: 40px;
+
+    .extra-animation-wrapper {
+        position: relative;
+
+        flex: 1 0 auto;
+        max-width: 5em;
+        height: 100%;
+
+        display: flex;
+        
+        align-items: center;
+        justify-content: center;
+    }
+
+    li>.duration {
+        flex: 1 0 auto;
+        max-width: 5em;
     }
 
     @media (hover: hover) {
         .context-menu-button {
             opacity: 0;
-            transition: opacity 0.1s ease;
         }
+
         .like-button {
-            display: none;
-        }
-        
-        li:hover > .context-menu-button{
-            opacity: 1;
-        }
-        li:hover > .like-button {
-            display: block;
-        }
-        li:hover:has(.like-button) > .duration {
-            display: none;
-        }
-    }
-    
+            position: absolute;
+            max-width: 100%;
 
-    li .info {
-        flex: 1;
-        min-width: 0;
+            opacity: 0;
+        }
 
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-    }
-    li .date-info {
-        flex: 0.5;
-        padding-right: 10%;
-        text-align: right;
-    }
+        .context-menu-button, .like-button, .duration {
+            transition: opacity 0.1s ease-out;
+        }
 
-    li :is(h1, h2) {
-        font-weight: normal;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-    li h1 {
-        font-size: var(--font-size, 1rem);
-    }
-    h1 > :global(svg) {
-        display: inline-block;
-        vertical-align: middle;
-    }
-    li h2 {
-        font-size: calc(var(--font-size, 1rem) * 0.8);
+        li:hover {
+            .context-menu-button {
+                opacity: 1;
+            }
+
+            .like-button {
+                opacity: 1;
+            }
+            &:has(.like-button) .duration {
+                opacity: 0;
+            }
+        }
     }
 
     @container (max-width: 500px) {
         .date-info {
-            display: none !important;
+            display: none;
         }
     }
     @container (max-width: 320px) {
-        .like-button, .duration {
-            display: none !important;
+        .extra-animation-wrapper {
+            display: none;
+        }
+        .like-button {
+            display: none;
+        }
+        .drag-handle {
+            display: none;
         }
     }
 </style>
