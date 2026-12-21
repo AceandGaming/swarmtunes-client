@@ -1,13 +1,17 @@
-import { quintOut } from 'svelte/easing'
-import type { AnimationConfig, FlipParams } from 'svelte/animate'
-import type { Song } from '@ts/features/song/model'
-import ColourCache from '@ts/core/colour-cache'
-import type { Color } from 'colorthief'
-import type { Collection } from '@ts/features/collection/model'
-import { GetSongsOfCollection } from '@ts/api/collection'
-import SongProvider from '@ts/features/song/provider'
+import { quintOut } from "svelte/easing"
+import type { AnimationConfig, FlipParams } from "svelte/animate"
+import type { Song } from "@ts/features/song/model"
+import ColourCache from "@ts/core/colour-cache"
+import type { Color } from "colorthief"
+import type { Collection } from "@ts/features/collection/model"
+import { GetSongsOfCollection } from "@ts/api/collection"
+import SongProvider from "@ts/features/song/provider"
 
-export function flipNoScale(node: Element, { from, to }: { from: DOMRect; to: DOMRect }, params: FlipParams = {}): AnimationConfig {
+export function flipNoScale(
+    node: Element,
+    { from, to }: { from: DOMRect; to: DOMRect },
+    params: FlipParams = {}
+): AnimationConfig {
     const dx = from.left - to.left
     const dy = from.top - to.top
 
@@ -16,9 +20,9 @@ export function flipNoScale(node: Element, { from, to }: { from: DOMRect; to: DO
     return {
         delay: params.delay ?? 0,
         duration:
-            typeof params.duration === 'function'
+            typeof params.duration === "function"
                 ? params.duration(d)
-                : params.duration ?? d * 120,
+                : (params.duration ?? d * 120),
         easing: params.easing ?? quintOut,
 
         css: (t, u) => `
@@ -66,21 +70,20 @@ export function FormatDuration(seconds: number, compact = false) {
 
     return `${negative ? "-" : ""}${minutes}m ${secs}s`
 }
-export function ColourCss(colour: Color, func?: (h: number, s: number, l: number) => [number, number, number]) {
-    let { h, s, l} = colour.hsl()
+export function ColourCss(
+    colour: Color,
+    func?: (h: number, s: number, l: number) => [number, number, number]
+) {
+    let { h, s, l } = colour.hsl()
     if (func) {
-        [h, s, l] = func(h, s, l)
+        ;[h, s, l] = func(h, s, l)
     }
     return `hsl(${h}, ${s}%, ${l}%)`
 }
 
 export async function GetAllSongsOfCollections(collections: Collection[]) {
     const ids = (
-        await Promise.all(
-            collections.map(
-                (collection) => GetSongsOfCollection(collection.id)
-            )
-        )
+        await Promise.all(collections.map(collection => GetSongsOfCollection(collection.id)))
     ).flat()
 
     const songs = await SongProvider.GetMany(ids, true)

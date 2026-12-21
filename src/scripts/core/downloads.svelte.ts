@@ -1,5 +1,10 @@
 import { Sync } from "@ts/features/song/downloads.svelte.ts"
-import { GetDownloadedPlaylistIds, DownloadPlaylist as Download, RemovePlaylist as Remove, PlaylistDownloaded as Exists } from "@ts/features/playlist/downloads.ts"
+import {
+    GetDownloadedPlaylistIds,
+    DownloadPlaylist as Download,
+    RemovePlaylist as Remove,
+    PlaylistDownloaded as Exists
+} from "@ts/features/playlist/downloads.ts"
 import SongProvider from "@ts/features/song/provider"
 import { GetItemsOfPlaylist } from "@ts/api/playlist"
 import { auth } from "@ts/state/auth.svelte.ts"
@@ -24,9 +29,7 @@ async function Update() {
     syncPromise = (async () => {
         const ids = await GetDownloadedPlaylistIds()
 
-        const items = (
-            await Promise.all(ids.map(id => GetItemsOfPlaylist(id)))
-        ).flat()
+        const items = (await Promise.all(ids.map(id => GetItemsOfPlaylist(id)))).flat()
         const songs = await SongProvider.GetMany(items.map(item => item.songId))
 
         await Sync(songs)
@@ -34,8 +37,7 @@ async function Update() {
 
     try {
         await syncPromise
-    }
-    finally {
+    } finally {
         syncPromise = undefined
     }
 }

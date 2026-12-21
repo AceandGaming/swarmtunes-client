@@ -1,8 +1,8 @@
 <script lang="ts">
-    let { value: active = $bindable(false) }: {value?: boolean} = $props()
+    let { value: active = $bindable(false) }: { value?: boolean } = $props()
 </script>
 
-<div class="toggle" class:active onclick={() => active = !active}></div>
+<div class="toggle" class:active={active} onclick={() => (active = !active)}></div>
 
 <style>
     .toggle {
@@ -42,7 +42,9 @@
         background-color: white;
         filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 40%));
 
-        transition: left 0.2s ease, transform 0.2s ease;
+        transition:
+            left 0.2s ease,
+            transform 0.2s ease;
     }
     .toggle.active::after {
         transform: translateX(calc(100cqw - 100% - var(--g)));

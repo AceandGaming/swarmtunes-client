@@ -2,7 +2,12 @@ import PlaybackController from "@ts/features/playback/playback"
 import PlaylistProvider from "@ts/features/playlist/provider"
 import type { Collection } from "@ts/features/collection/model"
 import { ContextMenuGroup, type ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
-import { IconPlaylistAdd, IconPlayerPlayFilled, IconTrash, IconBug } from "@tabler/icons-svelte-runes"
+import {
+    IconPlaylistAdd,
+    IconPlayerPlayFilled,
+    IconTrash,
+    IconBug
+} from "@tabler/icons-svelte-runes"
 import { auth } from "@ts/state/auth.svelte.ts"
 import Toasts from "@ui/toasts/state.svelte.ts"
 import { DeleteCollection } from "@ts/api/collection"
@@ -24,8 +29,7 @@ export function CreateCollectionContextMenu(collection: Collection): ContextMenu
                 try {
                     await PlaylistProvider.CreatePlaylist(collection.title, collection.GetSongIds())
                     Toasts.Add(`Added *${collection.title}* to library`, "success", true)
-                }
-                catch (e) {
+                } catch (e) {
                     console.error(e)
                     Toasts.Add(`Failed to add *${collection.title}* to library`, "failure", true)
                 }
@@ -37,7 +41,9 @@ export function CreateCollectionContextMenu(collection: Collection): ContextMenu
             group: ContextMenuGroup.Admin,
             icon: IconTrash,
             Action: async () => {
-                const confirmed = await ConfirmAction("Are you sure you want to delete this collection?")
+                const confirmed = await ConfirmAction(
+                    "Are you sure you want to delete this collection?"
+                )
                 if (confirmed) {
                     await DeleteCollection(collection.id)
                     Toasts.Add(`Deleted *${collection.title}*`, "success", true)
@@ -49,6 +55,6 @@ export function CreateCollectionContextMenu(collection: Collection): ContextMenu
             group: ContextMenuGroup.Admin,
             icon: IconBug,
             Action: () => CopyToClipboard(collection.id)
-        },
+        }
     ]
 }

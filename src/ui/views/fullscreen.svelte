@@ -5,16 +5,14 @@
     import Seek from "@ui/components/seek.svelte"
     import Cover from "@ui/components/cover.svelte"
     import Device from "@ts/environment/device.svelte.ts"
-    import { 
-        IconDots, 
+    import {
+        IconDots,
         IconPlaylistAdd,
-        IconPlaylist as IconQueue, 
-        IconShare3, 
-        IconBrandYoutube as IconVideo, 
-        IconBrandYoutubeFilled as IconVideoFilled, 
-        IconX,
-        IconEdit,
-        IconEditFilled
+        IconPlaylist as IconQueue,
+        IconShare3,
+        IconBrandYoutube as IconVideo,
+        IconBrandYoutubeFilled as IconVideoFilled,
+        IconX
     } from "@tabler/icons-svelte-runes"
     import { ColourCss, GetSongColour } from "@ts/utils/misc"
     import type { Color } from "colorthief"
@@ -34,7 +32,9 @@
     let editQueue = $state(false)
 
     let videoEnabled: boolean = $state(false)
-    let showVideo = $derived(PlaybackState.iframe !== undefined && videoEnabled && Visability.visible && !queueVisable)
+    let showVideo = $derived(
+        PlaybackState.iframe !== undefined && videoEnabled && Visability.visible && !queueVisable
+    )
 
     let beingResized = $state(false)
     let resizeTimeout: number | null = null
@@ -56,12 +56,12 @@
             colour = undefined
             return
         }
-        GetSongColour(song).then(c => colour = c)
+        GetSongColour(song).then(c => (colour = c))
     })
 
-    const colours: {top?: string, bottom?: string} = $derived.by(() => {
+    const colours: { top?: string; bottom?: string } = $derived.by(() => {
         if (!colour) {
-            return { }
+            return {}
         }
 
         return {
@@ -83,8 +83,7 @@
 
         if (diff > 20 || offset > 0) {
             offset = diff
-        }
-        else {
+        } else {
             offset = 0
         }
     }
@@ -108,14 +107,12 @@
             return
         }
 
-
         const y = e.touches[0].clientY
         const diff = y - queueStartY
 
         if (Math.abs(diff) > 20 || queueOffset != 0) {
             queueOffset = diff
-        }
-        else {
+        } else {
             queueOffset = 0
         }
     }
@@ -124,31 +121,28 @@
             e.stopImmediatePropagation()
         }
 
-        
         if (queueOffset > window.innerHeight * 0.1) {
             if (largeQueue) {
                 largeQueue = false
                 if (queueOffset > window.innerHeight * 0.7) {
                     queueVisable = false
                 }
-            }
-            else {
+            } else {
                 queueVisable = false
             }
-            
-        }
-        else if (queueOffset < -window.innerHeight * 0.1) {
+        } else if (queueOffset < -window.innerHeight * 0.1) {
             largeQueue = true
         }
         queueOffset = 0
     }
 
-    function ShowContextMenu(event: MouseEvent|TouchEvent) {
+    function ShowContextMenu(event: MouseEvent | TouchEvent) {
         if (!PlaybackState.currentSong) {
-            return   
+            return
         }
-        const options = CreateSongContextMenu(PlaybackState.currentSong).filter(o => o.group !== ContextMenuGroup.Queue)
-
+        const options = CreateSongContextMenu(PlaybackState.currentSong).filter(
+            o => o.group !== ContextMenuGroup.Queue
+        )
 
         const x = event instanceof MouseEvent ? event.clientX : event.changedTouches[0].clientX
         const y = event instanceof MouseEvent ? event.clientY : event.changedTouches[0].clientY
@@ -160,32 +154,33 @@
             return
         }
 
-        const url = "https://share.swarmtunes.com/?s=" + (await ShareSongV1(PlaybackState.currentSong.id))
+        const url =
+            "https://share.swarmtunes.com/?s=" + (await ShareSongV1(PlaybackState.currentSong.id))
         try {
             CopyToClipboard(url)
-        }
-        catch {
+        } catch {
             console.error("Failed to copy link to clipboard")
         }
     }
-
 </script>
 
-<svelte:window onresize={() => {
-    if (resizeTimeout) {
-        clearTimeout(resizeTimeout)
-    }
+<svelte:window
+    onresize={() => {
+        if (resizeTimeout) {
+            clearTimeout(resizeTimeout)
+        }
 
-    beingResized = true
+        beingResized = true
 
-    resizeTimeout = setTimeout(() => {
-        beingResized = false
-    }, 100)
-}} />
+        resizeTimeout = setTimeout(() => {
+            beingResized = false
+        }, 100)
+    }}
+/>
 
 {#snippet videoButton()}
     {#if PlaybackState.iframe}
-        <button class="video-button icon-button" onclick={() => videoEnabled = !videoEnabled}>
+        <button class="video-button icon-button" onclick={() => (videoEnabled = !videoEnabled)}>
             {#if showVideo}
                 <IconVideoFilled size="40" />
             {:else}
@@ -195,22 +190,18 @@
     {/if}
 {/snippet}
 
-<div 
+<div
     id="fullscreen"
     class:visible={Visability.visible}
     class:no-animate={offset > 0 || beingResized}
     class:video={showVideo}
-
     style:--c1={colours.top}
     style:--c2={colours.bottom}
     style:--offset={`${offset}px`}
-
     ontouchstart={OnTouchStart}
     ontouchmove={OnTouchMove}
     ontouchend={OnTouchEnd}
-
     oncontextmenu={ShowContextMenu}
-
     {@attach Wakelock(Visability.visible)}
 >
     {#if Device.behavesMobile}
@@ -222,7 +213,9 @@
                 {@render videoButton()}
             {:else}
                 {#if PlaybackState.currentSong}
-                    <button class="context-menu icon-button" onclick={ShowContextMenu}><IconDots size="100%" /></button>
+                    <button class="context-menu icon-button" onclick={ShowContextMenu}>
+                        <IconDots size="100%" />
+                    </button>
                 {/if}
             {/if}
         </div>
@@ -230,10 +223,14 @@
         <div>
             {#if Device.behavesMobile}
                 {#if PlaybackState.currentSong}
-                    <button class="share icon-button" onclick={Share}><IconShare3 size="100%" /></button>
+                    <button class="share icon-button" onclick={Share}>
+                        <IconShare3 size="100%" />
+                    </button>
                 {/if}
             {:else}
-                <button class="close icon-button" onclick={Visability.Hide}><IconX size="100%" /></button>
+                <button class="close icon-button" onclick={Visability.Hide}>
+                    <IconX size="100%" />
+                </button>
             {/if}
         </div>
     </div>
@@ -243,14 +240,14 @@
             {#if showVideo}
                 <div class="video" {@attach offset == 0 && DockIFrame()}></div>
             {:else}
-                <Cover item={PlaybackState.currentSong}/>
+                <Cover item={PlaybackState.currentSong} />
             {/if}
             {#if !showVideo}
                 {@render videoButton()}
             {/if}
         </div>
         {#if info.singers}
-            <div class="queue-info" ontouchend={() => queueVisable = true}>
+            <div class="queue-info" ontouchend={() => (queueVisable = true)}>
                 <IconQueue />
                 <h3>{info.singers}</h3>
                 <b>{PlaybackState.queue.length}</b>
@@ -263,35 +260,42 @@
             <h1>{info.title}</h1>
             <h2>{info.artists}</h2>
         </div>
-        
+
         {#if auth.loggedIn && PlaybackState.currentSong}
-            <button class="add-to-playlist icon-button" onclick={() => AddToPlaylist(PlaybackState.currentSong!)}><IconPlaylistAdd size="50"/></button>
+            <button
+                class="add-to-playlist icon-button"
+                onclick={() => AddToPlaylist(PlaybackState.currentSong!)}
+            >
+                <IconPlaylistAdd size="50" />
+            </button>
         {/if}
     </div>
     <div class="seek">
-        <Seek played={PlaybackState.played} duration={PlaybackState.duration} onSeek={(f: number) => PlaybackState.SeekPercent(f)} />
+        <Seek
+            played={PlaybackState.played}
+            duration={PlaybackState.duration}
+            onSeek={(f: number) => PlaybackState.SeekPercent(f)}
+        />
     </div>
     <div class="controls">
-        <MediaControls iconSize={40} gap={Device.behavesMobile ? 15 : 5}/>
+        <MediaControls iconSize={40} gap={Device.behavesMobile ? 15 : 5} />
     </div>
 
     {#if Device.behavesMobile && Device.looksMobile}
-        <div 
+        <div
             class="fullscreen-queue"
             class:visible={queueVisable}
             class:no-animate={queueOffset != 0 || beingResized}
             class:large={largeQueue}
-    
             style:--offset={`${queueOffset}px`}
-
             ontouchstart={OnQueueTouchStart}
-            ontouchmove={e => {e.stopPropagation(); OnQueueTouchMove(e)}}
+            ontouchmove={e => {
+                e.stopPropagation()
+                OnQueueTouchMove(e)
+            }}
             ontouchend={OnQueueTouchEnd}
         >
-            <div 
-                class="dragger"
-                class:edit={editQueue}
-            ></div>
+            <div class="dragger" class:edit={editQueue}></div>
 
             <!-- TODO: FIX. The editing system is kinda stupiud and buggy-->
             <!-- <button
@@ -305,18 +309,19 @@
                 {/if}
             </button> -->
             <div class="scroll">
-                <ItemList 
+                <ItemList
                     items={PlaybackState.queue.slice(0, 20)}
-                    extraInfo={false} 
+                    extraInfo={false}
                     animate={true}
-
-                    onItemClick={(song) => PlaybackState.SkipTo(song)} 
-                    onReorder={editQueue ? ((songs) => PlaybackState.ReorderQueue([
-                        ...songs.map(s => s.id),
-                        ...PlaybackState.queue.slice(songs.length).map(s => s.id)
-                    ])) : undefined}
-                    
-                    --font-size="0.9rem" 
+                    onItemClick={song => PlaybackState.SkipTo(song)}
+                    onReorder={editQueue
+                        ? songs =>
+                              PlaybackState.ReorderQueue([
+                                  ...songs.map(s => s.id),
+                                  ...PlaybackState.queue.slice(songs.length).map(s => s.id)
+                              ])
+                        : undefined}
+                    --font-size="0.9rem"
                 />
             </div>
         </div>
@@ -335,7 +340,6 @@
         initial-value: #000;
     }
 
-
     #fullscreen {
         --c1: var(--colour-surface);
         --c2: var(--colour-surface);
@@ -350,11 +354,7 @@
         font-size: clamp(1rem, 3vmin, 2rem);
 
         display: grid;
-        background: linear-gradient(
-            to bottom,
-            var(--c1),
-            var(--c2)
-        );
+        background: linear-gradient(to bottom, var(--c1), var(--c2));
 
         transform: translateY(var(--offset));
 
@@ -368,10 +368,15 @@
             "seek"
             "controls";
 
-        transition: --c1 1s ease, --c2 1s ease, transform 0.2s ease;
+        transition:
+            --c1 1s ease,
+            --c2 1s ease,
+            transform 0.2s ease;
     }
     #fullscreen.no-animate {
-        transition: --c1 1s ease, --c2 1s ease;
+        transition:
+            --c1 1s ease,
+            --c2 1s ease;
     }
     #fullscreen:not(.visible) {
         transform: translateY(100dvh);
@@ -386,7 +391,7 @@
 
         width: 100%;
         padding: 12px;
-    
+
         &::after {
             content: "";
             display: block;
@@ -410,7 +415,7 @@
 
         display: flex;
         flex-direction: column;
-        
+
         width: 100vw;
         height: 100%;
         padding: 0.5rem;
@@ -423,7 +428,9 @@
 
         transform: translateY(calc(30dvh + var(--offset)));
 
-        transition: transform 0.2s ease, border-radius 0.2s ease;
+        transition:
+            transform 0.2s ease,
+            border-radius 0.2s ease;
 
         &.large {
             transform: translateY(var(--offset));
@@ -463,15 +470,15 @@
 
     .top {
         grid-area: top;
-        
+
         display: flex;
         flex-direction: row;
         align-items: center;
         justify-content: center;
 
         width: 100%;
-        
-        >div {
+
+        > div {
             flex: 0 0 32px;
         }
         h3 {
@@ -506,7 +513,7 @@
                 height: auto;
                 aspect-ratio: 16/9;
             }
-            
+
             .video-button {
                 position: absolute;
                 bottom: 2%;
@@ -541,7 +548,6 @@
                 justify-self: end;
             }
 
-
             * {
                 height: 100%;
             }
@@ -553,14 +559,15 @@
 
         display: flex;
         flex-direction: row;
-        
+
         align-items: center;
         justify-content: center;
 
         .info {
             flex: 1;
 
-            h1, h2 {
+            h1,
+            h2 {
                 min-width: 0;
                 white-space: wrap;
             }
@@ -582,7 +589,7 @@
 
         justify-content: center;
     }
-    
+
     .seek {
         grid-area: seek;
 
@@ -597,11 +604,7 @@
 
     @media (min-aspect-ratio: 1/1) {
         #fullscreen {
-            background: linear-gradient(
-                to bottom right,
-                var(--c1),
-                var(--c2)
-            );
+            background: linear-gradient(to bottom right, var(--c1), var(--c2));
 
             grid-template-rows: auto 1fr 1fr 1fr;
             grid-template-columns: 2fr 3fr;
@@ -624,13 +627,12 @@
             gap: 1rem;
         }
 
-        .info-container  {
+        .info-container {
             text-align: center;
 
             button {
                 display: none;
             }
         }
-        
     }
 </style>

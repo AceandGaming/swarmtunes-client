@@ -14,15 +14,6 @@
         { value: "disc", label: "Discs" },
         { value: "plush", label: "Plushy" }
     ]
-    
-
-    async function OnDebugButtonClick() {
-        const { CreateDebugDump } = await import("@ts/core/debug.ts")
-        const { CopyToClipboard } = await import("@ui/popup/state.svelte.ts")
-
-        const dump = await CreateDebugDump()
-        CopyToClipboard(dump)
-    }
 </script>
 
 {#snippet settingInfo(text: string, description?: string)}
@@ -34,8 +25,6 @@
     </div>
 {/snippet}
 
-
-
 <div id="settings">
     <div class="setting">
         {@render settingInfo("Theme")}
@@ -46,8 +35,11 @@
         />
     </div>
     <div class="setting">
-        {@render settingInfo("Use Original Language", "Shows title and artist names of songs in their original language.")}
-        <Toggle bind:value={Settings.useOriginalLanguage}/>
+        {@render settingInfo(
+            "Use Original Language",
+            "Shows title and artist names of songs in their original language."
+        )}
+        <Toggle bind:value={Settings.useOriginalLanguage} />
     </div>
     <div class="setting">
         {@render settingInfo("Artwork", "Preferred Artwork for songs without a custom one")}

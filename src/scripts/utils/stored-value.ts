@@ -1,9 +1,10 @@
-
-
 export default class StoredValue<T> {
     private value: T
 
-    constructor(public key: string, public defaultValue: T) {
+    constructor(
+        public key: string,
+        public defaultValue: T
+    ) {
         this.value = this.load()
     }
 
@@ -11,8 +12,7 @@ export default class StoredValue<T> {
         this.value = value
         try {
             localStorage.setItem(this.key, JSON.stringify(value))
-        }
-        catch (e) {
+        } catch (e) {
             console.error("Failed to save", this.key, e)
         }
     }
@@ -27,8 +27,7 @@ export default class StoredValue<T> {
                 return this.defaultValue
             }
             return JSON.parse(value)
-        }
-        catch (e) {
+        } catch (e) {
             console.error("Failed to get", this.key, e)
             return this.defaultValue
         }

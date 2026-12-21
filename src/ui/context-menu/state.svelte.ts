@@ -31,20 +31,21 @@ class MenuState {
 export const state = new MenuState()
 
 export default class ContextMenu {
-    public static Show({ options, x, y }: { options: ContextMenuOption[], x: number, y: number }) {
+    public static Show({ options, x, y }: { options: ContextMenuOption[]; x: number; y: number }) {
         if (!options.length) {
             return
         }
         state.visible = true
-        state.options = (
-            [...options]
+        state.options = [...options]
             .sort((a, b) => (a.group ?? 0) - (b.group ?? 0))
             .filter(o => o.group !== ContextMenuGroup.Admin || auth.admin)
-        )
         state.x = x
         state.y = y
     }
-    public static ShowWithEvent(event: PointerEvent | MouseEvent | TouchEvent, options: ContextMenuOption[]) {
+    public static ShowWithEvent(
+        event: PointerEvent | MouseEvent | TouchEvent,
+        options: ContextMenuOption[]
+    ) {
         const x = event instanceof MouseEvent ? event.clientX : event.changedTouches[0].clientX
         const y = event instanceof MouseEvent ? event.clientY : event.changedTouches[0].clientY
 

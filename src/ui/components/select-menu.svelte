@@ -1,7 +1,6 @@
-
 <script lang="ts">
     import type { Component } from "svelte"
-    import { IconChevronDown } from "@tabler/icons-svelte-runes";
+    import { IconChevronDown } from "@tabler/icons-svelte-runes"
 
     type SelectOption = {
         value: string
@@ -15,16 +14,9 @@
         placeholder?: string
     }
 
-    let {
-        value = $bindable(),
-        options,
-        icon: Icon,
-        placeholder = "Select"
-    }: Props = $props()
+    let { value = $bindable(), options, icon: Icon, placeholder = "Select" }: Props = $props()
 
-    let selected = $derived(
-        options.find(option => option.value === value)
-    )
+    let selected = $derived(options.find(option => option.value === value))
 
     let label = $derived(selected?.label ?? placeholder)
 </script>
@@ -39,14 +31,10 @@
 
         <span class="value">{label}</span>
 
-        <span class="chevron" aria-hidden="true"><IconChevronDown size={18}/></span>
+        <span class="chevron" aria-hidden="true"><IconChevronDown size={18} /></span>
     </div>
 
-    <select
-        class="native-select"
-        bind:value
-        aria-label={placeholder}
-    >
+    <select class="native-select" bind:value={value} aria-label={placeholder}>
         {#each options as option (option.value)}
             <option value={option.value}>
                 {option.label}

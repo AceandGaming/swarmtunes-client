@@ -26,7 +26,7 @@ async function FetchJson(url: string, method: string = "GET", body?: any): Promi
             "Content-Type": "application/json"
         },
         credentials: "include",
-        body: JSON.stringify(body),
+        body: JSON.stringify(body)
     })
 
     if (response.status == 204) {
@@ -37,30 +37,17 @@ async function FetchJson(url: string, method: string = "GET", body?: any): Promi
     try {
         json = await response.json()
     } catch (e) {
-        throw new HttpError(
-            "UNKNOWN_ERROR",
-            "An Unknown error occurred",
-            e
-        )
+        throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", e)
     }
-
 
     if (response.ok) {
         return json
     }
 
     if ("error" in json) {
-        throw new HttpError(
-            json.error.code,
-            json.error.message,
-            json.error.details
-        )
+        throw new HttpError(json.error.code, json.error.message, json.error.details)
     }
-    throw new HttpError(
-        "UNKNOWN_ERROR",
-        "An Unknown error occurred",
-        json
-    )
+    throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", json)
 }
 
 export function Get(url: string) {

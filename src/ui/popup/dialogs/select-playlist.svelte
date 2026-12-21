@@ -5,33 +5,31 @@
     import { untrack } from "svelte"
     import ItemList from "@ui/components/item-list.svelte"
 
-    const { resolve }: {resolve: (playlist: Playlist|undefined) => any} = $props()
+    const { resolve }: { resolve: (playlist: Playlist | undefined) => any } = $props()
 
     let visible = $state(true)
 
     function onItemClick(playlist: Playlist) {
         resolve(playlist)
-        untrack(() => visible = false)
+        untrack(() => (visible = false))
     }
 
     $effect(() => {
-        visible;
+        visible
         if (!visible) {
             resolve(undefined)
         }
     })
-
 </script>
 
-<Popup title="Select Playlist" bind:visible>
+<Popup title="Select Playlist" bind:visible={visible}>
     <div>
         {#await PlaylistProvider.GetAll()}
             <div class="loading-text"></div>
         {:then playlists}
-            <ItemList items={playlists} {onItemClick} ></ItemList>
+            <ItemList items={playlists} onItemClick={onItemClick}></ItemList>
         {/await}
     </div>
-    
 </Popup>
 
 <style>

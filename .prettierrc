@@ -1,0 +1,16 @@
+{
+  "plugins": [
+    "prettier-plugin-svelte"
+  ],
+  "singleQuote": false,
+  "semi": false,
+  "tabWidth": 4,
+  "useTabs": false,
+  "printWidth": 100,
+  "trailingComma": "none",
+  "bracketSpacing": true,
+  "arrowParens": "avoid",
+  "svelteSortOrder": "options-scripts-markup-styles",
+  "svelteAllowShorthand": false,
+  "svelteIndentScriptAndStyle": true
+}

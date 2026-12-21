@@ -9,16 +9,25 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "check": "tsc --noEmit; svelte-check"
+    "check": "tsc --noEmit; svelte-check; eslint src/"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
     "@tauri-apps/cli": "^2.11.4",
     "@types/node": "^26.1.1",
     "@types/sortablejs": "^1.15.9",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-only-warn": "^1.2.1",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
     "svelte-check": "^4.7.8",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.77.0",
     "vite": "^8.1.1"
   },
   "dependencies": {

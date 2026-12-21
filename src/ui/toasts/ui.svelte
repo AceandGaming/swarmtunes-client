@@ -1,23 +1,26 @@
 <script lang="ts">
-    import { IconXboxXFilled as IconFail, IconCircleCheckFilled as IconSuccess} from '@tabler/icons-svelte-runes';
-    import { fade, fly } from 'svelte/transition';
+    import {
+        IconXboxXFilled as IconFail,
+        IconCircleCheckFilled as IconSuccess
+    } from "@tabler/icons-svelte-runes"
+    import { fade, fly } from "svelte/transition"
     import { GetToasts } from "@ui/toasts/state.svelte.ts"
-    import { flip } from 'svelte/animate';
+    import { flip } from "svelte/animate"
     import Device from "@ts/environment/device.svelte.ts"
-    import Markup from '@ui/components/markup.svelte';
+    import Markup from "@ui/components/markup.svelte"
 </script>
 
 <ol id="toasts">
     {#each GetToasts() as toast (toast.id)}
         <li
-            in:fly={{delay: 100, ...(Device.looksMobile ? { y: 20 } : { x: 20 })}}
-            out:fade={{duration: 100}}
-            animate:flip={{duration: 300}}
+            in:fly={{ delay: 100, ...(Device.looksMobile ? { y: 20 } : { x: 20 }) }}
+            out:fade={{ duration: 100 }}
+            animate:flip={{ duration: 300 }}
         >
             {#if toast.type == "failure"}
-                <IconFail style="color: red;"/>
+                <IconFail style="color: red;" />
             {:else if toast.type == "success"}
-                <IconSuccess style="color: lime;"/>
+                <IconSuccess style="color: lime;" />
             {/if}
             {#if toast.markup}
                 <p><Markup content={toast.message} /></p>
@@ -61,11 +64,11 @@
 
         padding: 3px 5px;
         text-align: center;
-        
+
         border-radius: 9999px;
     }
     li > p:last-child {
-        margin-left: 5px
+        margin-left: 5px;
     }
 
     li > :global(svg) {

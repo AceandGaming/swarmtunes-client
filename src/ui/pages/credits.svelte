@@ -4,15 +4,21 @@
 
 <div class="about">
     <h1>Music Credits</h1>
-    <p>
-        Swarmtunes would not be possible without the music below.
-    </p>
+    <p>Swarmtunes would not be possible without the music below.</p>
 
     <h2>Neuro-sama/Evil Neuro Covers</h2>
     <p>All karaoke covers are collected from <b>An Unofficial Neuro Karaoke Archive</b></p>
     <ul>
-        <li><Link href="https://discord.com/channels/574720535888396288/1337588612845539349">Discord</Link></li>
-        <li><Link href="https://drive.google.com/drive/folders/1B1VaWp-mCKk15_7XpFnImsTdBJPOGx7a">Google Drive</Link></li>
+        <li>
+            <Link href="https://discord.com/channels/574720535888396288/1337588612845539349">
+                Discord
+            </Link>
+        </li>
+        <li>
+            <Link href="https://drive.google.com/drive/folders/1B1VaWp-mCKk15_7XpFnImsTdBJPOGx7a">
+                Google Drive
+            </Link>
+        </li>
     </ul>
 
     <h2>Official Releases and Collabs</h2>
@@ -34,8 +40,12 @@
     <h1>Art Credits</h1>
     <p>
         All of these artists are very talented!
-        <br>
-        <i>If you feel you haven't been credited and should be, or have been mis-credited, <b>please let me know!</b></i>
+        <br />
+        <i>
+            If you feel you haven't been credited and should be, or have been mis-credited, <b>
+                please let me know!
+            </b>
+        </i>
     </p>
 
     <h2>DISC 1, 3, 5 - <b>@paccha_</b></h2>
@@ -76,9 +86,7 @@
         <li><Link href="https://space.bilibili.com/626079830">Bilibili</Link></li>
     </ul>
     <h2>DISC 9 - <b>@lingyouzzz</b></h2>
-    <ul>
-
-    </ul>
+    <ul></ul>
 
     <h2>Extras</h2>
     <ul>
@@ -94,24 +102,43 @@
         <li>
             GitHub
             <ul>
-                <li><Link href="https://github.com/AceandGaming/swarmtunes-client">Client</Link></li>
-                <li><Link href="https://github.com/AceandGaming/swarmtunes-server">Server</Link></li>
+                <li>
+                    <Link href="https://github.com/AceandGaming/swarmtunes-client">Client</Link>
+                </li>
+                <li>
+                    <Link href="https://github.com/AceandGaming/swarmtunes-server">Server</Link>
+                </li>
                 <li><Link href="https://github.com/AceandGaming/swarmfm-api">SwarmFM API</Link></li>
             </ul>
         </li>
-        <li><Link href="https://discord.com/channels/574720535888396288/1451487201056653365">Discord</Link></li>
+        <li>
+            <Link href="https://discord.com/channels/574720535888396288/1451487201056653365">
+                Discord
+            </Link>
+        </li>
     </ul>
 
     <h1>Special Thanks</h1>
-    <img src="/neuro_plush.png" alt="A plush of Neuro-sama">
-    <img src="/evil_plush.png" alt="A plush of Evil Neuro">
+    <img src="/neuro_plush.png" alt="A plush of Neuro-sama" />
+    <img src="/evil_plush.png" alt="A plush of Evil Neuro" />
 </div>
 
 <style>
     .about {
         padding: 10px;
         overflow-y: scroll;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        font-family:
+            system-ui,
+            -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            Roboto,
+            Oxygen,
+            Ubuntu,
+            Cantarell,
+            "Open Sans",
+            "Helvetica Neue",
+            sans-serif;
         color: white;
     }
 
@@ -145,7 +172,9 @@
     }
 
     @media (max-width: 600px) {
-        p, h1, h2 {
+        p,
+        h1,
+        h2 {
             text-align: center;
         }
     }

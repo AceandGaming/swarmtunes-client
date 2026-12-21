@@ -18,18 +18,13 @@
     type Item = Song | Collection | Playlist
 
     type Props<T extends Item> = {
-        items: T[], 
-        grid?: boolean, 
+        items: T[]
+        grid?: boolean
         onReorder?: (items: T[]) => void
         animate?: boolean
     }
 
-    let { 
-        items = $bindable(), 
-        grid = false, 
-        onReorder,
-        animate = false
-    }: Props<T> = $props()
+    let { items = $bindable(), grid = false, onReorder, animate = false }: Props<T> = $props()
 
     let element: HTMLElement
 
@@ -52,15 +47,13 @@
             sortable = new Sortable(element, {
                 animation: Device.behavesMobile ? 0 : 150,
                 disabled: !draggable,
-                onUpdate: (e) => {
+                onUpdate: e => {
                     const ids = [...e.to.children]
                         .filter(el => el !== e.clone)
                         .map(el => (el as HTMLElement).dataset.id)
                         .filter(id => id !== undefined)
 
-                    items = ids
-                        .map(id => itemLookup.get(id))
-                        .filter(item => item !== undefined)
+                    items = ids.map(id => itemLookup.get(id)).filter(item => item !== undefined)
 
                     onReorder?.(items)
                 }
@@ -86,8 +79,7 @@
             menu = CreateCollectionContextMenu(item)
         } else if (item instanceof Playlist) {
             menu = CreatePlaylistContextMenu(item)
-        }
-        else {
+        } else {
             return
         }
 
@@ -105,35 +97,25 @@
         return `hsl(${hsl.h} ${Math.min(hsl.s, 60)}% ${Math.min(hsl.l / 1.1, 60)}%)`
     })}
 
-    <div 
-        class="card" 
+    <div
+        class="card"
         style:--colour={colourCss}
-
-        {@attach Interaction({ 
-            onContextMenu: (e) => ShowContextMenu(e, item),
+        {@attach Interaction({
+            onContextMenu: e => ShowContextMenu(e, item),
             onClick: () => OnCardClick(item)
         })}
     >
         <div class="art-container">
             <div class="duration">{FormatDuration(item.seconds)}</div>
-            <Cover item={item} --size="100%" bind:colour />
+            <Cover item={item} --size="100%" bind:colour={colour} />
         </div>
         <h1><Markup content={item.displayTitle} /></h1>
     </div>
 {/snippet}
 
-
-<div 
-    class="item-cards"
-    class:grid
-    bind:this={element}
->
+<div class="item-cards" class:grid={grid} bind:this={element}>
     {#each items as item (item.id)}
-        <div 
-            class="card-wrapper"
-            data-id={item.id}
-            animate:toggledFlip={{ duration: 300 }}
-        >
+        <div class="card-wrapper" data-id={item.id} animate:toggledFlip={{ duration: 300 }}>
             {@render Card(item)}
         </div>
     {/each}
@@ -175,7 +157,10 @@
         background-color: var(--colour, var(--colour-surface-alt));
 
         border-radius: 10px;
-        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            transform 0.2s ease;
 
         cursor: pointer;
     }

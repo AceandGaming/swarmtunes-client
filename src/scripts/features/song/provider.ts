@@ -49,7 +49,9 @@ export default class SongProvider {
             }
         }
 
-        console.log(`Loaded ${songs.length}/${ids.length}, Fetched ${missing.length}, Cached ${ids.length - missing.length - inDatabase.length}, In Database ${inDatabase.length ?? 0}`)
+        console.log(
+            `Loaded ${songs.length}/${ids.length}, Fetched ${missing.length}, Cached ${ids.length - missing.length - inDatabase.length}, In Database ${inDatabase.length ?? 0}`
+        )
 
         if (retainOrder) {
             return songs.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
@@ -67,9 +69,7 @@ export default class SongProvider {
         const lookup = new Map(songs.map(song => [song.id, song]))
 
         const result = batches.map(batch =>
-            batch
-                .map(id => lookup.get(id))
-                .filter((song): song is Song => song !== undefined)
+            batch.map(id => lookup.get(id)).filter((song): song is Song => song !== undefined)
         )
 
         return result
@@ -88,7 +88,7 @@ export default class SongProvider {
         }
         return {
             url: GetSongAudioUrl(id),
-            Dispose: () => { }
+            Dispose: () => {}
         }
     }
 }

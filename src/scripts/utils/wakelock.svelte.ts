@@ -1,17 +1,14 @@
 import type { Attachment } from "svelte/attachments"
 
 export function Wakelock(visible: boolean): Attachment {
-    return (element) => {
+    return () => {
         let wakeLock: WakeLockSentinel | undefined
         let disposed = false
 
         async function update() {
             if (!("wakeLock" in navigator)) return
 
-            if (
-                !visible ||
-                document.visibilityState !== "visible"
-            ) {
+            if (!visible || document.visibilityState !== "visible") {
                 //console.log("Unlock")
 
                 await wakeLock?.release()

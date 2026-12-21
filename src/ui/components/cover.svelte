@@ -1,19 +1,33 @@
 <script lang="ts">
     import type { Color } from "colorthief"
     import ColourCache from "@ts/core/colour-cache"
-    import { untrack, onMount } from 'svelte';
+    import { untrack, onMount } from "svelte"
 
     interface WithCover {
         GetArtwork(size: "small" | "medium" | "large"): string | undefined
     }
 
-    let { item, lazy = true, colour = $bindable(), loading = $bindable(true), resolution = "auto", class: className = "cover"}: {item?: WithCover, lazy?: boolean, colour?: Color, loading?: boolean, resolution?: "auto" | "small" | "medium" | "large", class?: string} = $props()
+    let {
+        item,
+        lazy = true,
+        colour = $bindable(),
+        loading = $bindable(true),
+        resolution = "auto",
+        class: className = "cover"
+    }: {
+        item?: WithCover
+        lazy?: boolean
+        colour?: Color
+        loading?: boolean
+        resolution?: "auto" | "small" | "medium" | "large"
+        class?: string
+    } = $props()
 
     let imageSrc = $state("/no-song.png")
 
     let image: HTMLImageElement
 
-    let backgroundColour: string|undefined = $derived.by(() => {
+    let backgroundColour: string | undefined = $derived.by(() => {
         if (!colour) {
             return undefined
         }
@@ -21,7 +35,6 @@
         const hsl = colour.hsl()
         return `hsl(${hsl.h} ${hsl.s}% ${Math.max(hsl.l - 20, 0)}%)`
     })
-
 
     function UpdateImageSrc() {
         if (!item) {
@@ -36,18 +49,15 @@
 
             if (size > 256) {
                 res = "large"
-            }
-            else if (size > 64) {
+            } else if (size > 64) {
                 res = "medium"
-            }
-            else {
+            } else {
                 res = "small"
             }
-        }
-        else {
+        } else {
             res = resolution
         }
-        
+
         const src = item.GetArtwork(res)
         if (!src) {
             return
@@ -68,7 +78,7 @@
         }
 
         loading = true
-        ColourCache.GetColour(src).then(c => colour = c)
+        ColourCache.GetColour(src).then(c => (colour = c))
     })
 
     function OnLoad() {
@@ -83,28 +93,24 @@
     }
 
     onMount(() => {
-        const observer = new ResizeObserver(OnResize);
-        observer.observe(image);
+        const observer = new ResizeObserver(OnResize)
+        observer.observe(image)
 
-        return () => observer.disconnect();
+        return () => observer.disconnect()
     })
-
 </script>
 
-<img 
+<img
     class={className}
     loading={lazy ? "lazy" : "eager"}
     src={imageSrc}
     alt=""
-
-    class:loading
+    class:loading={loading}
     style={backgroundColour ? `--colour: ${backgroundColour}` : ""}
-
     onload={OnLoad}
     onerror={OnError}
-
     bind:this={image}
->
+/>
 
 <style>
     img {
@@ -121,7 +127,15 @@
         height: var(--size, auto);
     }
     img.loading {
-        background: var(--colour, var(--colour-surface-alt)) linear-gradient(-60deg, transparent 0%, transparent 20%, #FFFFFF20 50%, transparent 80%, transparent 100%);
+        background: var(--colour, var(--colour-surface-alt))
+            linear-gradient(
+                -60deg,
+                transparent 0%,
+                transparent 20%,
+                #ffffff20 50%,
+                transparent 80%,
+                transparent 100%
+            );
         background-size: 1000% 100%;
         animation: move 2s linear infinite;
     }

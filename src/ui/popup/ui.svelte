@@ -10,19 +10,20 @@
         children: Snippet
     }
 
-    let { 
-        title = "", 
-        visible = $bindable(true), 
-        busy=$bindable(false), 
-        buttons, 
-        children 
+    let {
+        title = "",
+        visible = $bindable(true),
+        busy = $bindable(false),
+        buttons,
+        children
     }: Props = $props()
 </script>
 
-
-<div class="popup-background" class:visible>
-    <div class="popup" class:busy>
-        <button type="button" class="close icon-button" onclick={() => visible = false}><IconX size="24" /></button>
+<div class="popup-background" class:visible={visible}>
+    <div class="popup" class:busy={busy}>
+        <button type="button" class="close icon-button" onclick={() => (visible = false)}>
+            <IconX size="24" />
+        </button>
         {#if title}
             <h1>{title}</h1>
         {/if}
@@ -63,10 +64,10 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-    
+
         gap: var(--gap);
         padding: clamp(10px, 10%, 40px);
-    
+
         border-radius: 20px;
         color: var(--text-colour);
         background-color: color-mix(in srgb, var(--colour-surface) 70%, transparent);
@@ -100,7 +101,6 @@
         gap: var(--gap);
     }
     .content > :global(p) {
-        
         text-align: center;
     }
     .content > :global(input) {

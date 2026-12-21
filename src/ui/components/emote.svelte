@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { type Emote, GetEmoteUrl } from "@ts/api/external/7tv";
+    import { type Emote, GetEmoteUrl } from "@ts/api/external/7tv"
 
     const { emote }: { emote: Emote } = $props()
 </script>
 
-<img src={GetEmoteUrl(emote)} alt="" aria-hidden="true" loading="lazy">
+<img src={GetEmoteUrl(emote)} alt="" aria-hidden="true" loading="lazy" />
 
 <style>
     img {

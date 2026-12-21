@@ -12,7 +12,7 @@ export default class OggPlayer extends AudioPlayer {
     }
     public get duration(): number {
         const duration = this.audio.duration
-        return (duration > 0) ? duration : 0
+        return duration > 0 ? duration : 0
     }
     public get isPlaying(): boolean {
         return !this.audio.paused
@@ -41,12 +41,16 @@ export default class OggPlayer extends AudioPlayer {
         this.audio.volume = value
     }
 
-
     private audio: HTMLAudioElement
     private DisposeAudio?: () => void
     private destroyed = false
 
-    constructor(onPlay: () => void, onPause: () => void, onUpdate: () => void, onEnded: () => void) {
+    constructor(
+        onPlay: () => void,
+        onPause: () => void,
+        onUpdate: () => void,
+        onEnded: () => void
+    ) {
         super(onPlay, onPause, onUpdate, onEnded)
 
         this.audio = new Audio()
@@ -57,7 +61,6 @@ export default class OggPlayer extends AudioPlayer {
         this.audio.ontimeupdate = () => this.TriggerUpdate()
         this.audio.onended = () => this.TriggerEnded()
     }
-
 
     public async Load(song: Song) {
         this.DisposeAudio?.()
@@ -79,7 +82,7 @@ export default class OggPlayer extends AudioPlayer {
     public WaitForReady(timeout: number = 15000): Promise<void> {
         const audio = this.audio
 
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
             if (this.destroyed || audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
                 resolve()
                 return
@@ -109,8 +112,7 @@ export default class OggPlayer extends AudioPlayer {
     public Play(): void {
         if (this.audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA || Device.behavesMobile) {
             this.audio.play()
-        }
-        else {
+        } else {
             this.audio.oncanplay = () => {
                 this.audio.play()
             }

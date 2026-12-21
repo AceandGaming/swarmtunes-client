@@ -1,4 +1,3 @@
 import SwarmFMApi from "@aceandgaming/swarmfm-api"
 
-
-export const api = new SwarmFMApi
+export const api = new SwarmFMApi()

@@ -1,9 +1,12 @@
 <script lang="ts">
     import type { Snippet } from "svelte"
 
-    const { title, description = "", children }: {title: string, description?: string, children?: Snippet} = $props()
+    const {
+        title,
+        description = "",
+        children
+    }: { title: string; description?: string; children?: Snippet } = $props()
 </script>
-
 
 <div class="error-screen">
     <h1>{title}</h1>
@@ -19,7 +22,7 @@
     .error-screen {
         position: absolute;
         inset: 0;
-    
+
         display: flex;
         flex-direction: column;
         justify-content: center;

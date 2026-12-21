@@ -12,7 +12,10 @@ export async function GetCollections(ids: id[]): Promise<Collection[]> {
     return json.map(Collection.FromDict)
 }
 
-export async function GetAllCollections(ids?: id[], options: { type?: CollectionType, offset?: number, limit?: number } = {}): Promise<Collection[]> {
+export async function GetAllCollections(
+    ids?: id[],
+    options: { type?: CollectionType; offset?: number; limit?: number } = {}
+): Promise<Collection[]> {
     const params = new URLSearchParams()
 
     if (ids) {
@@ -30,7 +33,6 @@ export async function GetAllCollections(ids?: id[], options: { type?: Collection
     const json = await Get(`/collections/?${params.toString()}`)
     return json.map(Collection.FromDict)
 }
-
 
 export async function GetSongsOfCollection(id: id): Promise<id[]> {
     const json = await Get(`/collections/${id}/songs`)

@@ -27,22 +27,27 @@
         }
     })
 
-
-    const { song }: {song: Song} = $props()
+    const { song }: { song: Song } = $props()
 
     // svelte-ignore state_referenced_locally
     const newSong: PutData = $state({
         title: song.title,
         titleOriginal: song.titleOriginal,
-    
-        artists: song.artists.map(artist => ({ name: artist.name, originalName: artist.nameOriginal })),
-        singers: song.singers.map(artist => ({ name: artist.name, originalName: artist.nameOriginal })),
+
+        artists: song.artists.map(artist => ({
+            name: artist.name,
+            originalName: artist.nameOriginal
+        })),
+        singers: song.singers.map(artist => ({
+            name: artist.name,
+            originalName: artist.nameOriginal
+        })),
         type: song.type,
 
         dateReleased: song.dateReleased.toISOString(),
         seconds: song.seconds,
 
-        customArtwork: song.artworks["custom"],
+        customArtwork: song.artworks["custom"]
     })
 
     async function Submit() {
@@ -56,8 +61,7 @@
                 await UploadCover("custom/" + newSong.customArtwork, files[0])
             }
             await PutSong(song.id, newSong)
-        }
-        finally {
+        } finally {
             busy = false
         }
 
@@ -73,24 +77,21 @@
             let art
             if (newSong.customArtwork) {
                 art = "custom/" + newSong.customArtwork
-            }
-            else if (newSong.singers.length > 0) {
+            } else if (newSong.singers.length > 0) {
                 const totals: Record<string, number> = {}
                 for (const singer of newSong.singers) {
                     const total = totals[singer.name] ?? 0
                     totals[singer.name] = total + 1
                 }
-                
+
                 const max = Math.max(...Object.values(totals))
                 const names = Object.keys(totals).filter(name => totals[name] == max)
-                
+
                 if (names.length > 1) {
                     art = "default/duet"
-                }
-                else if (names[0] === "Neuro-sama") {
+                } else if (names[0] === "Neuro-sama") {
                     art = "default/neuro"
-                }
-                else if (names[0] === "Evil Neuro") {
+                } else if (names[0] === "Evil Neuro") {
                     art = "default/evil"
                 }
             }
@@ -101,24 +102,38 @@
             return GetCoverUrl(art, size)
         }
     }
-
 </script>
 
-<Popup title="Edit Song" bind:visible bind:busy >
+<Popup title="Edit Song" bind:visible={visible} bind:busy={busy}>
     <div class="edit-song-popup">
         <div class="art-container">
-            <Cover item={coverObject} --size={"256px"}/>
-            {#if (files && !newSong.customArtwork)}
+            <Cover item={coverObject} --size="256px" />
+            {#if files && !newSong.customArtwork}
                 <p style="color: red">Please enter a cover name</p>
             {/if}
             <div class="custom-input">
-                <input bind:value={newSong.customArtwork} type="text" placeholder="Custom Artwork" />
-                {#if (files !== null)}
-                    <button class="icon-button" onclick={() => files = null}><IconTrash size={32}/></button>
+                <input
+                    bind:value={newSong.customArtwork}
+                    type="text"
+                    placeholder="Custom Artwork"
+                />
+                {#if files !== null}
+                    <button class="icon-button" onclick={() => (files = null)}>
+                        <IconTrash size={32} />
+                    </button>
                 {:else}
                     {let input: HTMLInputElement | undefined = $state()}
-                    <input bind:this={input} bind:files type="file" id="coverInput" accept="image/png" hidden>
-                    <button class="icon-button" onclick={() => input?.click()}><IconUpload size={32}/></button>
+                    <input
+                        bind:this={input}
+                        bind:files={files}
+                        type="file"
+                        id="coverInput"
+                        accept="image/png"
+                        hidden
+                    />
+                    <button class="icon-button" onclick={() => input?.click()}>
+                        <IconUpload size={32} />
+                    </button>
                 {/if}
             </div>
         </div>
@@ -135,32 +150,53 @@
         </div>
         <div class="artists-container">
             <ol>
-                {#each newSong.artists as artist, index }
+                {#each newSong.artists as artist, index}
                     <li>
                         <input bind:value={artist.name} type="text" placeholder="Artist Name" />
-                        <input bind:value={artist.originalName} type="text" placeholder="Original Artist Name" />
-                        <button class="icon-button" onclick={() => newSong.artists.splice(index, 1)}><IconX size="auto"/></button>
+                        <input
+                            bind:value={artist.originalName}
+                            type="text"
+                            placeholder="Original Artist Name"
+                        />
+                        <button
+                            class="icon-button"
+                            onclick={() => newSong.artists.splice(index, 1)}
+                        >
+                            <IconX size="auto" />
+                        </button>
                     </li>
                 {/each}
             </ol>
-            <button onclick={() => newSong.artists.push({ name: "", originalName: "" })}>Add Artist</button>
+            <button onclick={() => newSong.artists.push({ name: "", originalName: "" })}>
+                Add Artist
+            </button>
             <div class="spacer"></div>
             <ol>
-                {#each newSong.singers as singer, index }
+                {#each newSong.singers as singer, index}
                     <li>
-                       <input bind:value={singer.name} type="text" placeholder="Singer Name" />
-                       <input bind:value={singer.originalName} type="text" placeholder="Original Singer Name" />
-                       <button class="icon-button" onclick={() => newSong.singers.splice(index, 1)}><IconX size="auto"/></button>
+                        <input bind:value={singer.name} type="text" placeholder="Singer Name" />
+                        <input
+                            bind:value={singer.originalName}
+                            type="text"
+                            placeholder="Original Singer Name"
+                        />
+                        <button
+                            class="icon-button"
+                            onclick={() => newSong.singers.splice(index, 1)}
+                        >
+                            <IconX size="auto" />
+                        </button>
                     </li>
                 {/each}
             </ol>
-            <button onclick={() => newSong.singers.push({ name: "", originalName: "" })}>Add Singer</button>
+            <button onclick={() => newSong.singers.push({ name: "", originalName: "" })}>
+                Add Singer
+            </button>
         </div>
     </div>
-    
 
     {#snippet buttons()}
-        <button onclick={() => visible = false}>Cancel</button>
+        <button onclick={() => (visible = false)}>Cancel</button>
         <button onclick={Submit}>Confirm</button>
     {/snippet}
 </Popup>
@@ -174,7 +210,9 @@
         gap: 1rem;
     }
 
-    .art-container, .input-container, .artists-container {
+    .art-container,
+    .input-container,
+    .artists-container {
         display: flex;
         flex-direction: column;
 
@@ -196,18 +234,18 @@
         grid-column: 2;
     }
 
-    .artists-container  {
+    .artists-container {
         grid-row: 2;
         grid-column: 1/3;
 
         .spacer {
             position: relative;
             height: 1rem;
-            
+
             &:after {
                 content: "";
                 display: block;
-                
+
                 position: absolute;
                 top: 50%;
                 left: 0;
@@ -215,7 +253,6 @@
 
                 height: 1px;
                 background-color: var(--colour-text-muted);
-                
             }
         }
 

@@ -11,9 +11,9 @@ export default class SongQueue {
         return this.loadedSongs
     }
 
-    private songs: Song[] = [];
-    private loadedSongs: Song[] = [];
-    private queuePointer: number = 0;
+    private songs: Song[] = []
+    private loadedSongs: Song[] = []
+    private queuePointer: number = 0
 
     public Next() {
         this.queuePointer++
@@ -38,10 +38,7 @@ export default class SongQueue {
         return this.currentSong
     }
 
-    public PopulateQueue(
-        songs: Song[],
-        shuffle: boolean = false
-    ) {
+    public PopulateQueue(songs: Song[], shuffle: boolean = false) {
         this.LoadSongs(songs)
         this.UpdateQueue(shuffle)
     }
@@ -50,7 +47,7 @@ export default class SongQueue {
         this.songs.splice(this.queuePointer + 1, 0, song)
     }
     public Remove(song: Song) {
-        const index = this.songs.findIndex((s) => s.id == song.id)
+        const index = this.songs.findIndex(s => s.id == song.id)
         if (index == -1) {
             console.error("Song not found in queue")
             return
@@ -66,7 +63,7 @@ export default class SongQueue {
             return
         }
 
-        const songsById = new Map(this.songs.slice(start).map((song) => [song.id, song]))
+        const songsById = new Map(this.songs.slice(start).map(song => [song.id, song]))
         const reordered: Song[] = []
 
         for (const id of ids) {
@@ -80,7 +77,6 @@ export default class SongQueue {
 
         this.songs = [...this.songs.slice(0, start), ...reordered]
     }
-
 
     public ReShuffle(shuffle: boolean = true) {
         const song = this.currentSong
@@ -99,7 +95,7 @@ export default class SongQueue {
         }
     }
     public SkipTo(song: Song) {
-        const index = this.songs.findIndex((s) => s.id == song.id)
+        const index = this.songs.findIndex(s => s.id == song.id)
         if (index == -1) {
             console.error("Song not found in queue")
             return

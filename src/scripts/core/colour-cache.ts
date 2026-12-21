@@ -1,12 +1,12 @@
-import * as colourThief from 'colorthief'
+import * as colourThief from "colorthief"
 
 export default class ColourCache {
     private static cache = new Map<string, colourThief.Color>([
         ["default/neuro", colourThief.createColor(240, 225, 205, 0)],
         ["default/evil", colourThief.createColor(100, 0, 0, 0)],
-        ["default/duet", colourThief.createColor(56, 0, 132, 0)],
-    ]);
-    private static pending = new Map<string, Promise<colourThief.Color>>();
+        ["default/duet", colourThief.createColor(56, 0, 132, 0)]
+    ])
+    private static pending = new Map<string, Promise<colourThief.Color>>()
 
     static GetColour(src: string): Promise<colourThief.Color> {
         const url = new URL(src, window.location.href)

@@ -6,8 +6,8 @@ import { auth } from "@ts/state/auth.svelte.ts"
 import Toasts from "@ui/toasts/state.svelte.ts"
 
 type Item = {
-    id: string,
-    song: Song,
+    id: string
+    song: Song
     audio: Blob
 }
 
@@ -28,8 +28,7 @@ $effect.root(() => {
                 downloadedSongs = new SvelteSet(ids)
             }
             update()
-        }
-        else {
+        } else {
             downloadedSongs.clear()
         }
     })
@@ -79,7 +78,9 @@ async function Download(songs: Song[]) {
     await db.WaitForOpen()
 
     const exist = await db.Exists(songs.map(song => song.id))
-    const missing = songs.filter(song => !exist.includes(song.id) && song.audioInfo.type !== "youtube")
+    const missing = songs.filter(
+        song => !exist.includes(song.id) && song.audioInfo.type !== "youtube"
+    )
 
     if (missing.length == 0) {
         return
@@ -93,9 +94,7 @@ async function Download(songs: Song[]) {
         })
 
         if (!response.ok) {
-            throw new Error(
-                `Failed to download ${song.id}: ${response.status}`
-            )
+            throw new Error(`Failed to download ${song.id}: ${response.status}`)
         }
 
         await db.Put({

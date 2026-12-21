@@ -2,10 +2,15 @@ import PlaybackController from "@ts/features/playback/playback"
 import PlaylistProvider from "@ts/features/playlist/provider"
 import { ContextMenuGroup, type ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
 import type { Playlist } from "@ts/features/playlist/model"
-import { IconPlus, IconPlaylistAdd, IconTrash, IconEdit, IconPlayerPlayFilled, IconBug } from "@tabler/icons-svelte-runes"
+import {
+    IconPlus,
+    IconPlaylistAdd,
+    IconTrash,
+    IconEdit,
+    IconPlayerPlayFilled,
+    IconBug
+} from "@tabler/icons-svelte-runes"
 import * as Popups from "@ui/popup/state.svelte.ts"
-import Toasts from "@ui/toasts/state.svelte"
-
 
 export function CreatePlaylistContextMenu(playlist: Playlist): ContextMenuOption[] {
     return [
@@ -42,8 +47,7 @@ export function CreatePlaylistContextMenu(playlist: Playlist): ContextMenuOption
 
                 try {
                     await PlaylistProvider.AddSongsToPlaylist(otherPlaylist.id, songIds)
-                }
-                catch (e) {
+                } catch (e) {
                     console.error(e)
                 }
             }
@@ -59,6 +63,6 @@ export function CreatePlaylistContextMenu(playlist: Playlist): ContextMenuOption
             group: ContextMenuGroup.Admin,
             icon: IconBug,
             Action: () => Popups.CopyToClipboard(playlist.id)
-        },
+        }
     ]
 }

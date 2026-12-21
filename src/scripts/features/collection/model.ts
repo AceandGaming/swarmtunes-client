@@ -5,7 +5,7 @@ import SongProvider from "@ts/features/song/provider"
 import Settings from "@ts/state/settings.svelte.ts"
 
 type CollectionDict = {
-    id: id,
+    id: id
 
     title: string
     artworks: Record<string, string>
@@ -30,7 +30,7 @@ export class Collection {
         return this.date?.toLocaleDateString("en-AU", {
             day: "numeric",
             month: "short",
-            year: "numeric",
+            year: "numeric"
         })
     }
 
@@ -53,7 +53,7 @@ export class Collection {
         public readonly seconds: number,
 
         private songIds?: id[]
-    ) { }
+    ) {}
     public static FromDict(dict: CollectionDict) {
         return new Collection(
             dict.id,
@@ -66,19 +66,19 @@ export class Collection {
         )
     }
     public GetArtwork(size: "small" | "medium" | "large" = "medium") {
-        const artworks = Object.fromEntries(Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`]))
+        const artworks = Object.fromEntries(
+            Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
+        )
         let art
         if (this.disc != undefined) {
             art = artworks["disc"]
-        }
-        else {
-            art = (
-                artworks["custom"]
-                || artworks[Settings.preferredArtwork]
-                || artworks["default"]
-                || artworks["disc"]
-                || artworks["plush"]
-            )
+        } else {
+            art =
+                artworks["custom"] ||
+                artworks[Settings.preferredArtwork] ||
+                artworks["default"] ||
+                artworks["disc"] ||
+                artworks["plush"]
         }
 
         if (!art) {

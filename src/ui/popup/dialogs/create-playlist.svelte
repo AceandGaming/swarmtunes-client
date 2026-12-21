@@ -2,7 +2,7 @@
     import Popup from "@ui/popup/ui.svelte"
     import PlaylistProvider from "@ts/features/playlist/provider"
     import { HttpError } from "@ts/api/network"
-    import EmoteSelector from "@ui/components/emote-selector.svelte";
+    import EmoteSelector from "@ui/components/emote-selector.svelte"
 
     let visible = $state(true)
     let busy = $state(false)
@@ -14,42 +14,41 @@
         busy = true
         try {
             await PlaylistProvider.CreatePlaylist(name)
-        }
-        catch (e) {
+        } catch (e) {
             if (e instanceof HttpError) {
                 errorMessage = e.message
                 return
             }
             console.error(e)
             errorMessage = "An unknown error occurred"
-        }
-        finally {
+        } finally {
             busy = false
         }
-        
+
         visible = false
     }
     $effect(() => {
-        name;
+        name
         errorMessage = ""
     })
 </script>
 
-<Popup title="Create Playlist" bind:visible bind:busy>
+<Popup title="Create Playlist" bind:visible={visible} bind:busy={busy}>
     <div class="input-wrapper">
-        <input 
-            class:error={errorMessage} 
-            type="text" 
-            placeholder="Playlist Name" 
-            
+        <input
+            class:error={errorMessage}
+            type="text"
+            placeholder="Playlist Name"
             bind:value={name}
-
-    
-            onkeydown={(e) => e.key === "Enter" && Submit()}
-        >
-        <EmoteSelector onEmoteSelect={(emote) => {name += `:${emote.name}`}} />
+            onkeydown={e => e.key === "Enter" && Submit()}
+        />
+        <EmoteSelector
+            onEmoteSelect={emote => {
+                name += `:${emote.name}`
+            }}
+        />
     </div>
-    
+
     {#if errorMessage}
         <p class="error">{errorMessage}</p>
     {/if}

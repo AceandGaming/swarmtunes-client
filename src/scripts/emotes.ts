@@ -1,8 +1,8 @@
 import { GetEmotesOfChannel, type Emote } from "@ts/api/external/7tv"
 
 const CHANEL_IDS = [
-    "01K1H87ZZVE92Y3Z37H3ES6BK8",   //Swarmfm
-    "01GN2QZDS0000BKRM8E4JJD3NV"    //Vedal
+    "01K1H87ZZVE92Y3Z37H3ES6BK8", //Swarmfm
+    "01GN2QZDS0000BKRM8E4JJD3NV" //Vedal
 ]
 
 const emotes: Map<string, Emote> = new Map()

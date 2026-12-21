@@ -31,8 +31,7 @@ class PlaylistStore {
     }
 
     public GetMany(ids: id[]) {
-        return ids.map(id => this.Get(id))
-            .filter(playlist => playlist !== undefined)
+        return ids.map(id => this.Get(id)).filter(playlist => playlist !== undefined)
     }
 
     public GetAll() {
@@ -49,9 +48,7 @@ class PlaylistStore {
 
     public Delete(id: id) {
         this.playlists.delete(id)
-        this.playlistOrder = this.playlistOrder.filter(
-            playlistId => playlistId !== id
-        )
+        this.playlistOrder = this.playlistOrder.filter(playlistId => playlistId !== id)
     }
 
     public async AddSongsToPlaylist(id: id, songIds: id[]) {
@@ -100,11 +97,10 @@ class PlaylistStore {
         return playlist
     }
 
-     public async ReorderPlaylists(newOrder: id[]) {
+    public async ReorderPlaylists(newOrder: id[]) {
         this.playlistOrder = newOrder
     }
 }
-
 
 const playlistStore = new PlaylistStore()
 export default playlistStore

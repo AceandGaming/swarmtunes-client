@@ -1,7 +1,7 @@
-import { downloadDir, join } from "@tauri-apps/api/path";
-import { download } from "@tauri-apps/plugin-upload";
-import { isTauri } from "@tauri-apps/api/core";
-import { GetSongExportUrl } from "@ts/api/song";
+import { downloadDir, join } from "@tauri-apps/api/path"
+import { download } from "@tauri-apps/plugin-upload"
+import { isTauri } from "@tauri-apps/api/core"
+import { GetSongExportUrl } from "@ts/api/song"
 import type { Song } from "@ts/features/song/model"
 import Toasts from "@ui/toasts/state.svelte.ts"
 import { HttpError } from "@ts/api/network"
@@ -13,11 +13,9 @@ async function ExportSongTauri(url: string, filename: string) {
 
     try {
         await download(absUrl, path)
-    }
-    catch (e) {
+    } catch (e) {
         console.error(e)
     }
-    
 }
 
 async function ExportSongWeb(url: string) {
@@ -28,13 +26,12 @@ async function ExportSongWeb(url: string) {
 }
 
 export async function ExportSong(song: Song) {
-    let url;
+    let url
     try {
         url = await GetSongExportUrl(song.id)
-    }
-    catch (e) {
+    } catch (e) {
         if (e instanceof HttpError) {
-            if (e.code = "SONG_NOT_EXPORTABLE") {
+            if (e.code == "SONG_NOT_EXPORTABLE") {
                 Toasts.Add("Song is not exportable", "failure")
                 return
             }
@@ -51,19 +48,16 @@ export async function ExportSong(song: Song) {
         if (isTauri()) {
             console.log("Exporting song for tauri")
             await ExportSongTauri(url, `${song.displayTitle} - ${song.displayCredits}.mp3`)
-        }
-        else {
+        } else {
             console.log("Exporting song for web")
             await ExportSongWeb(url)
         }
         Toasts.Add("Song exported", "success")
-    }
-    catch (e) {
+    } catch (e) {
         console.error(e)
         Toasts.Add("A unknown error occurred", "failure")
         return
-    }
-    finally {
+    } finally {
         clearToast()
     }
 }

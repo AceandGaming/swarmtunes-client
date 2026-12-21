@@ -4,7 +4,9 @@ class CollectionCache {
     private collections = new Map<string, Collection>()
 
     public GetMany(ids: id[]): Collection[] {
-        return ids.map(id => this.collections.get(id)).filter(collection => collection !== undefined)
+        return ids
+            .map(id => this.collections.get(id))
+            .filter(collection => collection !== undefined)
     }
     public Get(id: id): Collection | undefined {
         return this.GetMany([id])[0]

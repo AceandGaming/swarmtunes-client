@@ -1,5 +1,7 @@
 <script module lang="ts">
-    function GetFieldOfErrorCode(code: string): "username" | "password" | "all" | "none" | undefined {
+    function GetFieldOfErrorCode(
+        code: string
+    ): "username" | "password" | "all" | "none" | undefined {
         switch (code) {
             case "USERNAME_TOO_SHORT":
                 return "username"
@@ -44,10 +46,9 @@
     async function Submit(func: typeof Login | typeof Signup) {
         try {
             busy = true
-            const user = await func(username, password)
+            await func(username, password)
             visible = false
-        }
-        catch (e) {
+        } catch (e) {
             if (e instanceof HttpError) {
                 const error = GetFieldOfErrorCode(e.code)
                 if (error) {
@@ -69,8 +70,7 @@
             }
             console.error(e)
             errorMessage = "An unknown error occurred"
-        }
-        finally {
+        } finally {
             busy = false
         }
     }
@@ -79,55 +79,46 @@
         if (password.length > 256) {
             errorMessage = "Password too long"
             passwordError = true
-        }
-        else if (password.length < 8) {
+        } else if (password.length < 8) {
             errorMessage = "Password too short"
             passwordError = true
-        }
-        else {
+        } else {
             passwordError = false
         }
 
         if (username.length > 32) {
             errorMessage = "Username too long"
             usernameError = true
-        }
-        else if (username.length < 3) {
+        } else if (username.length < 3) {
             errorMessage = "Username too short"
             usernameError = true
-        }
-        else if (!(/^[a-z0-9_]+$/.test(username))) {
+        } else if (!/^[a-z0-9_]+$/.test(username)) {
             errorMessage = "Invalid username"
             usernameError = true
-        }
-        else {
+        } else {
             usernameError = false
         }
     })
-
 </script>
 
-<Popup title="Login" bind:visible bind:busy>
-    <input 
-        class:error={usernameError} 
-        
-        autocomplete="username" 
-        type="text" 
-        placeholder="Username" 
-        
-        bind:value={username} 
-        onkeydown={(e) => e.key === "Enter" && passwordInput.focus()}
-    >
-    <input 
-        class:error={passwordError} 
-        
-        autocomplete="current-password" 
-        type="password" 
-        placeholder="Password" 
-        
-        bind:value={password} onkeydown={(e) => e.key === "Enter" && Submit(Login)}
+<Popup title="Login" bind:visible={visible} bind:busy={busy}>
+    <input
+        class:error={usernameError}
+        autocomplete="username"
+        type="text"
+        placeholder="Username"
+        bind:value={username}
+        onkeydown={e => e.key === "Enter" && passwordInput.focus()}
+    />
+    <input
+        class:error={passwordError}
+        autocomplete="current-password"
+        type="password"
+        placeholder="Password"
+        bind:value={password}
+        onkeydown={e => e.key === "Enter" && Submit(Login)}
         bind:this={passwordInput}
-    >
+    />
     {#if passwordError || usernameError}
         <p class="error">{errorMessage}</p>
     {/if}

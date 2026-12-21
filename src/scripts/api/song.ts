@@ -12,7 +12,10 @@ export async function GetSongs(ids: id[]): Promise<Song[]> {
     return json.map(Song.FromDict)
 }
 
-export async function GetAllSongs(ids?: id[], options: { title?: string, type?: SongType, offset?: number, limit?: number } = {}): Promise<Song[]> {
+export async function GetAllSongs(
+    ids?: id[],
+    options: { title?: string; type?: SongType; offset?: number; limit?: number } = {}
+): Promise<Song[]> {
     const params = new URLSearchParams()
 
     if (ids) {
@@ -95,15 +98,15 @@ type PutArtist = {
     originalName: string | undefined
 }
 export type PutData = {
-    title: string,
-    titleOriginal: string | undefined,
+    title: string
+    titleOriginal: string | undefined
 
-    artists: PutArtist[],
-    singers: PutArtist[],
-    type: "original" | "collab" | "cover" | "mashup",
+    artists: PutArtist[]
+    singers: PutArtist[]
+    type: "original" | "collab" | "cover" | "mashup"
 
-    dateReleased: string,
-    seconds: number,
+    dateReleased: string
+    seconds: number
 
     customArtwork: string | undefined
 }

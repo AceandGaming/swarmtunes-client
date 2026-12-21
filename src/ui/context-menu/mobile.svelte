@@ -3,11 +3,7 @@
     import type { ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
 
     let menu: HTMLElement
-    let currentOptions: ContextMenuOption[] = $state([])
-    
-    $effect(() => {
-        currentOptions = MenuState.options
-    })
+    let currentOptions: ContextMenuOption[] = $derived(MenuState.options)
 
     function OnClick(event: TouchEvent) {
         if (menu.contains(event.target as Node)) {
@@ -18,22 +14,16 @@
     }
 </script>
 
-<svelte:document ontouchstart={OnClick}/>
+<svelte:document ontouchstart={OnClick} />
 
-<menu 
-    id="context-menu"
-    class:visible={MenuState.visible}
-
-    bind:this={menu}
->
+<menu id="context-menu" class:visible={MenuState.visible} bind:this={menu}>
     {#each currentOptions as option, i}
         {#if option.visible !== false}
             {#if i > 0 && option.group !== currentOptions[i - 1].group}
                 <hr />
             {/if}
-            <li 
+            <li
                 role="menuitem"
-
                 ontouchend={async () => {
                     if (option.options) {
                         currentOptions = option.options
@@ -57,9 +47,7 @@
     {/each}
 </menu>
 
-<div class="background">
-
-</div>
+<div class="background"></div>
 
 <style>
     #context-menu {

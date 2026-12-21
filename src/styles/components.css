@@ -36,12 +36,12 @@ button:not(.no-defaults, .icon-button).primary {
 
 @media (hover: hover) {
     button:hover {
-        filter: brightness(1.2)
+        filter: brightness(1.2);
     }
 }
 
 button:active {
-    filter: brightness(0.95)
+    filter: brightness(0.95);
 }
 
 button.icon-button {
@@ -49,7 +49,9 @@ button.icon-button {
     color: var(--colour-icon);
     aspect-ratio: 1;
 
-    transition: transform 0.1s ease, color 0.1s ease;
+    transition:
+        transform 0.1s ease,
+        color 0.1s ease;
 }
 
 button.icon-button :is(svg, img) {
@@ -142,7 +144,6 @@ input[type="range"]::-moz-range-track {
     background: var(--colour-border);
     border-radius: 10px;
 }
-
 
 /* Thumb */
 input[type="range"]::-moz-range-thumb {

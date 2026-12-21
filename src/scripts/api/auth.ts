@@ -1,8 +1,8 @@
 import { Post, Get } from "./network"
 
 export type User = {
-    id: string,
-    username: string,
+    id: string
+    username: string
     role: "user" | "admin"
 }
 

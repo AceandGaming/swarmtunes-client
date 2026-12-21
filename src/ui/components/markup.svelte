@@ -51,19 +51,20 @@
             Segment().nodes.push({ type: "emote", emote })
         }
 
-        
         for (let i = 0; i < content.length; i++) {
             const char = content[i]
             const prev = content[i - 1]
-            const next = content[i + 1]
 
             const isWordBoundaryBefore = i === 0 || /\s/.test(prev)
-            const isWordBoundaryAfter = i === content.length - 1 || /\s/.test(next)
 
             if (char === "*" && type !== "italic" && isWordBoundaryBefore) {
                 const end = content.indexOf("*", i + 1)
 
-                if (end !== -1 && end > i + 1 && (end === content.length - 1 || /\s/.test(content[end + 1]))) {
+                if (
+                    end !== -1 &&
+                    end > i + 1 &&
+                    (end === content.length - 1 || /\s/.test(content[end + 1]))
+                ) {
                     Pop()
                     type = type === "plain" ? "bold" : "plain"
                     continue
@@ -73,7 +74,11 @@
             if (char === "_" && type !== "bold" && isWordBoundaryBefore) {
                 const end = content.indexOf("_", i + 1)
 
-                if (end !== -1 && end > i + 1 && (end === content.length - 1 || /\s/.test(content[end + 1]))) {
+                if (
+                    end !== -1 &&
+                    end > i + 1 &&
+                    (end === content.length - 1 || /\s/.test(content[end + 1]))
+                ) {
                     Pop()
                     type = type === "plain" ? "italic" : "plain"
                     continue
@@ -96,7 +101,6 @@
 
             buffer += char
         }
-
 
         Pop()
 
@@ -123,5 +127,3 @@
         {@render inline(segment.nodes)}
     {/if}
 {/each}
-
-

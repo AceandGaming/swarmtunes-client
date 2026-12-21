@@ -5,16 +5,17 @@ function Load() {
             return undefined
         }
         return JSON.parse(value)
-    }
-    catch (e) {
+    } catch (e) {
         console.error("Failed to get settings", e)
     }
 }
 
-const settings = $state(Load() ?? {
-    useOriginalLanguage: false,
-    preferredArtwork: "default"
-})
+const settings = $state(
+    Load() ?? {
+        useOriginalLanguage: false,
+        preferredArtwork: "default"
+    }
+)
 
 $effect.root(() => {
     $effect(() => {

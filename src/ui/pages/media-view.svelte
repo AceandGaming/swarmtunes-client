@@ -1,5 +1,12 @@
 <script lang="ts">
-    import { IconX, IconPlayerPlayFilled, IconCircleArrowDown, IconCircleArrowDownFilled, IconLoader2, IconArrowsSort } from "@tabler/icons-svelte-runes"
+    import {
+        IconX,
+        IconPlayerPlayFilled,
+        IconCircleArrowDown,
+        IconCircleArrowDownFilled,
+        IconLoader2,
+        IconArrowsSort
+    } from "@tabler/icons-svelte-runes"
     import { Song } from "@ts/features/song/model"
     import SongList from "@ui/components/item-list.svelte"
     import Cover from "@ui/components/cover.svelte"
@@ -9,7 +16,12 @@
     import { ContextMenuGroup } from "@ui/context-menu/state.svelte.ts"
     import PlaylistProvider from "@ts/features/playlist/provider"
     import { Playlist } from "@ts/features/playlist/model.ts"
-    import { PlaylistDownloaded, AddPlaylist, RemovePlaylist, Downloading } from "@ts/core/downloads.svelte.ts"
+    import {
+        PlaylistDownloaded,
+        AddPlaylist,
+        RemovePlaylist,
+        Downloading
+    } from "@ts/core/downloads.svelte.ts"
     import Markup from "@ui/components/markup.svelte"
     import { FormatDuration } from "@ts/utils/misc.ts"
     import { SearchSongsOfCollection } from "@ts/api/collection.ts"
@@ -17,7 +29,6 @@
     import { Collection } from "@ts/features/collection/model.ts"
     import SongProvider from "@ts/features/song/provider.ts"
     import SelectMenu from "@ui/components/select-menu.svelte"
-    import Album from "@tabler/icons-svelte-runes/icons/album"
 
     let loading = $state(true)
 
@@ -29,23 +40,24 @@
 
     let order: string = $state("userOrder")
 
-    let canReorder = $derived(media instanceof Playlist && query.length === 0 && order == "userOrder")
-
+    let canReorder = $derived(
+        media instanceof Playlist && query.length === 0 && order == "userOrder"
+    )
 
     const sortOptions = $derived.by(() => {
         if (media instanceof Collection) {
             return [
                 { value: "userOrder", label: "Default" },
                 { value: "title", label: "Title" },
-                { value: "artist", label: "Artist" },
+                { value: "artist", label: "Artist" }
             ]
         }
         if (media instanceof Playlist) {
             return [
                 { value: "userOrder", label: "Custom" },
                 // { value: "dateAdded", label: "Date Added" }, //TODO
-                { value: "dateN", label: "Date Released (Newest First)"},
-                { value: "dateO", label: "Date Released (Oldest First)"},
+                { value: "dateN", label: "Date Released (Newest First)" },
+                { value: "dateO", label: "Date Released (Oldest First)" },
                 { value: "title", label: "Title" },
                 { value: "artist", label: "Artist" }
             ]
@@ -57,38 +69,32 @@
     async function SearchSongs(query: string) {
         if (media instanceof Song) {
             currentSongs = songs
-        }
-        else if (media instanceof Collection) {
+        } else if (media instanceof Collection) {
             const ids = await SearchSongsOfCollection(media.id, query)
             currentSongs = await SongProvider.GetMany(ids)
-        }
-        else if (media instanceof Playlist) {
+        } else if (media instanceof Playlist) {
             const ids = (await SearchItemsOfPlaylist(media.id, query)).map(i => i.songId)
             currentSongs = await SongProvider.GetMany(ids)
         }
     }
 
     $effect(() => {
-        query;
+        query
         if (query.length === 0) {
             const songsCopy = songs.slice()
-            
+
             if (order === "title") {
                 songsCopy.sort((a, b) => a.title.localeCompare(b.title))
-            } 
-            else if (order === "dateN") {
+            } else if (order === "dateN") {
                 songsCopy.sort((a, b) => b.dateReleased.getTime() - a.dateReleased.getTime())
-            }
-            else if (order === "dateO") {
+            } else if (order === "dateO") {
                 songsCopy.sort((a, b) => a.dateReleased.getTime() - b.dateReleased.getTime())
-            }
-            else if (order === "artist") {
+            } else if (order === "artist") {
                 songsCopy.sort((a, b) => a.artists[0].name.localeCompare(b.artists[0].name))
-            } 
+            }
 
             currentSongs = songsCopy
-        }
-        else {
+        } else {
             const timeout = setTimeout(() => {
                 SearchSongs(query)
             }, 200)
@@ -115,13 +121,13 @@
     })
 
     function OnItemClick(song: Song) {
-        PlaybackController.Play({song, songs})
+        PlaybackController.Play({ song, songs })
     }
     function OnCoverClick() {
         if (loading) {
             return
         }
-        PlaybackController.Play({songs})
+        PlaybackController.Play({ songs })
     }
 
     function CreatePlaylistItemContextMenu(song: Song) {
@@ -150,18 +156,20 @@
         if (!(media instanceof Playlist)) {
             return
         }
-        PlaylistProvider.ReorderPlaylist(media.id, newOrder.map(song => song.id))
+        PlaylistProvider.ReorderPlaylist(
+            media.id,
+            newOrder.map(song => song.id)
+        )
     }
 </script>
 
-<div 
+<div
     id="media-view"
-
-    style:--artwork-url = {media?.GetArtwork() ? `url("${media.GetArtwork()}")` : undefined}
+    style:--artwork-url={media?.GetArtwork() ? `url("${media.GetArtwork()}")` : undefined}
 >
     <header>
         <div class="cover" onclick={OnCoverClick} role="button" tabindex="0">
-            <Cover item={media} class="cover-image"/>
+            <Cover item={media} class="cover-image" />
             <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
         </div>
         <div class="text-container">
@@ -172,30 +180,34 @@
             {/if}
         </div>
         <nav>
-            <button class="icon-button play-button" onclick={OnCoverClick}><IconPlayerPlayFilled size=40 /></button>
-            <input class="search" bind:value={query} placeholder="Search" type="text">
+            <button class="icon-button play-button" onclick={OnCoverClick}>
+                <IconPlayerPlayFilled size="40" />
+            </button>
+            <input class="search" bind:value={query} placeholder="Search" type="text" />
             {#if media instanceof Playlist}
                 {const downloading = $derived(Downloading())}
                 {#key downloading}
                     {#await PlaylistDownloaded(media.id) then downloaded}
-                        
-                        <button class="icon-button download" onclick={async () => {
-                            if (downloading) {
-                                return
-                            }
+                        <button
+                            class="icon-button download"
+                            onclick={async () => {
+                                if (downloading) {
+                                    return
+                                }
 
-                            if (downloaded) {
-                                await RemovePlaylist(media.id)
-                            } else {
-                                await AddPlaylist(media.id)
-                            }
-                        }}>
-                            {#if (downloading)}
-                                <IconLoader2 size=30 class="spinner" />
-                            {:else if (downloaded)}
-                                <IconCircleArrowDownFilled size=30 />
+                                if (downloaded) {
+                                    await RemovePlaylist(media.id)
+                                } else {
+                                    await AddPlaylist(media.id)
+                                }
+                            }}
+                        >
+                            {#if downloading}
+                                <IconLoader2 size="30" class="spinner" />
+                            {:else if downloaded}
+                                <IconCircleArrowDownFilled size="30" />
                             {:else}
-                                <IconCircleArrowDown size=30 />
+                                <IconCircleArrowDown size="30" />
                             {/if}
                         </button>
                     {/await}
@@ -203,26 +215,34 @@
             {/if}
             {#if sortOptions.length > 0}
                 <div class="sort-control">
-                    <SelectMenu bind:value={order} options={sortOptions} icon={IconArrowsSort} placeholder="Sort" />
+                    <SelectMenu
+                        bind:value={order}
+                        options={sortOptions}
+                        icon={IconArrowsSort}
+                        placeholder="Sort"
+                    />
                 </div>
             {/if}
         </nav>
-        <button class="close icon-button" onclick={() => Ui.media.Hide()}><IconX size="unset" /></button>
+        <button class="close icon-button" onclick={() => Ui.media.Hide()}>
+            <IconX size="unset" />
+        </button>
     </header>
     <div class="content">
         {#if loading}
             <div class="loading-text"></div>
         {:else}
-            <SongList 
-                items={currentSongs} 
-                onItemClick={OnItemClick} 
-                contextMenu={media instanceof Playlist ? CreatePlaylistItemContextMenu : CreateSongContextMenu }
+            <SongList
+                items={currentSongs}
+                onItemClick={OnItemClick}
+                contextMenu={media instanceof Playlist
+                    ? CreatePlaylistItemContextMenu
+                    : CreateSongContextMenu}
                 onReorder={canReorder ? OnReorder : undefined}
             />
         {/if}
     </div>
 </div>
-
 
 <style>
     #media-view {
@@ -256,7 +276,7 @@
         background: no-repeat center/cover;
         background-image: var(--artwork-url);
 
-        filter: blur(3px) brightness(0.55)
+        filter: blur(3px) brightness(0.55);
     }
 
     header > .cover {
@@ -280,16 +300,18 @@
     header > .cover .overlay {
         position: absolute;
         inset: 0;
-    
+
         display: flex;
-        
+
         align-items: center;
         justify-content: center;
 
         opacity: 0;
         transform: scale(0.4);
-        
-        transition: opacity 0.1s ease-in-out, transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        transition:
+            opacity 0.1s ease-in-out,
+            transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         color: white;
     }
     header > .cover:hover .overlay {
@@ -321,12 +343,12 @@
     header h2 {
         font-size: clamp(16px, 4vw, 32px);
         font-weight: bold;
-        color: #FFFFFFCC;
+        color: #ffffffcc;
     }
     header h3 {
         font-size: clamp(12px, 2vw, 15px);
         font-weight: normal;
-        color: #FFFFFFCC;
+        color: #ffffffcc;
     }
 
     header > nav {
@@ -404,5 +426,4 @@
             padding: 10px 5px;
         }
     }
-
 </style>

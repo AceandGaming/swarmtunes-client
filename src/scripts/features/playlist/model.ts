@@ -6,14 +6,14 @@ import Settings from "@ts/state/settings.svelte.ts"
 
 type PlaylistType = "user" | "likedSongs"
 type PlaylistDict = {
-    id: id,
-    title: string,
+    id: id
+    title: string
 
-    artworks: Record<string, string>,
-    dateCreated: string,
-    type: PlaylistType,
+    artworks: Record<string, string>
+    dateCreated: string
+    type: PlaylistType
 
-    songCount: number,
+    songCount: number
     seconds: number
 }
 
@@ -28,7 +28,7 @@ export class Playlist {
         return this.dateCreated.toLocaleDateString("en-AU", {
             day: "numeric",
             month: "short",
-            year: "numeric",
+            year: "numeric"
         })
     }
     public get songCount() {
@@ -41,7 +41,6 @@ export class Playlist {
         return this._loaded
     }
 
-
     private constructor(
         public readonly id: id,
         public readonly title: string,
@@ -50,9 +49,9 @@ export class Playlist {
         public readonly type: PlaylistType,
         private readonly _songCount: number,
         public readonly seconds: number,
-        public items?: { song: id, dateAdded: Date }[],
+        public items?: { song: id; dateAdded: Date }[],
         private _loaded: boolean = false
-    ) { }
+    ) {}
 
     public static FromDict(dict: PlaylistDict) {
         return new Playlist(
@@ -67,7 +66,7 @@ export class Playlist {
     }
 
     public GetSongIds() {
-        return this.items ? this.items.map((item) => item.song) : []
+        return this.items ? this.items.map(item => item.song) : []
     }
     public async LoadSongs() {
         if (this.items) {
@@ -75,7 +74,7 @@ export class Playlist {
         }
 
         const items = await GetItemsOfPlaylist(this.id)
-        this.items = items.map((item) => ({ song: item.songId, dateAdded: new Date(item.dateAdded) }))
+        this.items = items.map(item => ({ song: item.songId, dateAdded: new Date(item.dateAdded) }))
 
         this._loaded = true
     }
@@ -86,14 +85,15 @@ export class Playlist {
     }
 
     public GetArtwork(size: "small" | "medium" | "large" = "medium") {
-        const artworks = Object.fromEntries(Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`]))
-        const art = (
-            artworks["custom"]
-            || artworks[Settings.preferredArtwork]
-            || artworks["default"]
-            || artworks["disc"]
-            || artworks["plush"]
+        const artworks = Object.fromEntries(
+            Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
         )
+        const art =
+            artworks["custom"] ||
+            artworks[Settings.preferredArtwork] ||
+            artworks["default"] ||
+            artworks["disc"] ||
+            artworks["plush"]
 
         if (!art) {
             return
@@ -102,12 +102,11 @@ export class Playlist {
         return GetCoverUrl(art, size)
     }
 
-
     public AddSong(id: id) {
         if (!this.items) {
             throw new Error("Playlist's songs have not been loaded yet")
         }
-        if (this.items.find((item) => item.song == id)) {
+        if (this.items.find(item => item.song == id)) {
             return
         }
 
@@ -118,6 +117,6 @@ export class Playlist {
             throw new Error("Playlist's songs have not been loaded yet")
         }
 
-        this.items = this.items.filter((item) => item.song != id)
+        this.items = this.items.filter(item => item.song != id)
     }
 }

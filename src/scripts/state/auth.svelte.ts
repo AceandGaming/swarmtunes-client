@@ -1,4 +1,9 @@
-import { Login as NetLogin, Signup as NetSignup, GetMe as NetGetMe, Logout as NetLogout } from "@ts/api/auth"
+import {
+    Login as NetLogin,
+    Signup as NetSignup,
+    GetMe as NetGetMe,
+    Logout as NetLogout
+} from "@ts/api/auth"
 import type { User } from "@ts/api/auth"
 
 let user: User | undefined = $state()
@@ -42,8 +47,7 @@ export async function Initialize() {
 
     try {
         user = await NetGetMe()
-    }
-    catch {
+    } catch {
         user = undefined
     }
 

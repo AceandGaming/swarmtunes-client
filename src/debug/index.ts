@@ -1,7 +1,7 @@
 import * as Network from "@ts/api/network"
-import SongProvider from "@ts/features/song/provider";
-import CollectionProvider from "@ts/features/collection/provider";
-import PlaylistProvider from "@ts/features/playlist/provider";
+import SongProvider from "@ts/features/song/provider"
+import CollectionProvider from "@ts/features/collection/provider"
+import PlaylistProvider from "@ts/features/playlist/provider"
 
 export function ImportDebug() {
     Object.assign(globalThis, {
@@ -13,5 +13,5 @@ export function ImportDebug() {
         }
     })
 
-    console.log("Debug utilities loaded!");
+    console.log("Debug utilities loaded!")
 }

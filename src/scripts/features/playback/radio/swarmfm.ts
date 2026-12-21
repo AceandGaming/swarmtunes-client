@@ -1,15 +1,15 @@
-import SwarmFMApi from '@aceandgaming/swarmfm-api'
-import type { SwarmFMMetadata, SwarmFMSong } from '@aceandgaming/swarmfm-api'
-import AudioPlayer from '@ts/features/playback/audio'
-import { Song } from '@ts/features/song/model'
-import { GetCoverUrl } from '@ts/api/song'
+import SwarmFMApi from "@aceandgaming/swarmfm-api"
+import type { SwarmFMMetadata, SwarmFMSong } from "@aceandgaming/swarmfm-api"
+import AudioPlayer from "@ts/features/playback/audio"
+import { Song } from "@ts/features/song/model"
+import { GetCoverUrl } from "@ts/api/song"
 import Toasts from "@ui/toasts/state.svelte.ts"
 
 export default class SwarmFMRadio extends AudioPlayer {
     public get played(): number {
         return this.api.currentTime
     }
-    public set played(value: number) { }
+    public set played(value: number) {}
     public get duration(): number {
         return this.api.current?.duration || 0
     }
@@ -27,8 +27,8 @@ export default class SwarmFMRadio extends AudioPlayer {
 
     private CreateSongFromMetadata(meta: SwarmFMSong) {
         const singers = []
-        for (let name of meta.singer) {
-            singers.push({ "neuro": "Neuro-sama", "evil": "Evil Neuro" }[name.toLowerCase()] || name)
+        for (const name of meta.singer) {
+            singers.push({ neuro: "Neuro-sama", evil: "Evil Neuro" }[name.toLowerCase()] || name)
         }
         const hasNeuro = meta.singer.includes("neuro")
         const hasEvil = meta.singer.includes("evil")
@@ -39,17 +39,14 @@ export default class SwarmFMRadio extends AudioPlayer {
             let name
             if (hasNeuro && hasEvil) {
                 name = "duet"
-            }
-            else if (hasNeuro) {
+            } else if (hasNeuro) {
                 name = "neuro"
-            }
-            else if (hasEvil) {
+            } else if (hasEvil) {
                 name = "evil"
             }
 
             coverUrl = GetCoverUrl(`default/${name}`, "large")
-        }
-        else {
+        } else {
             coverUrl = `https://swarmfm-assets.boopdev.com/album_covers/${meta.album_cover_id}.png`
         }
 
@@ -73,7 +70,13 @@ export default class SwarmFMRadio extends AudioPlayer {
         return song
     }
 
-    constructor(onPlay: () => void, onPause: () => void, onUpdate: () => void, onEnded: () => void, onMetadata: (song: Song) => void) {
+    constructor(
+        onPlay: () => void,
+        onPause: () => void,
+        onUpdate: () => void,
+        onEnded: () => void,
+        onMetadata: (song: Song) => void
+    ) {
         super(onPlay, onPause, onUpdate, onEnded)
 
         this.api = new SwarmFMApi()
@@ -98,17 +101,15 @@ export default class SwarmFMRadio extends AudioPlayer {
         document.body.append(this.iframe)
     }
 
-    public async Load(song: Song): Promise<void> {
+    public async Load(): Promise<void> {
         this.RemoveToast?.()
         this.RemoveToast = Toasts.AddPersistent("Loading...")
         try {
             await this.api.WaitForReady()
-        }
-        finally {
+        } finally {
             this.RemoveToast()
         }
     }
-
 
     public Play(): void {
         this.api.Play()

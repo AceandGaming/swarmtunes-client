@@ -1,17 +1,18 @@
-import { IconLayoutGrid, IconWorld, IconSettings} from "@tabler/icons-svelte-runes";
-import type { Component } from "svelte";
-import { openUrl } from '@tauri-apps/plugin-opener';
-import { isTauri } from '@tauri-apps/api/core'
+/* eslint-disable svelte/prefer-svelte-reactivity */
+import { IconLayoutGrid, IconWorld, IconSettings } from "@tabler/icons-svelte-runes"
+import type { Component } from "svelte"
+import { openUrl } from "@tauri-apps/plugin-opener"
+import { isTauri } from "@tauri-apps/api/core"
 
 export type Page = {
     name: string
-    icon?: Component,
-    import: () => Promise<{default: any}>,
-    label: string,
+    icon?: Component
+    import: () => Promise<{ default: any }>
+    label: string
     hidden: boolean
 }
 
-const pages: {[key: string]: Page} = {}
+const pages: { [key: string]: Page } = {}
 function AddPage(page: Page) {
     pages[page.name] = page
 }
@@ -60,13 +61,11 @@ function UpdatePage(url: URL) {
     const name = url.pathname.split("/")[1]
     if (name in pages) {
         currentPage = pages[name]
-    }
-    else {
+    } else {
         console.warn(`Page ${name} not found`)
         currentPage = pages.home
     }
 }
-
 
 let currentPage: Page = $state(pages.home)
 
@@ -93,7 +92,6 @@ window.addEventListener("popstate", () => {
     UpdatePage(url)
 }
 
-
 export const mediaviewPage = $state(pages.mediaview)
 
 export default {
@@ -111,8 +109,7 @@ export default {
         if (url.host != currentUrl.host) {
             if (isTauri()) {
                 openUrl(url.href)
-            }
-            else {
+            } else {
                 window.open(url.href, "_blank")
             }
             return
@@ -122,5 +119,5 @@ export default {
     },
     Goto(page: Page) {
         currentPage = page
-    },
+    }
 }

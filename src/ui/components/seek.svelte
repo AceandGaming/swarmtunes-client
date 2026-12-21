@@ -10,7 +10,14 @@
         onSeek?: (fraction: number) => void
     }
 
-    let { played, duration, showText = true, thinkness = 8, class: className = "seek", onSeek = undefined }: Props = $props()
+    let {
+        played,
+        duration,
+        showText = true,
+        thinkness = 8,
+        class: className = "seek",
+        onSeek = undefined
+    }: Props = $props()
 
     let playedPercent = $derived(played / duration || 0)
 
@@ -25,23 +32,22 @@
         let x
         if (event instanceof MouseEvent) {
             x = event.clientX
-        }
-        else if (event instanceof TouchEvent) {
+        } else if (event instanceof TouchEvent) {
             x = event.changedTouches[0].clientX
-        }
-        else {
+        } else {
             return
         }
         const rect = bar.getBoundingClientRect()
-        
+
         let fraction = (x - rect.left) / rect.width
         fraction = Math.min(1, Math.max(0, fraction))
 
         onSeek(fraction)
     }
 </script>
+
 <svelte:document
-    onmousemove={(e) => {
+    onmousemove={e => {
         if (seeking) {
             OnSeek(e)
         }
@@ -49,8 +55,7 @@
     onmouseup={() => {
         seeking = false
     }}
-
-    ontouchmove={(e) => {
+    ontouchmove={e => {
         if (seeking) {
             OnSeek(e)
         }
@@ -60,35 +65,32 @@
     }}
 ></svelte:document>
 
-<div 
+<div
     class={className}
-    style:--played={`${(playedPercent * 100)}%`}
+    style:--played={`${playedPercent * 100}%`}
     style:--thinkness={`${thinkness}px`}
 >
-    {#if showText }
+    {#if showText}
         <div class="time sub-text">{FormatDuration(played, true)}</div>
     {/if}
-    <div 
+    <div
         class="bar"
         bind:this={bar}
-        onmousedown={(e) => {
+        onmousedown={e => {
             seeking = true
             OnSeek(e)
         }}
-        ontouchstart={(e) => {
+        ontouchstart={e => {
             seeking = true
             OnSeek(e)
         }}
-
         role="slider"
-        aria-valuenow="{playedPercent * 100}"
+        aria-valuenow={playedPercent * 100}
         tabindex="0"
-    >
-    </div>
-    {#if showText }
+    ></div>
+    {#if showText}
         <div class="time sub-text">{FormatDuration(played - duration, true)}</div>
     {/if}
-    
 </div>
 
 <style>
@@ -120,7 +122,9 @@
         );
         border-radius: 999px;
 
-        transition: --played 0.2s ease, height 0.2s ease-in-out;
+        transition:
+            --played 0.2s ease,
+            height 0.2s ease-in-out;
     }
     .bar:hover {
         height: calc(var(--thinkness) + 2px);

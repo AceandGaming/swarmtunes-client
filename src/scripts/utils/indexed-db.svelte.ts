@@ -8,7 +8,9 @@ $effect.root(() => {
             return
         }
 
-        personalDBs.forEach(db => { db.ClearContents() })
+        personalDBs.forEach(db => {
+            db.ClearContents()
+        })
     })
 })
 
@@ -58,7 +60,7 @@ export class Database<T extends { id: string }> {
     }
 
     public WaitForOpen() {
-        return new Promise<void>((resolve, reject) => {
+        return new Promise<void>(resolve => {
             if (this.opened) {
                 resolve()
             } else {

@@ -16,21 +16,27 @@
     }
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
 <div class="current-song-bar" onclick={OnClick} ontouchmove={OnClick} role="presentation">
     <div class="left">
         <Cover item={PlaybackState.currentSong} />
-        
+
         <div class="info">
             <span>{PlaybackState.currentSong?.displayTitle || "Title"}</span>
             <span class="sub-text">{PlaybackState.currentSong?.displayArtists || "Artists"}</span>
         </div>
     </div>
     <div class="bottom">
-        <Seek played={PlaybackState.played} duration={PlaybackState.duration} showText={false} thinkness={4} />
+        <Seek
+            played={PlaybackState.played}
+            duration={PlaybackState.duration}
+            showText={false}
+            thinkness={4}
+        />
     </div>
     <div class="right">
-        <div style="display: contents" bind:this={controls}><MediaControls extraButtons={false} iconSize={26} gap={10} /></div>
+        <div style="display: contents" bind:this={controls}>
+            <MediaControls extraButtons={false} iconSize={26} gap={10} />
+        </div>
     </div>
 </div>
 

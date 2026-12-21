@@ -16,11 +16,10 @@ function CreatePlaybackState() {
     let queue: Song[] = $state([])
     let loaded: Song[] = $state([])
 
-
-    Controller.AddCallback("playPause", v => playing = v)
-    Controller.AddCallback("shuffle", v => shuffle = v)
-    Controller.AddCallback("repeat", v => repeat = v)
-    Controller.AddCallback("volumeChange", v => volume = v)
+    Controller.AddCallback("playPause", v => (playing = v))
+    Controller.AddCallback("shuffle", v => (shuffle = v))
+    Controller.AddCallback("repeat", v => (repeat = v))
+    Controller.AddCallback("volumeChange", v => (volume = v))
     Controller.AddCallback("timeUpdate", (newPlayed: number, newDuration: number) => {
         played = newPlayed
         duration = newDuration
@@ -34,19 +33,37 @@ function CreatePlaybackState() {
         loaded = newLoaded
     })
 
-
-
     return {
-        get playing() { return playing },
-        get shuffle() { return shuffle },
-        get repeat() { return repeat },
-        get volume() { return volume },
-        get played() { return played },
-        get duration() { return duration },
-        get currentSong() { return currentSong },
-        get iframe() { return iframe },
-        get queue() { return queue },
-        get loaded() { return loaded },
+        get playing() {
+            return playing
+        },
+        get shuffle() {
+            return shuffle
+        },
+        get repeat() {
+            return repeat
+        },
+        get volume() {
+            return volume
+        },
+        get played() {
+            return played
+        },
+        get duration() {
+            return duration
+        },
+        get currentSong() {
+            return currentSong
+        },
+        get iframe() {
+            return iframe
+        },
+        get queue() {
+            return queue
+        },
+        get loaded() {
+            return loaded
+        },
 
         set playing(val) {
             if (val) {
@@ -71,7 +88,8 @@ function CreatePlaybackState() {
         },
 
         Play: (...args: Parameters<typeof Controller.Play>) => Controller.Play(...args),
-        PlayRadio: (...args: Parameters<typeof Controller.PlayRadio>) => Controller.PlayRadio(...args),
+        PlayRadio: (...args: Parameters<typeof Controller.PlayRadio>) =>
+            Controller.PlayRadio(...args),
         Pause: () => Controller.Pause(),
         PlayPause: () => Controller.PlayPause(),
         Next: () => Controller.Next(),
@@ -86,7 +104,7 @@ function CreatePlaybackState() {
         SkipTo: (song: Song) => Controller.SkipTo(song),
         AddToQueue: (song: Song) => Controller.AddToQueue(song),
         RemoveFromQueue: (song: Song) => Controller.RemoveFromQueue(song),
-        ReorderQueue: (ids: id[]) => Controller.ReorderQueue(ids),
+        ReorderQueue: (ids: id[]) => Controller.ReorderQueue(ids)
     }
 }
 

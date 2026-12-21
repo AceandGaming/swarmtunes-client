@@ -3,7 +3,7 @@
     import ItemCards from "@ui/components/item-cards.svelte"
     import { auth } from "@ts/state/auth.svelte.ts"
     import { ShowLogin, CreatePlaylist } from "@ui/popup/state.svelte.ts"
-    import { session } from "@ts/state/session.svelte.ts";
+    import { session } from "@ts/state/session.svelte.ts"
     import ErrorScreen from "@ui/components/error-screen.svelte"
     import type { Playlist } from "@ts/features/playlist/model"
     import PlaylistProvider from "@ts/features/playlist/provider"
@@ -14,7 +14,7 @@
         { value: "userOrder", label: "Custom" },
         { value: "title", label: "Title" },
         { value: "date", label: "Date Created" },
-        { value: "duration", label: "Duration" },
+        { value: "duration", label: "Duration" }
     ]
 
     let order = $state("userOrder")
@@ -25,14 +25,12 @@
 
         if (order === "title") {
             playlists.sort((a, b) => a.title.localeCompare(b.title))
-        } 
-        else if (order === "date") {
+        } else if (order === "date") {
             playlists.sort((a, b) => b.dateCreated.getTime() - a.dateCreated.getTime())
-        } 
-        else if (order === "duration") {
+        } else if (order === "duration") {
             playlists.sort((a, b) => b.seconds - a.seconds)
         }
-        
+
         return playlists
     })
 
@@ -48,13 +46,18 @@
         {:else}
             <div class="buttons">
                 <button onclick={() => CreatePlaylist()}>Create Playlist</button>
-                <SelectMenu bind:value={order} options={sortOptions} icon={IconArrowsSort} placeholder="Sort"/>
+                <SelectMenu
+                    bind:value={order}
+                    options={sortOptions}
+                    icon={IconArrowsSort}
+                    placeholder="Sort"
+                />
             </div>
-            
-            <ItemCards {items} grid={true} onReorder={canReorder ? OnReorder : undefined} />
+
+            <ItemCards items={items} grid={true} onReorder={canReorder ? OnReorder : undefined} />
         {/if}
     {:else}
-        <ErrorScreen title="Login Required" >
+        <ErrorScreen title="Login Required">
             <button onclick={() => ShowLogin()}>Login</button>
         </ErrorScreen>
     {/if}

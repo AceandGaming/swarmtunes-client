@@ -5,7 +5,7 @@
     import Seek from "@ui/components/seek.svelte"
     import MediaControls from "@ui/components/media-controls.svelte"
     import Ui from "@ts/state/ui.svelte.ts"
-    import VolumeButton from "@ui/components/volume-button.svelte";
+    import VolumeButton from "@ui/components/volume-button.svelte"
     import Cover from "@ui/components/cover.svelte"
     import Device from "@ts/environment/device.svelte.ts"
 </script>
@@ -16,8 +16,10 @@
 
         <div>
             <span>Covered By:</span>
-            {#if (PlaybackState.currentSong)} 
-                <span class="sub-text">{PlaybackState.currentSong.singers.map((singer: any) => singer.name).join("\n")}</span>
+            {#if PlaybackState.currentSong}
+                <span class="sub-text">
+                    {PlaybackState.currentSong.singers.map((singer: any) => singer.name).join("\n")}
+                </span>
             {/if}
         </div>
     </div>
@@ -26,7 +28,11 @@
             <span>{PlaybackState.currentSong?.displayTitle || "Title"}</span>
             <span class="sub-text">{PlaybackState.currentSong?.displayArtists || "Artists"}</span>
         </div>
-        <Seek played={PlaybackState.played} duration={PlaybackState.duration} onSeek={(f: number) => PlaybackState.SeekPercent(f)} />
+        <Seek
+            played={PlaybackState.played}
+            duration={PlaybackState.duration}
+            onSeek={(f: number) => PlaybackState.SeekPercent(f)}
+        />
     </div>
     <div class="right">
         <div class="controls">
@@ -35,7 +41,9 @@
                 <VolumeButton />
             {/if}
         </div>
-        <button class="icon-button fullscreen" onclick={() => Ui.fullscreen.Show()}><IconMaximize /></button>
+        <button class="icon-button fullscreen" onclick={() => Ui.fullscreen.Show()}>
+            <IconMaximize />
+        </button>
     </div>
 </div>
 

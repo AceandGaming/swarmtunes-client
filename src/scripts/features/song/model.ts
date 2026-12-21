@@ -2,19 +2,19 @@ import { GetCoverUrl } from "@ts/api/song"
 import Settings from "@ts/state/settings.svelte.ts"
 
 interface Artist {
-    name: string,
+    name: string
     nameOriginal?: string
 }
 
 type SongType = "original" | "collab" | "cover" | "mashup"
 type SongDict = {
-    id: id,
-    title: string,
-    titleOriginal?: string,
+    id: id
+    title: string
+    titleOriginal?: string
 
-    artists: Artist[],
-    singers: Artist[],
-    artworks: Record<string, string>,
+    artists: Artist[]
+    singers: Artist[]
+    artworks: Record<string, string>
 
     dateReleased: string
 
@@ -27,7 +27,6 @@ type SongDict = {
     audioId: string
     drmProtected: boolean
 }
-
 
 export class Song {
     public get displayTitle() {
@@ -58,9 +57,7 @@ export class Song {
             case "mashup":
                 return this.displayArtists
             case "collab":
-                return [...new Set(this.singers.concat(this.artists))]
-                    .map(a => a.name)
-                    .join(", ")
+                return [...new Set(this.singers.concat(this.artists))].map(a => a.name).join(", ")
             case "cover":
                 return `${this.displayArtists} • ${this.displaySingers}`
         }
@@ -70,7 +67,7 @@ export class Song {
         return this.dateReleased.toLocaleDateString("en-AU", {
             day: "numeric",
             month: "short",
-            year: "numeric",
+            year: "numeric"
         })
     }
 
@@ -98,7 +95,7 @@ export class Song {
         private readonly audioId: string,
         private readonly drmProtected: boolean,
         private readonly artworkOverride?: string
-    ) { }
+    ) {}
     public static FromDict(dict: SongDict) {
         return new Song(
             dict.id,
@@ -139,14 +136,15 @@ export class Song {
             return this.artworkOverride
         }
 
-        const artworks = Object.fromEntries(Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`]))
-        const art = (
-            artworks["custom"]
-            || artworks[Settings.preferredArtwork]
-            || artworks["default"]
-            || artworks["disc"]
-            || artworks["plush"]
+        const artworks = Object.fromEntries(
+            Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
         )
+        const art =
+            artworks["custom"] ||
+            artworks[Settings.preferredArtwork] ||
+            artworks["default"] ||
+            artworks["disc"] ||
+            artworks["plush"]
 
         if (!art) {
             return

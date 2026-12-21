@@ -4,7 +4,6 @@ import CollectionProvider from "@ts/features/collection/provider"
 import { type SwarmFMMetadata } from "@aceandgaming/swarmfm-api"
 import { api as SwarmFM } from "@ts/api/external/swarmfm"
 
-
 let swarmfm: SwarmFMMetadata | undefined = $state.raw()
 let swarmfmActive = $state(false)
 let swarmfmTime = $state(0)
@@ -20,10 +19,7 @@ export function GetHome() {
     )
 
     const songsPromise = contentPromise.then(content =>
-        SongProvider.GetBatched(
-            [content.mashups],
-            true
-        )
+        SongProvider.GetBatched([content.mashups], true)
     )
 
     return {

@@ -48,23 +48,24 @@ class PlaybackController {
         this.repeatStore.set(value)
     }
 
-
     private queue = new SongQueue()
 
-    private callbacks: { [K in keyof Callbacks]?: Function[] } = {}
+    private callbacks: {
+        [K in keyof Callbacks]?: Callbacks[K][]
+    } = {}
 
     private audio: PlayerManager
 
     constructor() {
         this.audio = new PlayerManager(
             {
-                playPause: (playing) => this.Trigger("playPause", playing),
+                playPause: playing => this.Trigger("playPause", playing),
                 timeUpdate: () => this.OnTimeUpdate(),
                 ended: () => this.Next(),
-                loadedSong: (song, iframe) => this.Trigger("loadedSong", song, iframe),
+                loadedSong: (song, iframe) => this.Trigger("loadedSong", song, iframe)
             },
             () => this.volume,
-            () => !this.repeat,
+            () => !this.repeat
         )
     }
 
@@ -74,10 +75,7 @@ class PlaybackController {
             return
         }
 
-        this.Trigger("timeUpdate",
-            player.played,
-            player.duration,
-        )
+        this.Trigger("timeUpdate", player.played, player.duration)
     }
 
     private async PlaySong(song: Song) {
@@ -118,7 +116,7 @@ class PlaybackController {
         }
     }
 
-    public Play({ song, songs }: { song?: Song, songs?: Song[] } = {}) {
+    public Play({ song, songs }: { song?: Song; songs?: Song[] } = {}) {
         if (songs) {
             this.queue.PopulateQueue(songs, this.shuffle)
         }
@@ -131,11 +129,9 @@ class PlaybackController {
         if (song || songs) {
             this.TriggerQueue()
             this.PlaySong(this.currentSong!)
-        }
-        else {
+        } else {
             this.audio.activePlayer?.Play()
         }
-
     }
     public Pause() {
         this.audio.Pause()
@@ -198,8 +194,7 @@ class PlaybackController {
 
         if (repeat) {
             this.audio.CancelPreload()
-        }
-        else {
+        } else {
             this.audio.Preload(this.queue.PeekNext())
         }
     }
@@ -270,8 +265,7 @@ class PlaybackController {
 
         if (this.currentSong !== previousSong && this.currentSong) {
             this.PlaySong(this.currentSong)
-        }
-        else {
+        } else {
             this.audio.Preload(this.queue.PeekNext())
         }
 
@@ -283,8 +277,7 @@ class PlaybackController {
 
         if (previousSong !== this.currentSong) {
             this.PlaySong(this.currentSong!)
-        }
-        else {
+        } else {
             this.audio.Preload(this.queue.PeekNext())
         }
 
@@ -301,18 +294,19 @@ class PlaybackController {
         }
         this.callbacks[event].push(callback)
     }
-    private Trigger(event: keyof Callbacks, ...data: any) {
+    private Trigger<K extends keyof Callbacks>(event: K, ...data: Parameters<Callbacks[K]>) {
         if (!this.callbacks[event]) {
             return
         }
         //console.log("Trigged", event, data)
-        this.callbacks[event].forEach(callback => callback(...data))
+        this.callbacks[event].forEach(callback =>
+            (callback as (...args: typeof data) => void)(...data)
+        )
     }
     private TriggerQueue() {
         this.Trigger("queueChange", this.queue.queue, this.queue.loaded)
     }
 }
-
 
 const playbackController = new PlaybackController()
 export default playbackController

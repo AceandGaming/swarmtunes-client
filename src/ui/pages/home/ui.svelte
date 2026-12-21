@@ -26,11 +26,10 @@
     }
 
     $effect(() => {
-        query;
+        query
         if (query.length === 0) {
             songs = undefined
-        }
-        else {
+        } else {
             const timeout = setTimeout(() => {
                 SearchSongs(query)
             }, 200)
@@ -41,12 +40,11 @@
     GetSwarmFMMetadata()
 </script>
 
-
 <div id="home">
     <div class="search">
-        <input type="text" bind:value={query} placeholder="search for a song!">
+        <input type="text" bind:value={query} placeholder="search for a song!" />
         {#if searching}
-            <button class="clear-search icon-button" onclick={() => query = ""}><IconX /></button>
+            <button class="clear-search icon-button" onclick={() => (query = "")}><IconX /></button>
         {/if}
     </div>
 
@@ -54,14 +52,18 @@
         {#if !songs}
             <div class="loading-text"></div>
         {:else}
-            <ItemList items={songs} onItemClick={(song) => PlaybackState.Play({song, songs})} contextMenu={CreateSongContextMenu}/>
+            <ItemList
+                items={songs}
+                onItemClick={song => PlaybackState.Play({ song, songs })}
+                contextMenu={CreateSongContextMenu}
+            />
         {/if}
     {:else}
-        {const {recentlyPlayed, setlists, discs, originals, mashups} = GetHome()}
+        {const { recentlyPlayed, setlists, discs, originals, mashups } = GetHome()}
         {#await recentlyPlayed then recentlyPlayed}
             {#if recentlyPlayed.length > 0}
                 <section class="recently-played">
-                    <ItemSticks items={recentlyPlayed} --height="70px"/>
+                    <ItemSticks items={recentlyPlayed} --height="70px" />
                 </section>
             {/if}
         {/await}
@@ -79,7 +81,8 @@
                                 <div class="loading-text"></div>
                             </div>
                         {:then [setlists, originals]}
-                            {const recent = setlists[0].date! > originals[0].date! ? setlists[0] : originals[0]}
+                            {const recent =
+                                setlists[0].date! > originals[0].date! ? setlists[0] : originals[0]}
                             <Cover item={recent} />
                             <div class="info">
                                 {#if recent}
@@ -92,7 +95,13 @@
                             </div>
                             {#if recent}
                                 <div class="buttons">
-                                    <button class="primary" onclick={async () => PlaybackState.Play({songs: await recent.GetSongs()})}>Play</button>
+                                    <button
+                                        class="primary"
+                                        onclick={async () =>
+                                            PlaybackState.Play({ songs: await recent.GetSongs() })}
+                                    >
+                                        Play
+                                    </button>
                                     <button onclick={() => Ui.media.Show(recent)}>View</button>
                                 </div>
                             {/if}
@@ -103,14 +112,27 @@
                     <div class="text">
                         <h2>SwarmFM</h2>
                         <!-- svelte-ignore a11y_missing_attribute -->
-                        <a class="sub-text" onclick={e => {e.preventDefault(); PlaybackState.PlayRadio("neuro21")}}>Play Neuro21 (experimental)</a>
+                        <a
+                            class="sub-text"
+                            onclick={e => {
+                                e.preventDefault()
+                                PlaybackState.PlayRadio("neuro21")
+                            }}
+                        >
+                            Play Neuro21 (experimental)
+                        </a>
                     </div>
                     <div class="swarmfm">
                         {const meta = $derived(GetSwarmFMMetadata())}
                         {const song = $derived(meta ? meta.current : undefined)}
-                        
-                        <div class="cover" onclick={() => PlaybackState.PlayRadio("swarmfm")} role="button" tabindex="0">
-                            <img src="/swarmfm.png" alt="">
+
+                        <div
+                            class="cover"
+                            onclick={() => PlaybackState.PlayRadio("swarmfm")}
+                            role="button"
+                            tabindex="0"
+                        >
+                            <img src="/swarmfm.png" alt="" />
                             <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
                         </div>
                         <div class="info">
@@ -123,71 +145,82 @@
                         </div>
                         <Seek played={GetSwarmFMTime()} duration={song ? song.duration : 0} />
                     </div>
-        
                 </div>
             </div>
         </section>
         <section class="originals">
             <div style="position: relative;">
                 <h1 class="neuro-text">Originals</h1>
-                <button 
+                <button
                     class="primary"
                     onclick={async () => {
                         const songs = await GetAllSongsOfCollections(await originals)
 
                         playbackController.Play({ songs })
                     }}
-                >Play</button>
+                >
+                    Play
+                </button>
             </div>
             {#await originals}
                 <div class="box" style="height: 200px">
                     <div class="loading-text"></div>
                 </div>
-            {:then originals} 
+            {:then originals}
                 <ItemCards items={originals} />
             {/await}
         </section>
         <section>
             <h1 class="neuro-text">Explore</h1>
-            
+
             <div class="more">
                 <div class="box">
                     <div style="position: relative;">
                         <h2>Mashups</h2>
-                        <button 
+                        <button
                             class="primary"
                             onclick={async () => {
                                 const mashupSongs = await mashups
                                 playbackController.Play({ songs: mashupSongs })
                             }}
-                        
-                        >Play</button>
+                        >
+                            Play
+                        </button>
                     </div>
-            
-                    {#await mashups }
+
+                    {#await mashups}
                         <div class="loading-text"></div>
                     {:then mashups}
-                        <ItemList items={mashups} onItemClick={(song) => PlaybackState.Play({song, songs: mashups})} contextMenu={CreateSongContextMenu} />
+                        <ItemList
+                            items={mashups}
+                            onItemClick={song => PlaybackState.Play({ song, songs: mashups })}
+                            contextMenu={CreateSongContextMenu}
+                        />
                     {/await}
                 </div>
                 <div class="box">
                     <div style="position: relative;">
                         <h2>Discs</h2>
-                        <button 
+                        <button
                             class="primary"
                             onclick={async () => {
                                 const songs = await GetAllSongsOfCollections(await discs)
 
                                 playbackController.Play({ songs })
                             }}
-                            
-                        >Play</button>
+                        >
+                            Play
+                        </button>
                     </div>
-    
+
                     {#await discs}
                         <div class="loading-text"></div>
                     {:then discs}
-                        <ItemList items={discs} onItemClick={(collection) => Ui.media.Show(collection)} contextMenu={CreateCollectionContextMenu}  />
+                        <ItemList
+                            items={discs}
+                            onItemClick={collection => Ui.media.Show(collection)}
+                            contextMenu={CreateCollectionContextMenu}
+                        />
                     {/await}
                 </div>
             </div>
@@ -224,7 +257,8 @@
     section:not(:first-child) {
         margin-top: 2rem;
     }
-    section > h1, .originals > * > h1 {
+    section > h1,
+    .originals > * > h1 {
         font-size: 2rem;
         margin-bottom: 0.5rem;
     }
@@ -266,8 +300,8 @@
         align-items: center;
 
         grid-template-areas:
-        "cover info"
-        "cover buttons";
+            "cover info"
+            "cover buttons";
 
         height: clamp(200px, 20vw, 300px);
     }
@@ -283,7 +317,7 @@
         flex-direction: column;
         gap: 5px;
 
-        margin-top: auto
+        margin-top: auto;
     }
     .recent-setlist .buttons {
         grid-area: buttons;
@@ -297,7 +331,7 @@
     :is(.recent-setlist, .swarmfm) h2 {
         font-size: 1rem;
         font-weight: normal;
-        color: #FFFFFFCC;
+        color: #ffffffcc;
     }
 
     .swarmfm {
@@ -306,9 +340,9 @@
 
         grid-template-rows: auto auto;
         grid-template-columns: auto 1fr;
-        grid-template-areas: 
-        "cover info"
-        "cover seek";
+        grid-template-areas:
+            "cover info"
+            "cover seek";
 
         height: clamp(200px, 20vw, 300px);
     }
@@ -323,7 +357,7 @@
         min-width: 0;
     }
     .swarmfm > :global(.seek) {
-        grid-area: seek;   
+        grid-area: seek;
     }
     .swarmfm > .cover {
         position: relative;
@@ -347,16 +381,18 @@
     .swarmfm > .cover .overlay {
         position: absolute;
         inset: 0;
-    
+
         display: flex;
-        
+
         align-items: center;
         justify-content: center;
 
         opacity: 0;
         transform: scale(0.4);
-        
-        transition: opacity 0.1s ease-in-out, transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        transition:
+            opacity 0.1s ease-in-out,
+            transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         color: white;
     }
     .swarmfm > .cover:hover .overlay {
@@ -404,7 +440,8 @@
     }
 
     @media (max-width: 1200px) {
-        .more, .recent {
+        .more,
+        .recent {
             grid-template-columns: 1fr;
         }
         .swarmfm > .cover {
@@ -412,7 +449,8 @@
         }
     }
     @media (max-width: 600px) {
-        .recent-setlist, .swarmfm {
+        .recent-setlist,
+        .swarmfm {
             height: 150px;
         }
         :is(.recent-setlist, .swarmfm) h1 {
@@ -426,6 +464,6 @@
             --height: 50px !important;
             --width: 150px !important;
             font-size: 0.8rem;
-        }        
+        }
     }
 </style>

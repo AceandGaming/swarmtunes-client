@@ -1,12 +1,18 @@
-export function Interaction({onClick, onHeld, onContextMenu, holdSeconds = 0.5, maxDistance = 10}: {
-    onClick?: (e: PointerEvent) => void, 
-    onHeld?: (e: PointerEvent) => void, 
-    onContextMenu?: (e: PointerEvent) => void, 
-    holdSeconds?: number 
+export function Interaction({
+    onClick,
+    onHeld,
+    onContextMenu,
+    holdSeconds = 0.5,
+    maxDistance = 10
+}: {
+    onClick?: (e: PointerEvent) => void
+    onHeld?: (e: PointerEvent) => void
+    onContextMenu?: (e: PointerEvent) => void
+    holdSeconds?: number
     maxDistance?: number
 }) {
     let timeout: ReturnType<typeof setTimeout> | undefined
-    let startPos: { x: number, y: number } | undefined
+    let startPos: { x: number; y: number } | undefined
 
     let fired = false
     let moved = false
@@ -36,8 +42,7 @@ export function Interaction({onClick, onHeld, onContextMenu, holdSeconds = 0.5, 
         if (e.pointerType === "mouse") {
             if (e.button === 2) {
                 onContextMenu?.(e)
-            }
-            else if (e.button !== 0) {
+            } else if (e.button !== 0) {
                 return
             }
         }
@@ -46,7 +51,6 @@ export function Interaction({onClick, onHeld, onContextMenu, holdSeconds = 0.5, 
             clearTimeout(timeout)
         }
         timeout = setTimeout(() => {
-
             fired = true
 
             onHeld?.(e)
@@ -71,31 +75,31 @@ export function Interaction({onClick, onHeld, onContextMenu, holdSeconds = 0.5, 
         if (!startPos) {
             return
         }
-        let x = e.clientX
-        let y = e.clientY
+        const x = e.clientX
+        const y = e.clientY
 
-        let distance = Math.sqrt((x - startPos.x) ** 2 + (y - startPos.y) ** 2)
+        const distance = Math.sqrt((x - startPos.x) ** 2 + (y - startPos.y) ** 2)
         if (distance > maxDistance) {
             clear()
             moved = true
         }
     }
-    function pointerLeave(e: PointerEvent) {
+    function pointerLeave() {
         clear()
     }
 
     return (el: HTMLElement) => {
-       el.addEventListener("pointerdown", pointerDown)
-       el.addEventListener("pointerup", pointerUp)
-       el.addEventListener("pointermove", pointerMove)
-       el.addEventListener("pointerleave", pointerLeave)
+        el.addEventListener("pointerdown", pointerDown)
+        el.addEventListener("pointerup", pointerUp)
+        el.addEventListener("pointermove", pointerMove)
+        el.addEventListener("pointerleave", pointerLeave)
 
-       return () => {
-           el.removeEventListener("pointerdown", pointerDown)
-           el.removeEventListener("pointerup", pointerUp)
-           el.removeEventListener("pointermove", pointerMove)
-           el.removeEventListener("pointerleave", pointerLeave)
-           clear()
-       }
+        return () => {
+            el.removeEventListener("pointerdown", pointerDown)
+            el.removeEventListener("pointerup", pointerUp)
+            el.removeEventListener("pointermove", pointerMove)
+            el.removeEventListener("pointerleave", pointerLeave)
+            clear()
+        }
     }
 }

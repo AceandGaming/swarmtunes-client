@@ -34,8 +34,8 @@ export default class PlayerManager {
     constructor(
         private readonly callbacks: PlayerCallbacks,
         private readonly getVolume: () => number,
-        private readonly canPreload: () => boolean,
-    ) { }
+        private readonly canPreload: () => boolean
+    ) {}
 
     /**
      * Returns the player to use for a song, switching player implementations
@@ -66,7 +66,7 @@ export default class PlayerManager {
                 () => this.callbacks.playPause(false),
                 () => this.OnTimeUpdate(),
                 () => this.callbacks.ended(),
-                (song) => this.callbacks.loadedSong(song, this.player!.GetIframe()),
+                song => this.callbacks.loadedSong(song, this.player!.GetIframe())
             ) as AudioPlayer
         }
 
@@ -120,9 +120,10 @@ export default class PlayerManager {
      * there is no usable preload (the caller should request/load normally).
      */
     public TryPromote(song: Song): AudioPlayer | undefined {
-        const canPromote = this.preload
-            && this.preloadSong?.id === song.id
-            && this.preloadClass === this.PlayerClassFor(song)
+        const canPromote =
+            this.preload &&
+            this.preloadSong?.id === song.id &&
+            this.preloadClass === this.PlayerClassFor(song)
 
         if (!canPromote) {
             this.CancelPreload()
@@ -162,7 +163,9 @@ export default class PlayerManager {
         }
 
         if (this.playRequestedAt !== undefined && player.played > 0) {
-            console.debug(`[Playback] Time to play "${this.playRequestedSong?.title}" in ${Math.round(performance.now() - this.playRequestedAt)}ms`)
+            console.debug(
+                `[Playback] Time to play "${this.playRequestedSong?.title}" in ${Math.round(performance.now() - this.playRequestedAt)}ms`
+            )
             this.playRequestedAt = undefined
             this.playRequestedSong = undefined
         }
@@ -179,13 +182,13 @@ export default class PlayerManager {
         const nextSong = this.pendingNextSong
 
         if (
-            !nextSong
-            || !this.player
-            || !this.canPreload()
-            || this.IsRadioActive()
-            || !nextSong.audioInfo.playable
-            || nextSong.audioInfo.type === "swarmfm"
-            || nextSong.audioInfo.type === "neuro21"
+            !nextSong ||
+            !this.player ||
+            !this.canPreload() ||
+            this.IsRadioActive() ||
+            !nextSong.audioInfo.playable ||
+            nextSong.audioInfo.type === "swarmfm" ||
+            nextSong.audioInfo.type === "neuro21"
         ) {
             this.ClearPendingPreload()
             this.DestroyPreload()
@@ -195,9 +198,9 @@ export default class PlayerManager {
         const PlayerClass = this.PlayerClassFor(nextSong)
 
         if (
-            this.preload
-            && this.preloadSong?.id === nextSong.id
-            && this.preloadClass === PlayerClass
+            this.preload &&
+            this.preloadSong?.id === nextSong.id &&
+            this.preloadClass === PlayerClass
         ) {
             this.ClearPendingPreload()
             return
@@ -270,8 +273,7 @@ export default class PlayerManager {
             }
 
             await player.WaitForReady()
-        }
-        catch (error) {
+        } catch (error) {
             if (this.preload === player) {
                 this.DestroyPreload()
             }
@@ -292,7 +294,7 @@ export default class PlayerManager {
             () => this.callbacks.playPause(true),
             () => this.callbacks.playPause(false),
             () => this.OnTimeUpdate(),
-            () => this.callbacks.ended(),
+            () => this.callbacks.ended()
         ) as AudioPlayer
     }
 

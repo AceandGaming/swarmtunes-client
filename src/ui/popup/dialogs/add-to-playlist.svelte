@@ -5,10 +5,9 @@
     import PlaylistProvider from "@ts/features/playlist/provider"
     import ItemList from "@ui/components/item-list.svelte"
     import { IconCirclePlus, IconCircleCheckFilled } from "@tabler/icons-svelte-runes"
-    import { onMount } from "svelte"
     import { SvelteMap } from "svelte/reactivity"
 
-    const { song }: {song: Song} = $props()
+    const { song }: { song: Song } = $props()
 
     let visible = $state(true)
     let selected: Map<id, boolean> = new SvelteMap()
@@ -36,15 +35,14 @@
         }
         visible = false
     }
-
 </script>
 
-<Popup title="Add to Playlist" bind:visible>
+<Popup title="Add to Playlist" bind:visible={visible}>
     <div class="content">
         {#await promise}
             <div class="loading-text"></div>
         {:then}
-            <ItemList items={playlists} onItemClick={onItemClick} >
+            <ItemList items={playlists} onItemClick={onItemClick}>
                 {#snippet trailing(playlist: Playlist)}
                     {#if selected.get(playlist.id)}
                         <IconCircleCheckFilled />
@@ -56,7 +54,7 @@
         {/await}
     </div>
     {#snippet buttons()}
-        <button onclick={() => visible = false}>Cancel</button>
+        <button onclick={() => (visible = false)}>Cancel</button>
         {#await promise then}
             <button onclick={onConfirm}>Confirm</button>
         {/await}

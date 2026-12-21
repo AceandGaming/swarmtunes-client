@@ -11,8 +11,8 @@ import PlaybackController from "@ts/features/playback/playback"
 import SongProvider from "@ts/features/song/provider"
 import { LoadEmotes } from "@ts/emotes.ts"
 
-import { isTauri } from '@tauri-apps/api/core'
-import { platform } from '@tauri-apps/plugin-os';
+import { isTauri } from "@tauri-apps/api/core"
+import { platform } from "@tauri-apps/plugin-os"
 import { LoadTheme } from "@ts/state/theme.svelte"
 
 document.cookie = "cookie=A cookie for Neuro-sama; max-age=260000; secure; samesite=none; path=/"
@@ -51,25 +51,23 @@ async function Update() {
         return Main()
     }
 
-    const {default: UpdateScreen} = await import("./update-screen.svelte")
+    const { default: UpdateScreen } = await import("./update-screen.svelte")
     mount(UpdateScreen, { target: document.body })
 
     const { relaunch } = await import("@tauri-apps/plugin-process")
 
-    await update.downloadAndInstall();
-    await relaunch();
+    await update.downloadAndInstall()
+    await relaunch()
 }
 
 window.Debug = async () => {
-    const debug = await import("./debug/index");
+    const debug = await import("./debug/index")
 
-    debug.ImportDebug();
-};
+    debug.ImportDebug()
+}
 
 if (isTauri() && platform() == "windows") {
     Update()
-}
-else {
+} else {
     Main()
 }
-

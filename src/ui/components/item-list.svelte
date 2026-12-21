@@ -4,7 +4,13 @@
     import { Song } from "@ts/features/song/model"
     import Cover from "@ui/components/cover.svelte"
     import { flipNoScale, FormatDuration } from "@ts/utils/misc"
-    import { IconDotsVertical, IconCircleArrowDownFilled as IconDown, IconHeart, IconHeartFilled, IconMenu2 as IconGripVertical } from "@tabler/icons-svelte-runes"
+    import {
+        IconDotsVertical,
+        IconCircleArrowDownFilled as IconDown,
+        IconHeart,
+        IconHeartFilled,
+        IconMenu2 as IconGripVertical
+    } from "@tabler/icons-svelte-runes"
     import { Interaction } from "@ts/utils/interaction"
     import { GetDownloads } from "@ts/features/song/downloads.svelte.ts"
     import type Sortable from "sortablejs"
@@ -34,8 +40,7 @@
         onItemClick,
         onReorder,
         trailing
-        
-    }: Props<T> = $props();
+    }: Props<T> = $props()
 
     let element: HTMLElement
 
@@ -61,17 +66,15 @@
             animation: Device.behavesMobile ? 0 : 150,
             disabled: !draggable,
             handle: Device.behavesMobile ? ".drag-handle" : "",
-            onUpdate: (e) => {
+            onUpdate: e => {
                 const ids = [...e.to.children]
                     .filter(el => el !== e.clone)
                     .map(el => (el as HTMLElement).dataset.id)
-                    .filter(id => id !== undefined);
+                    .filter(id => id !== undefined)
 
-                items = ids
-                    .map(id => itemLookup.get(id))
-                    .filter(item => item !== undefined);
+                items = ids.map(id => itemLookup.get(id)).filter(item => item !== undefined)
 
-                onReorder?.(items);
+                onReorder?.(items)
             }
         })
     }
@@ -86,7 +89,13 @@
 
 {#snippet likeButton(item: Item)}
     {#if auth.loggedIn && item instanceof Song}
-        <button class="like-button icon-button" onclick={e => {e.stopPropagation(); ToggleSongLike(item.id)}}>
+        <button
+            class="like-button icon-button"
+            onclick={e => {
+                e.stopPropagation()
+                ToggleSongLike(item.id)
+            }}
+        >
             {#if IsSongLiked(item.id)}
                 <IconHeartFilled />
             {:else}
@@ -98,14 +107,12 @@
 
 <ul bind:this={element} class="item-list">
     {#each items as item (item.id)}
-        <li 
-            animate:toggledFlip={{ duration: 300}}
+        <li
+            animate:toggledFlip={{ duration: 300 }}
             class:unavailable={"playable" in item && !item.audioInfo.playable}
-
             data-id={item.id}
-            
-            {@attach Interaction({ 
-                onContextMenu: (e) => {
+            {@attach Interaction({
+                onContextMenu: e => {
                     if (!contextMenu) {
                         return
                     }
@@ -115,7 +122,7 @@
             })}
         >
             <div class="cover-wrapper">
-                <Cover {item} />
+                <Cover item={item} />
                 {#if extraInfo && item instanceof Song && GetDownloads().has(item.id)}
                     <IconDown size="unset" />
                 {/if}
@@ -126,12 +133,12 @@
                 </h1>
                 <h2 class="sub-text">{item.subtitle}</h2>
             </div>
-            {#if extraInfo }
+            {#if extraInfo}
                 <p class="sub-text date-info">{item.displayDate}</p>
 
                 {#if Device.behavesMobile}
                     {@render likeButton(item)}
-                        
+
                     {#if !Device.looksMobile}
                         <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
                     {/if}
@@ -142,12 +149,15 @@
                         <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
                     </div>
                 {/if}
-                
+
                 {#if contextMenu}
-                    <button 
-                        class="context-menu-button icon-button" 
-                        style:--button-height={Device.behavesMobile ? "65%" : "50%"} 
-                        onclick={(e) => {e.stopPropagation(); ContextMenu.ShowWithEvent(e, contextMenu(item))}}
+                    <button
+                        class="context-menu-button icon-button"
+                        style:--button-height={Device.behavesMobile ? "65%" : "50%"}
+                        onclick={e => {
+                            e.stopPropagation()
+                            ContextMenu.ShowWithEvent(e, contextMenu(item))
+                        }}
                     >
                         <IconDotsVertical size="100%" />
                     </button>
@@ -168,7 +178,6 @@
                     <IconGripVertical size={18} />
                 </button>
             {/if}
-
         </li>
     {/each}
 </ul>
@@ -184,10 +193,10 @@
         height: 55px;
 
         font-size: var(--font-size, 1rem);
-    
+
         gap: 0.25rem;
         padding: 0.25rem;
-    
+
         border-radius: 10px;
         cursor: pointer;
 
@@ -212,16 +221,15 @@
         height: 100%;
         aspect-ratio: 1;
 
-
-        >:global(.cover) {
+        > :global(.cover) {
             height: 100%;
             width: 100%;
         }
-        >:global(.tabler-icon) {
+        > :global(.tabler-icon) {
             position: absolute;
             right: 1px;
             bottom: 1px;
-            
+
             height: 14px;
         }
     }
@@ -230,7 +238,8 @@
         flex: 2;
         min-width: 0;
 
-        h1, h2 {
+        h1,
+        h2 {
             font-weight: normal;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -267,12 +276,12 @@
         height: 100%;
 
         display: flex;
-        
+
         align-items: center;
         justify-content: center;
     }
 
-    li>.duration {
+    li > .duration {
         flex: 1 0 auto;
         max-width: 5em;
     }
@@ -289,7 +298,9 @@
             opacity: 0;
         }
 
-        .context-menu-button, .like-button, .duration {
+        .context-menu-button,
+        .like-button,
+        .duration {
             transition: opacity 0.1s ease-out;
         }
 

@@ -1,9 +1,8 @@
 <script lang="ts">
-    import { GetAllEmotes } from "@ts/emotes";
-    import { RandomFrom } from "@ts/utils/misc"
-    import Emote from "@ui/components/emote.svelte";
-    import type { Emote as EmoteType } from "@ts/api/external/7tv";
-    import { IconMoodPlus } from "@tabler/icons-svelte-runes";
+    import { GetAllEmotes } from "@ts/emotes"
+    import Emote from "@ui/components/emote.svelte"
+    import type { Emote as EmoteType } from "@ts/api/external/7tv"
+    import { IconMoodPlus } from "@tabler/icons-svelte-runes"
 
     const { onEmoteSelect }: { onEmoteSelect: (emote: EmoteType) => any } = $props()
 
@@ -19,27 +18,21 @@
     }
 </script>
 
-<button 
-    title="Select Emote" 
-    class="icon-button select-emote"
-
-    onclick={() => open = !open}
->
+<button title="Select Emote" class="icon-button select-emote" onclick={() => (open = !open)}>
     <!-- <Emote emote={RandomFrom(GetAllEmotes())}/> -->
-     <IconMoodPlus />
+    <IconMoodPlus />
 </button>
 <div class="menu" class:visiable={open}>
     <input type="text" bind:value={search} placeholder="Search Emotes" />
     <div class="clip">
         <div class="emotes">
-        {#each emotes as emote}
-            <button class="no-defaults" title={emote.name} onclick={() => onclick(emote)}>
-                <Emote {emote} --emote-size="50px"/>
-            </button>
-        {/each}
+            {#each emotes as emote}
+                <button class="no-defaults" title={emote.name} onclick={() => onclick(emote)}>
+                    <Emote emote={emote} --emote-size="50px" />
+                </button>
+            {/each}
+        </div>
     </div>
-    </div>
-    
 </div>
 
 <style>
@@ -89,6 +82,4 @@
             }
         }
     }
-
-
 </style>

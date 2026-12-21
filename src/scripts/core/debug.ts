@@ -16,7 +16,7 @@ function GetDebugInfo() {
             clientHeight: document.documentElement.clientHeight,
             visualHeight: window.visualViewport?.height,
             screenHeight: screen.height,
-            scrollHeight: document.documentElement.scrollHeight,
+            scrollHeight: document.documentElement.scrollHeight
         },
 
         dpr: window.devicePixelRatio,

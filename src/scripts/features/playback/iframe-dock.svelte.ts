@@ -1,4 +1,4 @@
-import PlaybackState from "@ts/features/playback/playback.svelte.ts";
+import PlaybackState from "@ts/features/playback/playback.svelte.ts"
 
 export function DockIFrame() {
     return (element: HTMLElement) => {

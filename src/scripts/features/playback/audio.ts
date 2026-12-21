@@ -13,7 +13,7 @@ export default abstract class AudioPlayer {
         private readonly onPause: () => void,
         private readonly onUpdate: () => void,
         private readonly onEnded: () => void
-    ) { }
+    ) {}
 
     public SetActive(active: boolean) {
         this.active = active
@@ -40,7 +40,8 @@ export default abstract class AudioPlayer {
         }
     }
 
-    public async WaitForReady(timeout: number = 15000): Promise<void> { }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    public async WaitForReady(timeout: number = 15000): Promise<void> {}
 
     /**
      * Seconds of audio buffered ahead of the current playback position.

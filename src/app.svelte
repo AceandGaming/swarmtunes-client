@@ -4,7 +4,7 @@
     import Fullscreen from "@ui/views/fullscreen.svelte"
     import { GetPopup } from "@ui/popup/state.svelte.ts"
     import { auth, Logout } from "@ts/state/auth.svelte.ts"
-    import { ConfirmAction, ShowLogin } from "@ui/popup/state.svelte.ts";
+    import { ConfirmAction, ShowLogin } from "@ui/popup/state.svelte.ts"
     import ContextMenu from "@ui/context-menu/index.svelte"
     import Toast from "@ui/toasts/ui.svelte"
     import Navigator from "@ts/core/navigator.svelte"
@@ -16,8 +16,7 @@
     async function OnLoginButtonClick() {
         if (!auth.loggedIn) {
             ShowLogin()
-        }
-        else {
+        } else {
             if (await ConfirmAction("Are you sure you want to logout?")) {
                 await Logout()
             }
@@ -25,14 +24,15 @@
     }
 </script>
 
-
 {#snippet tabs()}
     <div class="tabs">
         {#each Object.values(Navigator.pages) as page}
             {#if !page.hidden}
-                <button 
-                    class:active={Navigator.current.name === page.name} 
-                    onclick={() => {Navigator.Goto(page)}}
+                <button
+                    class:active={Navigator.current.name === page.name}
+                    onclick={() => {
+                        Navigator.Goto(page)
+                    }}
                 >
                     <page.icon />
                     <p>{page.label}</p>
@@ -47,7 +47,6 @@
         <button onclick={OnLoginButtonClick}>{auth.loggedIn ? "Logout" : "Login"}</button>
     </div>
 {/snippet}
-
 
 <main id="app">
     {#if Device.behavesMobile && Device.looksMobile}
@@ -96,10 +95,10 @@
 
         grid-template-columns: auto 1fr;
         grid-template-rows: auto 1fr auto;
-        grid-template-areas: 
-        "now-playing header"
-        "now-playing content"
-        "footer footer";
+        grid-template-areas:
+            "now-playing header"
+            "now-playing content"
+            "footer footer";
     }
     header {
         grid-area: header;
@@ -129,7 +128,6 @@
         height: 100%;
     }
     footer .tabs {
-
         justify-content: center;
 
         padding: 0 5vw;
@@ -158,7 +156,7 @@
         background-color: var(--colour-surface);
     }
 
-    header .tabs button { 
+    header .tabs button {
         padding: 2px;
         border-radius: 10px 10px 0 0;
         font-size: 0.8rem;
@@ -197,7 +195,7 @@
         min-height: 0;
         overflow: hidden;
 
-        background: var(--surface-image) var(--colour-surface)
+        background: var(--surface-image) var(--colour-surface);
     }
     .content > :global(*) {
         position: relative;
@@ -209,10 +207,10 @@
     @media (max-width: 700px) {
         main {
             grid-template-columns: 1fr;
-            grid-template-areas: 
-            "header"
-            "content"
-            "footer";
+            grid-template-areas:
+                "header"
+                "content"
+                "footer";
         }
 
         #app > :global(#now-playing) {

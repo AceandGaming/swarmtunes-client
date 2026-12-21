@@ -12,9 +12,7 @@ import AddToPlaylistPopup from "@ui/popup/dialogs/add-to-playlist.svelte"
 import EditSongPopup from "@ui/popup/dialogs/edit-song.svelte"
 import DeletePlaylistPopup from "@ui/popup/dialogs/delete-playlist.svelte"
 
-
 import Toasts from "@ui/toasts/state.svelte.ts"
-
 
 type PopupRequest = {
     component: Component<any>
@@ -33,7 +31,7 @@ export function ShowLogin() {
     }
 }
 export function ConfirmAction(message: string): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         currentPopup = {
             component: ConfirmPopup,
             props: {
@@ -44,7 +42,7 @@ export function ConfirmAction(message: string): Promise<boolean> {
     })
 }
 export function SelectPlaylist(): Promise<Playlist | undefined> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         currentPopup = {
             component: SelectPlaylistPopup,
             props: {
@@ -57,9 +55,8 @@ export async function CopyToClipboard(link: string) {
     try {
         await navigator.clipboard.writeText(link)
         Toasts.Add("Copied to clipboard", "success")
-    }
-    catch {
-        await new Promise((resolve) => {
+    } catch {
+        await new Promise(resolve => {
             currentPopup = {
                 component: CopyLinkPopup,
                 props: {

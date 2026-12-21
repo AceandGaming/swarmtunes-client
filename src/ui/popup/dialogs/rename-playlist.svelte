@@ -5,7 +5,7 @@
     import type { Playlist } from "@ts/features/playlist/model"
     import EmoteSelector from "@ui/components/emote-selector.svelte"
 
-    const { playlist }: {playlist: Playlist} = $props()
+    const { playlist }: { playlist: Playlist } = $props()
 
     let visible = $state(true)
     let busy = $state(false)
@@ -18,40 +18,41 @@
         busy = true
         try {
             await PlaylistProvider.RenamePlaylist(playlist.id, name)
-        }
-        catch (e) {
+        } catch (e) {
             if (e instanceof HttpError) {
                 errorMessage = e.message
                 return
             }
             console.error(e)
             errorMessage = "An unknown error occurred"
-        }
-        finally {
+        } finally {
             busy = false
         }
-        
+
         visible = false
     }
     $effect(() => {
-        name;
+        name
         errorMessage = ""
     })
 </script>
 
-<Popup title="Rename Playlist" bind:visible bind:busy>
+<Popup title="Rename Playlist" bind:visible={visible} bind:busy={busy}>
     <div class="input-wrapper">
-        <input 
-            class:error={errorMessage} 
-            type="text" 
-            placeholder="Playlist Name" 
-            
+        <input
+            class:error={errorMessage}
+            type="text"
+            placeholder="Playlist Name"
             bind:value={name}
-            onkeydown={(e) => e.key === "Enter" && Submit()}
-        >
-        <EmoteSelector onEmoteSelect={(emote) => {name += ` :${emote.name}`}} />
+            onkeydown={e => e.key === "Enter" && Submit()}
+        />
+        <EmoteSelector
+            onEmoteSelect={emote => {
+                name += ` :${emote.name}`
+            }}
+        />
     </div>
-    
+
     {#if errorMessage}
         <p class="error">{errorMessage}</p>
     {/if}

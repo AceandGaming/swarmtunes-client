@@ -59,8 +59,7 @@
 
         if (plush.vx > 0) {
             plush.flip = false
-        }
-        else if (plush.vx < 0) {
+        } else if (plush.vx < 0) {
             plush.flip = true
         }
     }
@@ -69,7 +68,7 @@
         UpdatePlush(evil)
     }
 
-    const mouseStart = {x: 0, y: 0}
+    const mouseStart = { x: 0, y: 0 }
     function OnMouseDown(event: MouseEvent) {
         mouseStart.x = event.clientX
         mouseStart.y = event.clientY
@@ -89,7 +88,7 @@
             evil.y = sy
         }
     }
-    function OnMouseUp(event: MouseEvent) {
+    function OnMouseUp() {
         neuro.dragging = false
         evil.dragging = false
     }
@@ -104,8 +103,7 @@
 
             neuro.vy = (sy - neuro.y + neuro.vy) / 2
             neuro.y = sy
-        }
-        else if (evil.dragging) {
+        } else if (evil.dragging) {
             evil.vx = (sx - evil.x + evil.vx) / 2
             evil.x = sx
 
@@ -120,30 +118,27 @@
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
 <svelte:document onmouseup={OnMouseUp} onmousemove={OnMouseMove} />
 
-
 <main id="update-screen">
     <div class="center">
-        <img src="/icon.png" alt="">
+        <img src="/icon.png" alt="" />
         <h1>Updating Swarmtunes</h1>
     </div>
 
-    <div 
-        id="neuro" 
+    <div
+        id="neuro"
         style={`left: ${neuro.x * (width - 100)}px; top: ${(1 - neuro.y) * (height - 100)}px;`}
         style:transform={neuro.flip ? "scaleX(-1)" : undefined}
-
         onmousedown={OnMouseDown}
     >
-        <img src="https://api.swarmtunes.com/v2/covers/plush/neuro" alt="">
+        <img src="https://api.swarmtunes.com/v2/covers/plush/neuro" alt="" />
     </div>
-    <div 
-        id="evil" 
+    <div
+        id="evil"
         style={`left: ${evil.x * (width - 100)}px; top: ${(1 - evil.y) * (height - 100)}px;`}
         style:transform={evil.flip ? "scaleX(-1)" : undefined}
-
         onmousedown={OnMouseDown}
     >
-        <img src="https://api.swarmtunes.com/v2/covers/plush/evil" alt="">
+        <img src="https://api.swarmtunes.com/v2/covers/plush/evil" alt="" />
     </div>
 </main>
 
@@ -175,10 +170,10 @@
     h1 {
         width: fit-content;
         font-weight: bold;
-        
+
         font-size: 32px;
     }
-    
+
     h1:after {
         font-family: monospace;
         content: "...";
@@ -187,7 +182,8 @@
         animation: l4 1s steps(4) infinite;
     }
 
-    #neuro, #evil {
+    #neuro,
+    #evil {
         position: absolute;
         width: 100px;
         height: 100px;

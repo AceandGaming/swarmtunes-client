@@ -1,52 +1,62 @@
 <script lang="ts">
     import PlaybackState from "@ts/features/playback/playback.svelte.ts"
-    import { IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled, IconPlayerPauseFilled, IconPlaylistAdd, IconRepeat, IconArrowsShuffle } from "@tabler/icons-svelte-runes";
+    import {
+        IconPlayerTrackNextFilled,
+        IconPlayerTrackPrevFilled,
+        IconPlayerPlayFilled,
+        IconPlayerPauseFilled,
+        IconRepeat,
+        IconArrowsShuffle
+    } from "@tabler/icons-svelte-runes"
 
-    let { extraButtons = true, iconSize = 24, gap = 5, class: className = "media-controls"} = $props()
+    let {
+        extraButtons = true,
+        iconSize = 24,
+        gap = 5,
+        class: className = "media-controls"
+    } = $props()
     let shuffleFlipping = $state(false)
-
 </script>
 
 {#snippet controls()}
-    <button onclick={() => PlaybackState.Previous()} class="previous icon-button"><IconPlayerTrackPrevFilled size={iconSize * 1.5}/></button>
+    <button onclick={() => PlaybackState.Previous()} class="previous icon-button">
+        <IconPlayerTrackPrevFilled size={iconSize * 1.5} />
+    </button>
     <button onclick={() => PlaybackState.PlayPause()} class="play-pause icon-button">
         {#if PlaybackState.playing}
-            <IconPlayerPauseFilled size={iconSize * 1.5}/>
+            <IconPlayerPauseFilled size={iconSize * 1.5} />
         {:else}
-            <IconPlayerPlayFilled size={iconSize * 1.5}/>
+            <IconPlayerPlayFilled size={iconSize * 1.5} />
         {/if}
     </button>
-    <button onclick={() => PlaybackState.Next()} class="next icon-button"><IconPlayerTrackNextFilled size={iconSize * 1.5}/></button>
+    <button onclick={() => PlaybackState.Next()} class="next icon-button">
+        <IconPlayerTrackNextFilled size={iconSize * 1.5} />
+    </button>
 {/snippet}
 
-<div 
-    class={className}
-    style:--size="{iconSize}px"
-    style:--gap="{gap}px"
->
+<div class={className} style:--size="{iconSize}px" style:--gap="{gap}px">
     {#if extraButtons}
-        <button 
+        <button
             class="shuffle icon-button"
             class:active={PlaybackState.shuffle}
             class:flipping={shuffleFlipping}
-
-            onanimationend={() => shuffleFlipping = false}
+            onanimationend={() => (shuffleFlipping = false)}
             onclick={() => {
                 PlaybackState.ToggleShuffle()
                 shuffleFlipping = true
-            }} 
+            }}
         >
-            <IconArrowsShuffle size={iconSize}/>
+            <IconArrowsShuffle size={iconSize} />
         </button>
 
         {@render controls()}
 
-        <button 
-            onclick={() => PlaybackState.ToggleRepeat()} 
+        <button
+            onclick={() => PlaybackState.ToggleRepeat()}
             class="repeat icon-button"
             class:active={PlaybackState.repeat}
         >
-            <IconRepeat size={iconSize}/>
+            <IconRepeat size={iconSize} />
         </button>
     {:else}
         {@render controls()}
@@ -87,5 +97,5 @@
         100% {
             transform: scaleY(1);
         }
-}
+    }
 </style>

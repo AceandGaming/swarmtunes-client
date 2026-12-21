@@ -1,8 +1,7 @@
 import { Database } from "@ts/utils/indexed-db.svelte.ts"
 type Item = {
-    id: string,
+    id: string
 }
-
 
 const db = new Database<Item>("playlist", true)
 db.Open()
