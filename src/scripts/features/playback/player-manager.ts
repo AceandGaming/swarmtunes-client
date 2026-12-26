@@ -11,7 +11,7 @@ type PlayerCallbacks = {
     playPause: (playing: boolean) => void
     timeUpdate: () => void
     ended: () => void
-    loadedSong: (song: Song, iframe?: HTMLIFrameElement) => void
+    loadedSong: (song: Song) => void
 }
 
 export default class PlayerManager {

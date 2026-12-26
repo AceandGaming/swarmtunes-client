@@ -4,7 +4,7 @@ import StoredValue from "@ts/utils/stored-value"
 import PlayerManager, { type RadioType } from "@ts/features/playback/player-manager"
 
 type Callbacks = {
-    loadedSong: (song: Song, iframe?: HTMLIFrameElement) => void
+    loadedSong: (song: Song) => void
     playPause: (playing: boolean) => void
     shuffle: (shuffle: boolean) => void
     repeat: (repeat: boolean) => void
@@ -62,7 +62,7 @@ class PlaybackController {
                 playPause: playing => this.Trigger("playPause", playing),
                 timeUpdate: () => this.OnTimeUpdate(),
                 ended: () => this.Next(),
-                loadedSong: (song, iframe) => this.Trigger("loadedSong", song, iframe)
+                loadedSong: song => this.Trigger("loadedSong", song)
             },
             () => this.volume,
             () => !this.repeat
@@ -86,7 +86,7 @@ class PlaybackController {
 
         const player = await this.audio.RequestPlayer(song)
         await player.Load(song)
-        this.Trigger("loadedSong", song, player.GetIframe())
+        this.Trigger("loadedSong", song)
 
         this.audio.BeginPlayback(player, song)
 
@@ -219,7 +219,7 @@ class PlaybackController {
 
         const promoted = await this.audio.TryPromote(nextSong)
         if (promoted) {
-            this.Trigger("loadedSong", nextSong, promoted.GetIframe())
+            this.Trigger("loadedSong", nextSong)
             this.audio.BeginPlayback(promoted, nextSong)
 
             this.audio.Preload(this.queue.PeekNext())

@@ -12,7 +12,6 @@ function CreatePlaybackState() {
     let duration: number = $state(0)
 
     let currentSong: Song | undefined = $state(Controller.currentSong)
-    let iframe: HTMLIFrameElement | undefined = $state()
     let queue: Song[] = $state([])
     let loaded: Song[] = $state([])
 
@@ -24,9 +23,8 @@ function CreatePlaybackState() {
         played = newPlayed
         duration = newDuration
     })
-    Controller.AddCallback("loadedSong", (song, frame) => {
+    Controller.AddCallback("loadedSong", song => {
         currentSong = song
-        iframe = frame
     })
     Controller.AddCallback("queueChange", (newQueue: Song[], newLoaded: Song[]) => {
         queue = newQueue
@@ -54,9 +52,6 @@ function CreatePlaybackState() {
         },
         get currentSong() {
             return currentSong
-        },
-        get iframe() {
-            return iframe
         },
         get queue() {
             return queue

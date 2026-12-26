@@ -10,14 +10,11 @@
         IconPlaylistAdd,
         IconPlaylist as IconQueue,
         IconShare3,
-        IconBrandYoutube as IconVideo,
-        IconBrandYoutubeFilled as IconVideoFilled,
         IconX
     } from "@tabler/icons-svelte-runes"
     import { ColourCss, GetSongColour } from "@ts/utils/misc"
     import type { Color } from "colorthief"
     import { auth } from "@ts/state/auth.svelte.ts"
-    import { DockIFrame } from "@ts/features/playback/iframe-dock.svelte.ts"
     import { CreateSongContextMenu } from "@ts/features/song/context-menu"
     import ContextMenu, { ContextMenuGroup } from "@ui/context-menu/state.svelte.ts"
     import { AddToPlaylist, CopyToClipboard } from "@ui/popup/state.svelte.ts"
@@ -30,11 +27,6 @@
     let queueVisable = $state(false)
     let largeQueue = $state(false)
     let editQueue = $state(false)
-
-    let videoEnabled: boolean = $state(false)
-    let showVideo = $derived(
-        PlaybackState.iframe !== undefined && videoEnabled && Visability.visible && !queueVisable
-    )
 
     let beingResized = $state(false)
     let resizeTimeout: number | null = null
@@ -178,23 +170,10 @@
     }}
 />
 
-{#snippet videoButton()}
-    {#if PlaybackState.iframe}
-        <button class="video-button icon-button" onclick={() => (videoEnabled = !videoEnabled)}>
-            {#if showVideo}
-                <IconVideoFilled size="40" />
-            {:else}
-                <IconVideo size="40" />
-            {/if}
-        </button>
-    {/if}
-{/snippet}
-
 <div
     id="fullscreen"
     class:visible={Visability.visible}
     class:no-animate={offset > 0 || beingResized}
-    class:video={showVideo}
     style:--c1={colours.top}
     style:--c2={colours.bottom}
     style:--offset={`${offset}px`}
@@ -209,14 +188,10 @@
     {/if}
     <div class="top">
         <div>
-            {#if showVideo}
-                {@render videoButton()}
-            {:else}
-                {#if PlaybackState.currentSong}
-                    <button class="context-menu icon-button" onclick={ShowContextMenu}>
-                        <IconDots size="100%" />
-                    </button>
-                {/if}
+            {#if PlaybackState.currentSong}
+                <button class="context-menu icon-button" onclick={ShowContextMenu}>
+                    <IconDots size="100%" />
+                </button>
             {/if}
         </div>
         <h3>{info.date}</h3>
@@ -237,14 +212,7 @@
 
     <div class="content-container">
         <div class="content">
-            {#if showVideo}
-                <div class="video" {@attach offset == 0 && DockIFrame()}></div>
-            {:else}
-                <Cover item={PlaybackState.currentSong} />
-            {/if}
-            {#if !showVideo}
-                {@render videoButton()}
-            {/if}
+            <Cover item={PlaybackState.currentSong} />
         </div>
         {#if info.singers}
             <div class="queue-info" ontouchend={() => (queueVisable = true)}>
@@ -508,18 +476,6 @@
             > :global(.cover) {
                 height: min(100cqw, 100cqh);
             }
-            > .video {
-                width: min(100cqw, 16/9 * 100cqh);
-                height: auto;
-                aspect-ratio: 16/9;
-            }
-
-            .video-button {
-                position: absolute;
-                bottom: 2%;
-                right: 2%;
-                z-index: 20;
-            }
         }
         .queue-info {
             width: calc(100% - 1rem);
@@ -614,19 +570,6 @@
                 "content controls"
                 "content seek";
         }
-        #fullscreen.video {
-            grid-template-rows: 0 auto 6fr auto 1fr;
-            grid-template-columns: 1fr;
-            grid-template-areas:
-                "top"
-                "info"
-                "content"
-                "seek"
-                "controls";
-
-            gap: 1rem;
-        }
-
         .info-container {
             text-align: center;
 
