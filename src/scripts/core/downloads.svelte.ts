@@ -7,6 +7,7 @@ import {
 } from "@ts/features/playlist/downloads.ts"
 import SongProvider from "@ts/features/song/provider"
 import { GetItemsOfPlaylist } from "@ts/api/playlist"
+import { HttpError } from "@ts/api/network"
 import { auth } from "@ts/state/auth.svelte.ts"
 import { untrack } from "svelte"
 
@@ -22,21 +23,49 @@ $effect.root(() => {
 })
 
 async function Update() {
-    if (syncPromise) {
-        await syncPromise
-    }
+    if (syncPromise) await syncPromise
+
+    const userId = auth.user?.id
+    if (!userId) return
 
     syncPromise = (async () => {
-        const ids = await GetDownloadedPlaylistIds()
+        const playlistIds = await GetDownloadedPlaylistIds()
+        if (auth.user?.id !== userId) {
+            return
+        }
 
-        const items = (await Promise.all(ids.map(id => GetItemsOfPlaylist(id)))).flat()
-        const songs = await SongProvider.GetMany(items.map(item => item.songId))
+        const playlists = await Promise.all(
+            playlistIds.map(async id => {
+                try {
+                    return await GetItemsOfPlaylist(id)
+                } catch (e) {
+                    if (e instanceof HttpError && e.status === 404) {
+                        if (auth.user?.id === userId) {
+                            await Remove(id)
+                        }
+                        return []
+                    }
+                    throw e
+                }
+            })
+        )
+        if (auth.user?.id !== userId) {
+            return
+        }
+
+        const songIds = playlists.flat().map(({ songId }) => songId)
+        const songs = await SongProvider.GetMany(songIds)
+        if (auth.user?.id !== userId) {
+            return
+        }
 
         await Sync(songs)
     })()
 
     try {
         await syncPromise
+    } catch (error) {
+        console.error("Failed to sync downloads", error)
     } finally {
         syncPromise = undefined
     }

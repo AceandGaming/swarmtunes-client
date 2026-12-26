@@ -12,6 +12,7 @@ import {
     ReorderPlaylists
 } from "@ts/api/playlist"
 import { GetPlaylistsWithSong } from "@ts/api/song"
+import { RemovePlaylist as UndownloadPlaylist } from "@ts/core/downloads.svelte.ts"
 
 export default class PlaylistProvider {
     public static async Init() {
@@ -80,6 +81,7 @@ export default class PlaylistProvider {
     public static async DeletePlaylist(playlistId: id) {
         await DeletePlaylist(playlistId)
         PlaylistStore.Delete(playlistId)
+        await UndownloadPlaylist(playlistId)
     }
     public static async CreatePlaylist(title: string, songIds?: id[]) {
         const playlist = await CreatePlaylist(title, songIds)

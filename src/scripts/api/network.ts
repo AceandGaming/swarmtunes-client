@@ -11,7 +11,8 @@ export class HttpError extends Error {
     constructor(
         public code: string,
         message: string,
-        public details?: any
+        public details?: any,
+        public status?: number
     ) {
         super(message)
         this.name = "HttpError"
@@ -65,7 +66,7 @@ async function FetchJson(
     try {
         json = await response.json()
     } catch (e) {
-        throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", e)
+        throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", e, response.status)
     }
 
     if (response.ok) {
@@ -73,9 +74,14 @@ async function FetchJson(
     }
 
     if ("error" in json) {
-        throw new HttpError(json.error.code, json.error.message, json.error.details)
+        throw new HttpError(
+            json.error.code,
+            json.error.message,
+            json.error.details,
+            response.status
+        )
     }
-    throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", json)
+    throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", json, response.status)
 }
 
 export function Get(url: string, options: { auth?: boolean } = {}) {

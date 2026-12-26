@@ -1,20 +1,35 @@
 import { auth } from "@ts/state/auth.svelte.ts"
+import { SvelteSet } from "svelte/reactivity"
 
-const personalDBs: Database<any>[] = []
+const personalDBs = new SvelteSet<Database<any>>()
 
 $effect.root(() => {
     $effect(() => {
-        if (auth.user || !auth.initialized) {
+        if (!auth.initialized) {
             return
         }
 
-        personalDBs.forEach(db => {
-            if (db.opened) {
-                db.ClearContents()
-            }
-        })
+        const userId = auth.user?.id
+        for (const db of personalDBs) {
+            db.HandleUserChange(userId)
+        }
     })
 })
+
+function OpenIndexedDatabase(name: string, storeName: string): Promise<IDBDatabase> {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(name, 1)
+
+        req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(storeName)) {
+                req.result.createObjectStore(storeName, { keyPath: "id" })
+            }
+        }
+
+        req.onsuccess = () => resolve(req.result)
+        req.onerror = () => reject(req.error)
+    })
+}
 
 export class Database<T extends { id: string }> {
     public get opened() {
@@ -23,59 +38,187 @@ export class Database<T extends { id: string }> {
 
     private db?: IDBDatabase
     private storeName = "contents"
-
-    private callbacks: (() => void)[] = []
+    private readonly personal: boolean
+    private userId?: string
+    private sharedOpen?: Promise<void>
+    private userOpen?: Promise<void>
+    private generation = 0
 
     constructor(
         private readonly name: string,
-        private readonly personal: boolean = false
+        personal: boolean = false
     ) {
+        this.personal = personal
         if (personal) {
-            personalDBs.push(this)
+            personalDBs.add(this)
         }
     }
 
-    public async Open() {
-        if (this.db) {
+    public HandleUserChange(userId?: string) {
+        if (!this.personal) {
             return
         }
 
-        this.db = await new Promise((resolve, reject) => {
-            const req = indexedDB.open(this.name, 1)
+        if (!userId) {
+            this.Reset(undefined)
+            return
+        }
 
-            req.onupgradeneeded = () => {
-                req.result.createObjectStore(this.storeName, { keyPath: "id" })
+        this.EnsureUserOpen(userId).catch((e: unknown) => {
+            console.error(`Failed to open personal database ${this.name}`, e)
+        })
+    }
+
+    public async Open() {
+        if (!this.personal) {
+            await this.EnsureSharedOpen()
+            return
+        }
+
+        const userId = auth.user?.id
+        if (!userId) {
+            return
+        }
+
+        await this.EnsureUserOpen(userId)
+    }
+
+    public Close() {
+        if (this.personal) {
+            this.Reset(undefined)
+            return
+        }
+
+        this.db?.close()
+        this.db = undefined
+        this.sharedOpen = undefined
+    }
+
+    public async WaitForOpen() {
+        if (!this.personal) {
+            await this.EnsureSharedOpen()
+            return
+        }
+
+        while (true) {
+            const userId = auth.user?.id
+            if (!userId) {
+                throw new Error("Personal database requires a logged in user")
             }
 
-            req.onsuccess = () => resolve(req.result)
-            req.onerror = () => reject(req.error)
-        })
+            await this.EnsureUserOpen(userId)
 
-        this.callbacks.forEach(cb => cb())
-        this.callbacks = []
+            if (auth.user?.id === userId && this.userId === userId && this.db) {
+                return
+            }
+        }
     }
-    public Close() {
+
+    private DatabaseName(userId: string) {
+        return `user:${userId}:${this.name}`
+    }
+
+    private Reset(userId?: string) {
+        this.generation++
+        this.userId = userId
+        this.userOpen = undefined
         if (this.db) {
             this.db.close()
             this.db = undefined
         }
     }
 
-    public WaitForOpen() {
-        return new Promise<void>(resolve => {
-            if (this.opened) {
-                resolve()
-            } else {
-                this.callbacks.push(() => resolve())
-            }
-        })
+    private async EnsureSharedOpen() {
+        if (this.db) {
+            return
+        }
+
+        if (!this.sharedOpen) {
+            const promise = OpenIndexedDatabase(this.name, this.storeName).then(db => {
+                this.db = db
+            })
+            this.sharedOpen = promise
+            promise.then(
+                () => {
+                    if (this.sharedOpen === promise) {
+                        this.sharedOpen = undefined
+                    }
+                },
+                () => {
+                    if (this.sharedOpen === promise) {
+                        this.sharedOpen = undefined
+                    }
+                }
+            )
+        }
+
+        await this.sharedOpen
     }
 
-    public async GetMany(ids: string[]): Promise<T[]> {
+    private async EnsureUserOpen(userId: string): Promise<void> {
+        if (auth.user?.id !== userId) {
+            return
+        }
+
+        if (this.userId !== userId) {
+            this.Reset(userId)
+        }
+
+        if (this.db) {
+            return
+        }
+
+        if (!this.userOpen) {
+            const generation = this.generation
+            const promise = (async () => {
+                const db = await OpenIndexedDatabase(this.DatabaseName(userId), this.storeName)
+
+                if (generation !== this.generation || this.userId !== userId) {
+                    db.close()
+                    return
+                }
+
+                this.db = db
+            })()
+            this.userOpen = promise
+            promise.then(
+                () => {
+                    if (this.userOpen === promise) {
+                        this.userOpen = undefined
+                    }
+                },
+                () => {
+                    if (this.userOpen === promise) {
+                        this.userOpen = undefined
+                    }
+                }
+            )
+        }
+
+        await this.userOpen
+
+        if (!this.db) {
+            const currentUserId = auth.user?.id
+            if (!currentUserId) {
+                throw new Error("Personal database requires a logged in user")
+            }
+            if (this.userId !== currentUserId) {
+                return this.EnsureUserOpen(currentUserId)
+            }
+            throw new Error(`Failed to open database ${this.name}`)
+        }
+    }
+
+    private RequireDb() {
         if (!this.db) {
             throw new Error("Database not opened")
         }
-        const tx = this.db.transaction([this.storeName], "readonly")
+        return this.db
+    }
+
+    public async GetMany(ids: string[]): Promise<T[]> {
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readonly")
         const store = tx.objectStore(this.storeName)
 
         function get(id: string) {
@@ -92,10 +235,8 @@ export class Database<T extends { id: string }> {
         return (await this.GetMany([id]))[0]
     }
     public async GetAll(): Promise<T[]> {
-        if (!this.db) {
-            throw new Error("Database not opened")
-        }
-        const tx = this.db.transaction([this.storeName], "readonly")
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readonly")
         const store = tx.objectStore(this.storeName)
 
         return await new Promise((resolve, reject) => {
@@ -105,11 +246,8 @@ export class Database<T extends { id: string }> {
         })
     }
     public async GetAllIds(): Promise<string[]> {
-        if (!this.db) {
-            throw new Error("Database not opened")
-        }
-
-        const tx = this.db.transaction([this.storeName], "readonly")
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readonly")
         const store = tx.objectStore(this.storeName)
 
         return await new Promise((resolve, reject) => {
@@ -120,10 +258,8 @@ export class Database<T extends { id: string }> {
     }
 
     public async Exists(ids: string[]): Promise<string[]> {
-        if (!this.db) {
-            throw new Error("Database not opened")
-        }
-        const tx = this.db.transaction([this.storeName], "readonly")
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readonly")
         const store = tx.objectStore(this.storeName)
 
         function exists(id: string) {
@@ -148,10 +284,8 @@ export class Database<T extends { id: string }> {
     }
 
     public async Put(...items: T[]) {
-        if (!this.db) {
-            throw new Error("Database not opened")
-        }
-        const tx = this.db.transaction([this.storeName], "readwrite")
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readwrite")
         const store = tx.objectStore(this.storeName)
 
         function put(item: T) {
@@ -166,10 +300,8 @@ export class Database<T extends { id: string }> {
     }
 
     public async Delete(...ids: string[]) {
-        if (!this.db) {
-            throw new Error("Database not opened")
-        }
-        const tx = this.db.transaction([this.storeName], "readwrite")
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readwrite")
         const store = tx.objectStore(this.storeName)
 
         function del(id: string) {
@@ -184,11 +316,8 @@ export class Database<T extends { id: string }> {
     }
 
     public async ClearContents() {
-        if (!this.db) {
-            throw new Error("Database not opened")
-        }
-
-        const tx = this.db.transaction([this.storeName], "readwrite")
+        const db = this.RequireDb()
+        const tx = db.transaction([this.storeName], "readwrite")
         const store = tx.objectStore(this.storeName)
 
         await new Promise<void>((resolve, reject) => {

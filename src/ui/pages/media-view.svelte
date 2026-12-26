@@ -29,6 +29,7 @@
     import { Collection } from "@ts/features/collection/model.ts"
     import SongProvider from "@ts/features/song/provider.ts"
     import SelectMenu from "@ui/components/select-menu.svelte"
+    import { auth } from "@ts/state/auth.svelte.ts"
 
     let loading = $state(true)
 
@@ -184,7 +185,7 @@
                 <IconPlayerPlayFilled size="40" />
             </button>
             <input class="search" bind:value={query} placeholder="Search" type="text" />
-            {#if media instanceof Playlist}
+            {#if media instanceof Playlist && auth.loggedIn}
                 {const downloading = $derived(Downloading())}
                 {#key downloading}
                     {#await PlaylistDownloaded(media.id) then downloaded}

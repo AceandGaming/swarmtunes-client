@@ -11,51 +11,69 @@ type Item = {
     audio: Blob
 }
 
+type DownloadRef = {
+    id: string
+}
+
+// Shared between all users - songs are not personal data, only the list of
+// downloaded songs is.
+const sharedDb = new Database<Item>("songs")
+const personalDb = new Database<DownloadRef>("song-downloads", true)
+
+const downloadedSongs = new SvelteSet<string>([])
+
+sharedDb.Open()
+personalDb.Open()
+
 $effect.root(() => {
     $effect(() => {
         if (!auth.initialized) {
             return
         }
 
-        if (auth.user) {
-            async function update() {
-                await db.WaitForOpen()
-                const ids = await db.GetAllIds()
-                if (!auth.user) {
+        const userId = auth.user?.id
+        if (!userId) {
+            downloadedSongs.clear()
+            return
+        }
+
+        async function update() {
+            try {
+                await personalDb.WaitForOpen()
+                const ids = await personalDb.GetAllIds()
+                if (auth.user?.id !== userId) {
                     return
                 }
 
-                downloadedSongs = new SvelteSet(ids)
+                downloadedSongs.clear()
+                for (const id of ids) {
+                    downloadedSongs.add(id)
+                }
+            } catch (e) {
+                console.error("Failed to load downloaded songs", e)
             }
-            update()
-        } else {
-            downloadedSongs.clear()
         }
+        update()
     })
 })
-
-const db = new Database<Item>("songs", true)
-let downloadedSongs = new SvelteSet<string>([])
 
 export function GetDownloads() {
     return downloadedSongs
 }
 
-db.Open()
-
 export async function GetSong(id: id): Promise<Song | undefined> {
-    await db.WaitForOpen()
+    await sharedDb.WaitForOpen()
 
-    const item = await db.Get(id)
+    const item = await sharedDb.Get(id)
     if (!item) {
         return
     }
     return Song.From(item.song)
 }
 export async function GetSongAudio(id: id): Promise<Blob | undefined> {
-    await db.WaitForOpen()
+    await sharedDb.WaitForOpen()
 
-    const item = await db.Get(id)
+    const item = await sharedDb.Get(id)
     if (!item) {
         return
     }
@@ -63,23 +81,34 @@ export async function GetSongAudio(id: id): Promise<Blob | undefined> {
 }
 
 export async function GetMany(ids: id[]): Promise<Song[]> {
-    await db.WaitForOpen()
+    await sharedDb.WaitForOpen()
 
-    const items = await db.GetMany(ids)
+    const items = await sharedDb.GetMany(ids)
     return items.map(item => Song.From(item.song))
 }
 export async function GetExists(ids: id[]): Promise<string[]> {
-    await db.WaitForOpen()
-    const exist = await db.Exists(ids)
+    await sharedDb.WaitForOpen()
+    const exist = await sharedDb.Exists(ids)
     return exist
 }
 
 async function Download(songs: Song[]) {
-    await db.WaitForOpen()
+    if (!auth.user) {
+        return
+    }
+    const userId = auth.user.id
 
-    const exist = await db.Exists(songs.map(song => song.id))
+    await Promise.all([sharedDb.WaitForOpen(), personalDb.WaitForOpen()])
+    if (auth.user?.id !== userId) {
+        return
+    }
+
+    const downloadedIds = new Set(await personalDb.GetAllIds())
+    if (auth.user?.id !== userId) {
+        return
+    }
     const missing = songs.filter(
-        song => !exist.includes(song.id) && song.audioInfo.type !== "youtube"
+        song => !downloadedIds.has(song.id) && song.audioInfo.type !== "youtube"
     )
 
     if (missing.length == 0) {
@@ -89,30 +118,51 @@ async function Download(songs: Song[]) {
     console.log("Downloading", missing.length, "songs")
 
     async function download(song: Song) {
-        const response = await fetch(NetworkAudioUrl(song.id), {
-            priority: "low"
-        })
+        if (!(await sharedDb.Has(song.id))) {
+            const response = await fetch(NetworkAudioUrl(song.id), {
+                priority: "low"
+            })
 
-        if (!response.ok) {
-            throw new Error(`Failed to download ${song.id}: ${response.status}`)
+            if (!response.ok) {
+                throw new Error(`Failed to download ${song.id}: ${response.status}`)
+            }
+
+            await sharedDb.Put({
+                id: song.id,
+                song,
+                audio: await response.blob()
+            })
         }
 
-        await db.Put({
-            id: song.id,
-            song,
-            audio: await response.blob()
-        })
+        if (auth.user?.id !== userId) {
+            return
+        }
 
+        await personalDb.Put({ id: song.id })
+        if (auth.user?.id !== userId) {
+            return
+        }
         downloadedSongs.add(song.id)
     }
 
     await Promise.allSettled(missing.map(download))
-    Toasts.Add("Download Complete", "success")
+    if (auth.user?.id === userId) {
+        Toasts.Add("Download Complete", "success")
+    }
 }
-async function RemoveSongs(ids: id[]) {
-    await db.WaitForOpen()
+async function RemoveSongs(ids: id[], userId: string) {
+    if (auth.user?.id !== userId) {
+        return
+    }
+    await personalDb.WaitForOpen()
+    if (auth.user?.id !== userId) {
+        return
+    }
 
-    await db.Delete(...ids)
+    await personalDb.Delete(...ids)
+    if (auth.user?.id !== userId) {
+        return
+    }
 
     for (const id of ids) {
         downloadedSongs.delete(id)
@@ -120,17 +170,34 @@ async function RemoveSongs(ids: id[]) {
 }
 
 export async function Sync(songs: Song[]) {
-    await db.WaitForOpen()
-    console.log("Syncing", songs.length, "songs")
-    const ids = songs.map(song => song.id)
+    if (!auth.user) {
+        return
+    }
+    const userId = auth.user.id
 
-    const existing = await db.GetAllIds()
+    await Promise.all([sharedDb.WaitForOpen(), personalDb.WaitForOpen()])
+    if (auth.user?.id !== userId) {
+        return
+    }
+
+    console.log("Syncing", songs.length, "songs")
+    const desiredIds = new SvelteSet(
+        songs.filter(song => song.audioInfo.type !== "youtube").map(song => song.id)
+    )
+
+    const existing = await personalDb.GetAllIds()
+    if (auth.user?.id !== userId) {
+        return
+    }
     console.log("Existing", existing.length)
     await Download(songs)
+    if (auth.user?.id !== userId) {
+        return
+    }
 
-    const toRemove = existing.filter(id => !ids.includes(id))
+    const toRemove = existing.filter(id => !desiredIds.has(id))
     console.log("Removing", toRemove.length)
     if (toRemove.length > 0) {
-        await RemoveSongs(toRemove)
+        await RemoveSongs(toRemove, userId)
     }
 }
