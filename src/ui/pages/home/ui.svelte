@@ -16,7 +16,19 @@
     import playbackController from "@ts/features/playback/playback"
     import { GetAllSongsOfCollections } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
-    import { swarmfm } from "@ts/core/radio.svelte"
+    import { neuro21, swarmfm, type RadioLiveMeta } from "@ts/core/radio.svelte"
+
+    type Station = {
+        id: "neuro21" | "swarmfm"
+        label: string
+        radio: RadioLiveMeta
+    }
+    const stations: Station[] = [
+        { id: "swarmfm", label: "SwarmFM", radio: swarmfm },
+        { id: "neuro21", label: "Neuro21", radio: neuro21 }
+    ]
+    let station: Station["id"] = $state("swarmfm")
+    const currentRadio = $derived(stations.find(option => option.id === station)!.radio)
 
     let query: string = $state("")
     let searching = $derived(query.length > 0)
@@ -108,29 +120,29 @@
                     </div>
                 </div>
                 <div class="box">
-                    <div class="text">
-                        <h2>SwarmFM</h2>
-                        <!-- svelte-ignore a11y_missing_attribute -->
-                        <a
-                            class="sub-text"
-                            onclick={e => {
-                                e.preventDefault()
-                                PlaybackState.PlayRadio("neuro21")
-                            }}
-                        >
-                            Play Neuro21 (experimental)
-                        </a>
+                    <div class="radio-tabs" role="tablist" aria-label="Radio station">
+                        {#each stations as option}
+                            <button
+                                class="no-defaults"
+                                role="tab"
+                                aria-selected={station === option.id}
+                                class:active={station === option.id}
+                                onclick={() => (station = option.id)}
+                            >
+                                {option.label}
+                            </button>
+                        {/each}
                     </div>
                     <div class="swarmfm">
-                        {const song = $derived(swarmfm.currentSong)}
+                        {const song = $derived(currentRadio.currentSong)}
 
                         <div
                             class="cover"
-                            onclick={() => PlaybackState.PlayRadio("swarmfm")}
+                            onclick={() => PlaybackState.PlayRadio(station)}
                             role="button"
                             tabindex="0"
                         >
-                            <img src="/images/swarmfm.webp" alt="" />
+                            <Cover item={song} />
                             <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
                         </div>
                         <div class="info">
@@ -141,7 +153,7 @@
                                 <h2 class="sub-text">{song.displayArtists}</h2>
                             {/if}
                         </div>
-                        <Seek played={swarmfm.currentTime} duration={swarmfm.duration} />
+                        <Seek played={currentRadio.currentTime} duration={currentRadio.duration} />
                     </div>
                 </div>
             </div>
@@ -289,6 +301,58 @@
 
         margin-bottom: 1rem;
     }
+    .radio-tabs {
+        display: flex;
+        align-items: stretch;
+        gap: 18px;
+        height: 20px;
+
+        margin-bottom: 1rem;
+    }
+    .radio-tabs button {
+        position: relative;
+
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+
+        padding: 0 0 3px;
+
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 17px;
+        color: var(--colour-text-muted);
+        background: transparent;
+        border-radius: 0;
+
+        transition: color 0.15s ease;
+    }
+    .radio-tabs button.active {
+        color: var(--colour-text);
+    }
+    .radio-tabs button.active::after {
+        content: "";
+
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+
+        height: 2px;
+
+        background-color: var(--colour-text);
+        border-radius: 999px;
+    }
+    .radio-tabs button:focus-visible {
+        outline: solid 2px var(--colour-text);
+        outline-offset: 2px;
+    }
+    @media (hover: hover) {
+        .radio-tabs button:not(.active):hover {
+            color: var(--colour-text);
+        }
+    }
     .recent-setlist {
         display: grid;
         gap: 1rem;
@@ -360,19 +424,12 @@
     .swarmfm > .cover {
         position: relative;
         grid-area: cover;
-        height: 100%;
-        min-height: 0;
 
         cursor: pointer;
     }
-    .swarmfm > .cover img {
-        width: auto;
-        height: 100%;
-        object-fit: cover;
-    }
 
     @media (hover: hover) {
-        .swarmfm > .cover:hover img {
+        .swarmfm > .cover:hover :global(img) {
             filter: brightness(0.5);
         }
     }
@@ -450,6 +507,13 @@
         .recent-setlist,
         .swarmfm {
             height: 150px;
+        }
+        .radio-tabs {
+            gap: 14px;
+        }
+        .radio-tabs button {
+            padding: 0 0 3px;
+            font-size: 14px;
         }
         :is(.recent-setlist, .swarmfm) h1 {
             font-size: 1rem;

@@ -14,7 +14,7 @@ export class RadioLiveMeta {
     public currentTime: number
     public duration: number
 
-    public currentSong: Song | null
+    public currentSong: Song | undefined
 
     private async UpdateMeta() {
         const meta = await this.FetchMeta()
@@ -35,7 +35,7 @@ export class RadioLiveMeta {
         this.currentTime = $state(0)
         this.duration = $state(0)
 
-        this.currentSong = $state(null)
+        this.currentSong = $state()
 
         setInterval(() => {
             if (this.currentSong) {
