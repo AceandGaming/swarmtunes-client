@@ -89,8 +89,9 @@
 
 {#key popup}
     {#if popup}
-        {const Comp = popup.component}
-        <Comp {...popup.props} />
+        {#await popup.import() then { default: Comp }}
+            <Comp {...popup.props} />
+        {/await}
     {/if}
 {/key}
 
