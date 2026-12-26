@@ -56,7 +56,7 @@
     --colour-enabled: pink;
     --colour-icon: #fff;
 
-    --surface-image: url("/neuro-bg.png");
+    --surface-image: url("/neuro-bg.webp");
 }
 
 :root[data-theme="evil"] {
@@ -74,5 +74,5 @@
     --colour-enabled: #99161f;
     --colour-icon: #e4999a;
 
-    --surface-image: url("/evil-bg.png");
+    --surface-image: url("/evil-bg.webp");
 }

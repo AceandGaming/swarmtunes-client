@@ -12,6 +12,7 @@
         lazy = true,
         colour = $bindable(),
         loading = $bindable(true),
+        failed = $bindable(false),
         resolution = "auto",
         class: className = "cover"
     }: {
@@ -19,11 +20,12 @@
         lazy?: boolean
         colour?: Color
         loading?: boolean
+        failed?: boolean
         resolution?: "auto" | "small" | "medium" | "large"
         class?: string
     } = $props()
 
-    let imageSrc = $state("/no-song.png")
+    let imageSrc: string = $state("")
 
     let image: HTMLImageElement
 
@@ -74,8 +76,10 @@
     $effect(() => {
         const src = UpdateImageSrc()
         if (!src) {
+            failed = true
             return
         }
+        failed = false
 
         loading = true
         ColourCache.GetColour(src).then(c => (colour = c))
@@ -85,8 +89,9 @@
         loading = false
     }
     function OnError() {
-        imageSrc = "/no-song.png"
+        imageSrc = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
         loading = false
+        failed = true
     }
     function OnResize() {
         UpdateImageSrc()
@@ -106,6 +111,7 @@
     src={imageSrc}
     alt=""
     class:loading={loading}
+    class:failed={failed}
     style={backgroundColour ? `--colour: ${backgroundColour}` : ""}
     onload={OnLoad}
     onerror={OnError}
@@ -120,6 +126,7 @@
         display: block;
         border-radius: max(8px, 5%);
         background-color: var(--colour, var(--colour-surface-alt));
+        background-image: url("/no-song.svg");
 
         object-fit: cover;
 

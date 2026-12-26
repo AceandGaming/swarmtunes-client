@@ -7,15 +7,21 @@
     "theme_color": "#1c1c1c",
     "icons": [
         {
-            "src": "/icon_filled.png",
-            "sizes": "180x180",
-            "type": "image/png",
+            "src": "/icon_filled.webp",
+            "sizes": "1024x1024",
+            "type": "image/webp",
             "purpose": "maskable"
         },
+		{
+            "src": "/icon-small.webp",
+            "sizes": "64x64",
+            "type": "image/webp",
+            "purpose": "any"
+        }
         {
-            "src": "/icon.png",
+            "src": "/icon.webp",
             "sizes": "1024x1024",
-            "type": "image/png",
+            "type": "image/webp",
             "purpose": "any"
         }
     ]

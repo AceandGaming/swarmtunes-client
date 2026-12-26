@@ -22,11 +22,13 @@ function UpdateMediaMetadata(song: Song) {
 
     document.title = `${song.title} - Swarmtunes`
 
+    const art = song.GetArtwork()
+
     navigator.mediaSession.metadata = new MediaMetadata({
         title: song.displayTitle,
         artist: song.displayArtists,
         album: song.displaySingers,
-        artwork: [{ src: song.GetArtwork() ?? "/no-song.png" }]
+        artwork: art ? [{ src: art }] : undefined
     })
 }
 
@@ -74,7 +76,7 @@ export function InitMediaSession() {
     navigator.mediaSession.metadata = new MediaMetadata({
         title: "Swarmtunes",
         artist: "nothing playing...",
-        artwork: [{ src: "/icon.png", type: "image/png" }]
+        artwork: [{ src: "/icon.webp", type: "image/webp" }]
     })
 
     UpdateMediaControls()
