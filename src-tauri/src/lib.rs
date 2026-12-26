@@ -1,6 +1,8 @@
 mod discord;
+mod settings;
 
 use discord::{start_discord, update_activity};
+use settings::SettingsState;
 use std::sync::Mutex;
 use tauri::Manager;
 
@@ -71,10 +73,14 @@ pub fn run() {
             }
 
             app.manage(DiscordState(Mutex::new(None)));
+            app.manage(SettingsState::default());
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![update_metadata])
+        .invoke_handler(tauri::generate_handler![
+            update_metadata,
+            settings::update_settings
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

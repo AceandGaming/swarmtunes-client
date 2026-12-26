@@ -1,4 +1,15 @@
-function Load() {
+import { invoke, isTauri } from "@tauri-apps/api/core"
+
+const defaultSettings = {
+    useOriginalLanguage: false,
+    preferredArtwork: "default",
+    closeToTray: true,
+    discordIpc: true
+}
+
+export type Settings = typeof defaultSettings
+
+function Load(): Partial<Settings> | undefined {
     try {
         const value = localStorage.getItem("settings")
         if (value === null) {
@@ -10,12 +21,10 @@ function Load() {
     }
 }
 
-const settings = $state(
-    Load() ?? {
-        useOriginalLanguage: false,
-        preferredArtwork: "default"
-    }
-)
+const settings = $state<Settings>({
+    ...defaultSettings,
+    ...(Load() ?? {})
+})
 
 $effect.root(() => {
     $effect(() => {
@@ -26,5 +35,18 @@ $effect.root(() => {
         }
     })
 })
+
+if (isTauri()) {
+    // Any setting in this object is automatically available to Rust via
+    // SettingsState in src-tauri/src/settings.rs.
+    $effect.root(() => {
+        $effect(() => {
+            const snapshot = $state.snapshot(settings)
+            invoke("update_settings", { settings: snapshot }).catch(e => {
+                console.error("Failed to sync settings to Rust", e)
+            })
+        })
+    })
+}
 
 export default settings
