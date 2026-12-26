@@ -1,7 +1,6 @@
 <script lang="ts">
     import NowPlaying from "@ui/now-playing.svelte"
     import CurrentSongBar from "@ui/current-song-bar/index.svelte"
-    import Fullscreen from "@ui/views/fullscreen.svelte"
     import { GetPopup } from "@ui/popup/state.svelte.ts"
     import { auth, Logout } from "@ts/state/auth.svelte.ts"
     import { ConfirmAction, ShowLogin } from "@ui/popup/state.svelte.ts"
@@ -10,8 +9,16 @@
     import Navigator from "@ts/core/navigator.svelte"
     import Link from "@ui/components/link.svelte"
     import Device from "@ts/environment/device.svelte.ts"
+    import UI from "@ts/state/ui.svelte"
 
     const popup = $derived(GetPopup())
+
+    let loadFullscreen = $state(false)
+    $effect(() => {
+        if (UI.fullscreen.visible) {
+            loadFullscreen = true
+        }
+    })
 
     async function OnLoginButtonClick() {
         if (!auth.loggedIn) {
@@ -71,8 +78,13 @@
     </div>
 </main>
 
+{#if loadFullscreen}
+    {#await import("@ui/views/fullscreen.svelte") then { default: Fullscreen}}
+        <Fullscreen />
+    {/await}
+{/if}
+
 <ContextMenu />
-<Fullscreen />
 <Toast />
 
 {#key popup}
@@ -83,6 +95,7 @@
 {/key}
 
 <svelte:document oncontextmenu={e => e.preventDefault()}></svelte:document>
+<svelte:window onload={() => loadFullscreen = true} />
 
 <style>
     main {
