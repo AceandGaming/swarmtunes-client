@@ -69,7 +69,7 @@
     }
 
     const coverObject = {
-        GetArtwork(size: "small" | "medium" | "large"): string | undefined {
+        GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra"): string | undefined {
             if (fileUrl) {
                 return fileUrl
             }

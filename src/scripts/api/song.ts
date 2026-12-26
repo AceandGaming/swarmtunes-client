@@ -74,7 +74,7 @@ export function GetSongAudioUrl(id: id) {
     return `${API_URL}/songs/${id}/audio`
 }
 
-export function GetCoverUrl(path: string, size: "small" | "medium" | "large" = "medium") {
+export function GetCoverUrl(path: string, size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
     return `${API_URL}/covers/${path}?size=${size}`
 }
 export async function UploadCover(path: string, file: File) {

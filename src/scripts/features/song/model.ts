@@ -131,7 +131,7 @@ export class Song {
         )
     }
 
-    public GetArtwork(size: "small" | "medium" | "large" = "medium") {
+    public GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
         if (this.artworkOverride) {
             return this.artworkOverride
         }

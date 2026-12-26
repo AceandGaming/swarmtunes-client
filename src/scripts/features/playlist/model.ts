@@ -84,7 +84,7 @@ export class Playlist {
         return await SongProvider.GetMany(this.GetSongIds(), true)
     }
 
-    public GetArtwork(size: "small" | "medium" | "large" = "medium") {
+    public GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
         const artworks = Object.fromEntries(
             Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
         )

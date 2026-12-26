@@ -65,7 +65,7 @@ export class Collection {
             dict.seconds
         )
     }
-    public GetArtwork(size: "small" | "medium" | "large" = "medium") {
+    public GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
         const artworks = Object.fromEntries(
             Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
         )

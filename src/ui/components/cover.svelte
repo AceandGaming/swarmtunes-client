@@ -3,7 +3,7 @@
     import ColourCache from "@ts/core/colour-cache"
 
     interface WithCover {
-        GetArtwork(size: "small" | "medium" | "large"): string | undefined
+        GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra"): string | undefined
     }
 
     let {
@@ -21,24 +21,28 @@
     let img: HTMLImageElement
 
     let imageSrcs: {
+        tiny: string
         small: string
         medium: string
         large: string
+        extra: string
     } | undefined = $derived.by(() => {
         if (!item) {
             return undefined
         }
 
+        const tiny = item.GetArtwork("tiny")
         const small = item.GetArtwork("small")
         const medium = item.GetArtwork("medium")
         const large = item.GetArtwork("large")
+        const extra = item.GetArtwork("extra")
 
-        if (!(small && medium && large)) {
+        if (!(tiny && small && medium && extra && large)) {
             return undefined
         }
 
         return {
-            small, medium, large
+            tiny, small, medium, extra, large
         }
     })
 
@@ -68,9 +72,11 @@
     
     src={imageSrcs ? imageSrcs.medium : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}
     srcset={imageSrcs ? [
-        `${imageSrcs.small} 64w`,
+        `${imageSrcs.tiny} 64w`,
+        `${imageSrcs.small} 160w`,
         `${imageSrcs.medium} 256w`,
-        `${imageSrcs.large} 1024w`
+        `${imageSrcs.large} 512w`,
+        `${imageSrcs.extra} 1024w`
     ].join(", ") : undefined}
     sizes="auto"
     crossorigin="anonymous"
