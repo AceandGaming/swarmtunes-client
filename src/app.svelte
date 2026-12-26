@@ -79,7 +79,7 @@
 </main>
 
 {#if loadFullscreen}
-    {#await import("@ui/views/fullscreen.svelte") then { default: Fullscreen}}
+    {#await import("@ui/views/fullscreen.svelte") then { default: Fullscreen }}
         <Fullscreen />
     {/await}
 {/if}
@@ -96,7 +96,7 @@
 {/key}
 
 <svelte:document oncontextmenu={e => e.preventDefault()}></svelte:document>
-<svelte:window onload={() => loadFullscreen = true} />
+<svelte:window onload={() => (loadFullscreen = true)} />
 
 <style>
     main {

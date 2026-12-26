@@ -3,11 +3,51 @@ mod settings;
 
 use discord::{clear_activity, start_discord, update_activity};
 use settings::SettingsState;
+#[cfg(desktop)]
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+#[cfg(desktop)]
+use std::time::Duration;
+use std::time::Instant;
 use tauri::Manager;
+#[cfg(desktop)]
+use tauri::{
+    menu::{Menu, MenuItem, PredefinedMenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle,
+};
 
 const RECONNECT_COOLDOWN: Duration = Duration::from_secs(10);
+
+#[cfg(desktop)]
+struct QuitState(AtomicBool);
+
+#[cfg(target_os = "macos")]
+fn show_main_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
+#[cfg(desktop)]
+fn toggle_main_window(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+
+    let visible = window.is_visible().unwrap_or(false);
+    let minimized = window.is_minimized().unwrap_or(false);
+
+    if visible && !minimized {
+        let _ = window.hide();
+    } else {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
 
 #[derive(Clone)]
 struct TrackMetadata {
@@ -164,7 +204,7 @@ fn update_metadata(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_upload::init())
         .plugin(tauri_plugin_fs::init())
@@ -184,12 +224,91 @@ pub fn run() {
             app.manage(DiscordState::new());
             app.manage(SettingsState::default());
 
+            #[cfg(desktop)]
+            {
+                app.manage(QuitState(AtomicBool::new(false)));
+
+                let toggle_item =
+                    MenuItem::with_id(app, "toggle-window", "Show/Hide", true, None::<&str>)?;
+                let separator = PredefinedMenuItem::separator(app)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+                let menu = Menu::with_items(app, &[&toggle_item, &separator, &quit_item])?;
+
+                let mut tray = TrayIconBuilder::with_id("main-tray")
+                    .tooltip("Swarmtunes")
+                    .menu(&menu)
+                    .show_menu_on_left_click(false)
+                    .on_menu_event(|app, event| match event.id.as_ref() {
+                        "toggle-window" => toggle_main_window(app),
+                        "quit" => {
+                            app.state::<QuitState>().0.store(true, Ordering::SeqCst);
+                            app.exit(0);
+                        }
+                        _ => {}
+                    })
+                    .on_tray_icon_event(|tray, event| {
+                        if let TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } = event
+                        {
+                            toggle_main_window(tray.app_handle());
+                        }
+                    });
+
+                if let Some(icon) = app.handle().default_window_icon() {
+                    tray = tray.icon(icon.clone());
+                }
+
+                tray.build(app)?;
+            }
+
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            #[cfg(desktop)]
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() != "main" {
+                    return;
+                }
+
+                let app = window.app_handle();
+                let quitting = app.state::<QuitState>().0.load(Ordering::SeqCst);
+                let close_to_tray = app.state::<SettingsState>().close_to_tray();
+
+                if !quitting && close_to_tray {
+                    api.prevent_close();
+
+                    if let Err(error) = window.hide() {
+                        log::warn!("Tray: failed to hide window: {error}");
+                    }
+                }
+            }
+
+            #[cfg(not(desktop))]
+            let _ = (window, event);
         })
         .invoke_handler(tauri::generate_handler![
             update_metadata,
             settings::update_settings
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen {
+            has_visible_windows,
+            ..
+        } = event
+        {
+            if !has_visible_windows {
+                show_main_window(app_handle);
+            }
+        }
+
+        #[cfg(not(target_os = "macos"))]
+        let _ = (app_handle, event);
+    });
 }

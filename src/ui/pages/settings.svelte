@@ -1,9 +1,9 @@
 <script lang="ts">
+    import { isTauri } from "@tauri-apps/api/core"
     import Toggle from "@ui/components/toggle.svelte"
     import SelectMenu from "@ui/components/select-menu.svelte"
     import Settings from "@ts/state/settings.svelte.ts"
     import Device from "@ts/environment/device.svelte.ts"
-    import { isTauri } from "@tauri-apps/api/core"
 
     import Theme from "@ts/state/theme.svelte.ts"
 
@@ -58,6 +58,13 @@
                 "Show the currently playing song as your Discord status."
             )}
             <Toggle bind:value={Settings.discordIpc} />
+        </div>
+        <div class="setting">
+            {@render settingInfo(
+                "Close to Tray",
+                "Keep Swarmtunes running in the system tray when the window is closed."
+            )}
+            <Toggle bind:value={Settings.closeToTray} />
         </div>
     {/if}
 </div>

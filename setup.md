@@ -66,6 +66,10 @@ The preview server is intended for checking a production build locally, not for 
 
 The client includes a Tauri desktop application.
 
+### Desktop requirements
+
+- The system tray icon on Linux requires `libayatana-appindicator3` (the AppImage bundles it). On Arch Linux, install `libayatana-appindicator` with your package manager; on Debian/Ubuntu, install `libayatana-appindicator3-1`.
+
 Use the Tauri CLI through the npm script:
 
 ```bash
