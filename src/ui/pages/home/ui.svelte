@@ -132,7 +132,7 @@
                             role="button"
                             tabindex="0"
                         >
-                            <img src="/swarmfm.webp" alt="" />
+                            <img src="/images/swarmfm.webp" alt="" />
                             <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
                         </div>
                         <div class="info">

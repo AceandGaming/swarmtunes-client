@@ -76,7 +76,7 @@ export function InitMediaSession() {
     navigator.mediaSession.metadata = new MediaMetadata({
         title: "Swarmtunes",
         artist: "nothing playing...",
-        artwork: [{ src: "/icon.webp", type: "image/webp" }]
+        artwork: [{ src: "/images/icon.webp", type: "image/webp" }]
     })
 
     UpdateMediaControls()

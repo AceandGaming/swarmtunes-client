@@ -119,8 +119,8 @@
     </ul>
 
     <h1>Special Thanks</h1>
-    <img src="/neuro_plush.png" alt="A plush of Neuro-sama" />
-    <img src="/evil_plush.png" alt="A plush of Evil Neuro" />
+    <img src="/images/neuro_plush.png" alt="A plush of Neuro-sama" />
+    <img src="/images/evil_plush.png" alt="A plush of Evil Neuro" />
 </div>
 
 <style>

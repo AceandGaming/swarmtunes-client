@@ -120,7 +120,7 @@
 
 <main id="update-screen">
     <div class="center">
-        <img src="/icon.webp" alt="" />
+        <img src="/images/icon.webp" alt="" />
         <h1>Updating Swarmtunes</h1>
     </div>
 

@@ -126,7 +126,7 @@
         display: block;
         border-radius: max(8px, 5%);
         background-color: var(--colour, var(--colour-surface-alt));
-        background-image: url("/no-song.svg");
+        background-image: url("/images/no-song.svg");
 
         object-fit: cover;
 
