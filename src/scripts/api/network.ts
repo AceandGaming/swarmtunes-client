@@ -1,3 +1,6 @@
+import { isTauri } from "@tauri-apps/api/core"
+import { fetch as tauriFetch } from "@tauri-apps/plugin-http"
+
 const SERVER_URL = import.meta.env.VITE_API_URL
 const API_VERSION = 2
 
@@ -15,19 +18,44 @@ export class HttpError extends Error {
     }
 }
 
-async function FetchJson(url: string, method: string = "GET", body?: any): Promise<any> {
+export function Fetch(
+    url: string,
+    init?: RequestInit,
+    authenticated: boolean = false
+): Promise<Response> {
+    const method = (init?.method ?? "GET").toUpperCase()
+
+    if (isTauri() && (authenticated || method !== "GET")) {
+        const absoluteUrl = new URL(url, window.location.href).href
+        return tauriFetch(absoluteUrl, init)
+    }
+
+    return fetch(url, init)
+}
+
+async function FetchJson(
+    url: string,
+    method: string = "GET",
+    body?: any,
+    authenticated: boolean = false
+): Promise<any> {
     if (!url.startsWith("/")) {
         url = `/${url}`
     }
 
-    const response = await fetch(`${API_URL}${url}`, {
+    const init: RequestInit = {
         method,
-        headers: {
+        credentials: "include"
+    }
+
+    if (body !== undefined) {
+        init.headers = {
             "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify(body)
-    })
+        }
+        init.body = JSON.stringify(body)
+    }
+
+    const response = await Fetch(`${API_URL}${url}`, init, authenticated)
 
     if (response.status == 204) {
         return
@@ -50,8 +78,8 @@ async function FetchJson(url: string, method: string = "GET", body?: any): Promi
     throw new HttpError("UNKNOWN_ERROR", "An Unknown error occurred", json)
 }
 
-export function Get(url: string) {
-    return FetchJson(url)
+export function Get(url: string, options: { auth?: boolean } = {}) {
+    return FetchJson(url, "GET", undefined, options.auth ?? false)
 }
 
 export function Post(url: string, data: any) {

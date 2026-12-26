@@ -17,6 +17,17 @@
       ]
     },
     "upload:default",
-    "fs:allow-download-write"
+    "fs:allow-download-write",
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://api.swarmtunes.com/*"
+        },
+        {
+          "url": "http://localhost:*/*"
+        }
+      ]
+    }
   ]
 }

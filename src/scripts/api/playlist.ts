@@ -2,12 +2,12 @@ import { Playlist } from "@ts/features/playlist/model"
 import { Get, Post, Patch, Delete, Put } from "./network"
 
 export async function GetPlaylist(id: id): Promise<Playlist> {
-    const json = await Get(`/playlists/${id}`)
+    const json = await Get(`/playlists/${id}`, { auth: true })
     return Playlist.FromDict(json)
 }
 export async function GetPlaylists(ids?: id[]): Promise<Playlist[]> {
     if (ids === undefined) {
-        const json = await Get(`/playlists/`)
+        const json = await Get(`/playlists/`, { auth: true })
         return json.map(Playlist.FromDict)
     }
 
@@ -17,19 +17,19 @@ export async function GetPlaylists(ids?: id[]): Promise<Playlist[]> {
         params.append("id", id)
     }
 
-    const json = await Get(`/playlists?${params.toString()}`)
+    const json = await Get(`/playlists?${params.toString()}`, { auth: true })
     return json.map(Playlist.FromDict)
 }
 
 export async function GetItemsOfPlaylist(id: id): Promise<{ songId: id; dateAdded: string }[]> {
-    const json = await Get(`/playlists/${id}/songs`)
+    const json = await Get(`/playlists/${id}/songs`, { auth: true })
     return json
 }
 export async function SearchItemsOfPlaylist(
     id: id,
     query: string
 ): Promise<{ songId: id; dateAdded: string }[]> {
-    const json = await Get(`/playlists/${id}/search?q=${query}`)
+    const json = await Get(`/playlists/${id}/search?q=${query}`, { auth: true })
     return json
 }
 

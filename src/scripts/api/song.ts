@@ -1,5 +1,5 @@
 import { Song } from "@ts/features/song/model"
-import { Get, API_URL, Post, V1_API_URL, Put } from "./network"
+import { Fetch, Get, API_URL, Post, V1_API_URL, Put } from "./network"
 
 type SongType = "original" | "collab" | "cover" | "mashup"
 
@@ -40,7 +40,7 @@ export async function GetSongExportUrl(id: id) {
 }
 
 export async function ShareSongV1(id: id) {
-    const response = await fetch(`${V1_API_URL}/songs/${id}/share`)
+    const response = await Fetch(`${V1_API_URL}/songs/${id}/share`)
     if (!response.ok) {
         throw new Error("Failed to get share link")
     }
@@ -74,14 +74,17 @@ export function GetSongAudioUrl(id: id) {
     return `${API_URL}/songs/${id}/audio`
 }
 
-export function GetCoverUrl(path: string, size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
+export function GetCoverUrl(
+    path: string,
+    size: "tiny" | "small" | "medium" | "large" | "extra" = "medium"
+) {
     return `${API_URL}/covers/${path}?size=${size}`
 }
 export async function UploadCover(path: string, file: File) {
     const formData = new FormData()
     formData.append("file", file)
 
-    await fetch(`${API_URL}/covers/${path}`, {
+    await Fetch(`${API_URL}/covers/${path}`, {
         method: "POST",
         credentials: "include",
         body: formData
@@ -89,7 +92,7 @@ export async function UploadCover(path: string, file: File) {
 }
 
 export async function GetPlaylistsWithSong(songId: id): Promise<id[]> {
-    const ids = await Get(`/songs/${songId}/playlists`)
+    const ids = await Get(`/songs/${songId}/playlists`, { auth: true })
     return ids
 }
 
