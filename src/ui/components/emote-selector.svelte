@@ -23,6 +23,7 @@
 <div class="menu" class:visiable={open}>
     <input type="text" bind:value={search} placeholder="Search Emotes" />
     <div class="clip">
+        {#if open}
         <div class="emotes">
             {#await GetAllEmotes()}
                 <div class="loading-text" ></div>
@@ -33,8 +34,8 @@
                     </button>
                 {/each}
             {/await}
-            
         </div>
+        {/if}
     </div>
 </div>
 
