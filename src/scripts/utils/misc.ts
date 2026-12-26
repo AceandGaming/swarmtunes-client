@@ -94,3 +94,7 @@ export async function GetAllSongsOfCollections(collections: Collection[]) {
 export function RandomFrom<t>(input: t[]): t {
     return input[Math.floor(Math.random() * input.length)]
 }
+
+export function Capitalize(text: string) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}

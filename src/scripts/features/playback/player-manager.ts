@@ -1,3 +1,6 @@
+import { NEURO21_STREAM } from "@ts/api/external/neuro21"
+import { SWARMFM_STREAM } from "@ts/api/external/swarmfm"
+import { neuro21, swarmfm } from "@ts/core/radio.svelte"
 import type AudioPlayer from "@ts/features/playback/audio"
 import type { Song } from "@ts/features/song/model"
 
@@ -54,11 +57,9 @@ export default class PlayerManager {
     }
 
     public async RequestRadioPlayer(type: RadioType): Promise<AudioPlayer> {
-        const promise = type === "swarmfm" ? import("@ts/features/playback/radio/swarmfm") : import("@ts/features/playback/radio/neuro-21")
+        const { default: PlayerClass } = await import("@ts/features/playback/audio/radio.svelte")
 
-        const { default: PlayerClass } = await promise
-
-        if (!this.player || this.player.constructor !== PlayerClass) {
+        if (!this.player || this.playerType !== type) {
             this.player?.Destroy()
             // @ts-ignore
             this.player = new PlayerClass(
@@ -66,7 +67,9 @@ export default class PlayerManager {
                 () => this.callbacks.playPause(false),
                 () => this.OnTimeUpdate(),
                 () => this.callbacks.ended(),
-                song => this.callbacks.loadedSong(song, this.player!.GetIframe())
+                song => this.callbacks.loadedSong(song),
+                type === "swarmfm" ? SWARMFM_STREAM : NEURO21_STREAM,
+                type === "swarmfm" ? swarmfm :  neuro21,
             ) as AudioPlayer
             this.playerType = type
         }

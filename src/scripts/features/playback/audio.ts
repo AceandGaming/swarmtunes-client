@@ -55,8 +55,4 @@ export default abstract class AudioPlayer {
     public abstract Pause(): void
     public abstract Destroy(): Promise<void> | void
     public abstract SetVolume(volume: number): void
-
-    public GetIframe(): HTMLIFrameElement | undefined {
-        return undefined
-    }
 }

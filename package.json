@@ -31,7 +31,6 @@
     "vite": "^8.1.1"
   },
   "dependencies": {
-    "@aceandgaming/swarmfm-api": "^1.0.2",
     "@tabler/icons-svelte-runes": "^3.46.0",
     "@tauri-apps/api": "^2.12.2",
     "@tauri-apps/plugin-fs": "^2.7.1",

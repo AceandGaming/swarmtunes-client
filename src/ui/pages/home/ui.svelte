@@ -1,7 +1,7 @@
 <script lang="ts">
     import PlaybackState from "@ts/features/playback/playback.svelte.ts"
     import ItemSticks from "@ui/components/item-sticks.svelte"
-    import { GetHome, GetSwarmFMMetadata, GetSwarmFMTime } from "@ui/pages/home/state.svelte.ts"
+    import { GetHome } from "@ui/pages/home/state.svelte.ts"
     import Cover from "@ui/components/cover.svelte"
     import Ui from "@ts/state/ui.svelte.ts"
     import ItemCards from "@ui/components/item-cards.svelte"
@@ -16,6 +16,7 @@
     import playbackController from "@ts/features/playback/playback"
     import { GetAllSongsOfCollections } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
+    import { swarmfm } from "@ts/core/radio.svelte"
 
     let query: string = $state("")
     let searching = $derived(query.length > 0)
@@ -36,8 +37,6 @@
             return () => clearTimeout(timeout)
         }
     })
-
-    GetSwarmFMMetadata()
 </script>
 
 <div id="home">
@@ -123,8 +122,7 @@
                         </a>
                     </div>
                     <div class="swarmfm">
-                        {const meta = $derived(GetSwarmFMMetadata())}
-                        {const song = $derived(meta ? meta.current : undefined)}
+                        {const song = $derived(swarmfm.currentSong)}
 
                         <div
                             class="cover"
@@ -136,14 +134,14 @@
                             <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
                         </div>
                         <div class="info">
-                            {#if song === undefined}
+                            {#if !song}
                                 <div class="loading-text"></div>
                             {:else}
-                                <h1>{song.name}</h1>
-                                <h2 class="sub-text">{song.artist}</h2>
+                                <h1>{song.displayTitle}</h1>
+                                <h2 class="sub-text">{song.displayArtists}</h2>
                             {/if}
                         </div>
-                        <Seek played={GetSwarmFMTime()} duration={song ? song.duration : 0} />
+                        <Seek played={swarmfm.currentTime} duration={swarmfm.duration} />
                     </div>
                 </div>
             </div>
