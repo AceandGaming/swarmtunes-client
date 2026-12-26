@@ -1,10 +1,9 @@
 <script lang="ts">
     import PlaybackState from "@ts/features/playback/playback.svelte.ts"
-    import ItemList from "@ui/components/item-list.svelte"
-    import { CreateSongContextMenu } from "@ts/features/song/context-menu"
     import type { Song } from "@ts/features/song/model"
     import { ContextMenuGroup } from "@ui/context-menu/state.svelte.ts"
     import { IconX } from "@tabler/icons-svelte-runes"
+    import { CreateSongContextMenu } from "@ts/features/song/context-menu"
 
     function ContextMenu(song: Song) {
         let menu = CreateSongContextMenu(song)
@@ -30,19 +29,23 @@
         <img src="/emotes/neuro-cheer.webp" alt="" />
     </div>
     <div class="scroll">
-        <ItemList
-            items={PlaybackState.queue.slice(0, 20)}
-            extraInfo={false}
-            animate={true}
-            onItemClick={song => PlaybackState.SkipTo(song)}
-            contextMenu={ContextMenu}
-            onReorder={songs =>
-                PlaybackState.ReorderQueue([
-                    ...songs.map(s => s.id),
-                    ...PlaybackState.queue.slice(songs.length).map(s => s.id)
-                ])}
-            --font-size="0.9rem"
-        />
+        {#if PlaybackState.queue.length > 0}
+            {#await import("@ui/components/item-list.svelte") then {default: ItemList }}
+                <ItemList
+                    items={PlaybackState.queue.slice(0, 20)}
+                    extraInfo={false}
+                    animate={true}
+                    onItemClick={song => PlaybackState.SkipTo(song)}
+                    contextMenu={ContextMenu}
+                    onReorder={songs =>
+                        PlaybackState.ReorderQueue([
+                            ...songs.map(s => s.id),
+                            ...PlaybackState.queue.slice(songs.length).map(s => s.id)
+                        ])}
+                    --font-size="0.9rem"
+                />
+            {/await}
+        {/if}
     </div>
 </div>
 

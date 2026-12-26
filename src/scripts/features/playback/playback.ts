@@ -84,7 +84,7 @@ class PlaybackController {
             return
         }
 
-        const player = this.audio.RequestPlayer(song)
+        const player = await this.audio.RequestPlayer(song)
         await player.Load(song)
         this.Trigger("loadedSong", song, player.GetIframe())
 
@@ -93,13 +93,13 @@ class PlaybackController {
         this.audio.Preload(this.queue.PeekNext())
     }
     private async PlaySwarmfm() {
-        const player = this.audio.RequestRadioPlayer("swarmfm")
+        const player = await this.audio.RequestRadioPlayer("swarmfm")
         await player.Load(this.currentSong!)
 
         this.audio.BeginPlayback(player, this.currentSong!)
     }
     private async PlayNeuro21() {
-        const player = this.audio.RequestRadioPlayer("neuro21")
+        const player = await this.audio.RequestRadioPlayer("neuro21")
         await player.Load(this.currentSong!)
 
         this.audio.BeginPlayback(player, this.currentSong!)
@@ -217,7 +217,7 @@ class PlaybackController {
         }
         this.TriggerQueue()
 
-        const promoted = this.audio.TryPromote(nextSong)
+        const promoted = await this.audio.TryPromote(nextSong)
         if (promoted) {
             this.Trigger("loadedSong", nextSong, promoted.GetIframe())
             this.audio.BeginPlayback(promoted, nextSong)

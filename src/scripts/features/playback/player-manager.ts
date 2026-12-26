@@ -1,11 +1,8 @@
 import type AudioPlayer from "@ts/features/playback/audio"
-import OggPlayer from "@ts/features/playback/audio/ogg"
-import YoutubePlayer from "@ts/features/playback/audio/youtube"
-import SwarmFMRadio from "@ts/features/playback/radio/swarmfm"
-import Neuro21Radio from "@ts/features/playback/radio/neuro-21"
 import type { Song } from "@ts/features/song/model"
 
 export type RadioType = "swarmfm" | "neuro21"
+export type PlayerType = "ogg" | "youtube" | RadioType
 
 type PlayerCallbacks = {
     playPause: (playing: boolean) => void
@@ -20,6 +17,7 @@ export default class PlayerManager {
     }
 
     private player?: AudioPlayer
+    private playerType?: PlayerType
 
     private preload?: AudioPlayer
     private preloadSong?: Song
@@ -41,8 +39,8 @@ export default class PlayerManager {
      * Returns the player to use for a song, switching player implementations
      * when needed. Any preload is discarded because the active song changed.
      */
-    public RequestPlayer(song: Song): AudioPlayer {
-        const PlayerClass = this.PlayerClassFor(song)
+    public async RequestPlayer(song: Song): Promise<AudioPlayer> {
+        const PlayerClass = await this.PlayerClassFor(song)
 
         if (!this.player || this.player.constructor !== PlayerClass) {
             this.player?.Destroy()
@@ -55,8 +53,10 @@ export default class PlayerManager {
         return this.player
     }
 
-    public RequestRadioPlayer(type: RadioType): AudioPlayer {
-        const PlayerClass = type === "swarmfm" ? SwarmFMRadio : Neuro21Radio
+    public async RequestRadioPlayer(type: RadioType): Promise<AudioPlayer> {
+        const promise = type === "swarmfm" ? import("@ts/features/playback/radio/swarmfm") : import("@ts/features/playback/radio/neuro-21")
+
+        const { default: PlayerClass } = await promise
 
         if (!this.player || this.player.constructor !== PlayerClass) {
             this.player?.Destroy()
@@ -68,6 +68,7 @@ export default class PlayerManager {
                 () => this.callbacks.ended(),
                 song => this.callbacks.loadedSong(song, this.player!.GetIframe())
             ) as AudioPlayer
+            this.playerType = type
         }
 
         this.player.SetVolume(this.getVolume())
@@ -119,11 +120,11 @@ export default class PlayerManager {
      * Promotes a matching preload to the active player. Returns undefined when
      * there is no usable preload (the caller should request/load normally).
      */
-    public TryPromote(song: Song): AudioPlayer | undefined {
+    public async TryPromote(song: Song): Promise<AudioPlayer | undefined> {
         const canPromote =
             this.preload &&
             this.preloadSong?.id === song.id &&
-            this.preloadClass === this.PlayerClassFor(song)
+            this.preloadClass === await this.PlayerClassFor(song)
 
         if (!canPromote) {
             this.CancelPreload()
@@ -174,7 +175,7 @@ export default class PlayerManager {
         this.EvaluatePreload()
     }
 
-    private EvaluatePreload() {
+    private async EvaluatePreload() {
         if (!this.preloadPending) {
             return
         }
@@ -195,7 +196,7 @@ export default class PlayerManager {
             return
         }
 
-        const PlayerClass = this.PlayerClassFor(nextSong)
+        const PlayerClass = await this.PlayerClassFor(nextSong)
 
         if (
             this.preload &&
@@ -281,11 +282,10 @@ export default class PlayerManager {
         }
     }
 
-    private PlayerClassFor(song: Song): typeof AudioPlayer {
-        if (song.audioInfo.type === "youtube") {
-            return YoutubePlayer
-        }
-        return OggPlayer
+    private async PlayerClassFor(song: Song): Promise<typeof AudioPlayer> {
+        const promise = song.audioInfo.type === "youtube" ? import("@ts/features/playback/audio/youtube") : import("@ts/features/playback/audio/ogg")
+
+        return (await promise).default
     }
 
     private CreatePlayer(PlayerClass: typeof AudioPlayer): AudioPlayer {
@@ -299,7 +299,7 @@ export default class PlayerManager {
     }
 
     private IsRadioActive() {
-        return this.player instanceof SwarmFMRadio || this.player instanceof Neuro21Radio
+        return this.playerType === "neuro21" || this.playerType === "swarmfm"
     }
 
     private ClearPendingPreload() {
