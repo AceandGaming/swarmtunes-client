@@ -8,7 +8,7 @@ export default class ColourCache {
     ])
     private static pending = new Map<string, Promise<colourThief.Color>>()
 
-    static GetColour(src: string): Promise<colourThief.Color> {
+    static GetColour(src: string, image?: ImageBitmapSource): Promise<colourThief.Color> {
         const url = new URL(src, window.location.href)
         const value = url.pathname.replace(/^.*\/covers\//, "")
 
@@ -22,16 +22,22 @@ export default class ColourCache {
 
         const promise = (async () => {
             try {
-                const response = await fetch(src, {
-                    method: "GET",
-                    credentials: "omit"
-                })
-                if (!response.ok) {
-                    throw new Error(`Failed to get cover ${src}`)
+                let data
+                if (image) {
+                    data = image
                 }
+                else {
+                    const response = await fetch(src, {
+                        method: "GET",
+                        credentials: "omit"
+                    })
+                    if (!response.ok) {
+                        throw new Error(`Failed to get cover ${src}`)
+                    }
 
-                const blob = await response.blob()
-                const bitmap = await createImageBitmap(blob, { resizeWidth: 32, resizeHeight: 32 })
+                    data = await response.blob()
+                }
+                const bitmap = await createImageBitmap(data, { resizeWidth: 32, resizeHeight: 32 })
 
                 const color = await colourThief.getColor(bitmap)
                 if (!color) {

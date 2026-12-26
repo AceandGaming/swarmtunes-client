@@ -168,8 +168,8 @@
     style:--artwork-url={media?.GetArtwork() ? `url("${media.GetArtwork()}")` : undefined}
 >
     <header>
-        <div class="cover" onclick={OnCoverClick} role="button" tabindex="0">
-            <Cover item={media} class="cover-image" />
+        <div class="cover-parent" onclick={OnCoverClick} role="button" tabindex="0">
+            <Cover item={media} />
             <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
         </div>
         <div class="text-container">
@@ -279,7 +279,7 @@
         filter: blur(3px) brightness(0.55);
     }
 
-    header > .cover {
+    header > .cover-parent {
         position: relative;
         filter: drop-shadow(0 4px 8.5px rgba(0, 0, 0, 40%));
         aspect-ratio: 1;
@@ -288,16 +288,16 @@
         cursor: pointer;
         height: 100%;
     }
-    header :global(.cover-image) {
+    header :global(.cover) {
         width: 100%;
         transition: filter 0.1s ease-in-out;
     }
     @media (hover: hover) {
-        header > .cover:hover :global(.cover-image) {
+        header > .cover-parent:hover :global(.cover) {
             filter: brightness(0.5);
         }
     }
-    header > .cover .overlay {
+    header > .cover-parent .overlay {
         position: absolute;
         inset: 0;
 
@@ -314,7 +314,7 @@
             transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         color: white;
     }
-    header > .cover:hover .overlay {
+    header > .cover-parent:hover .overlay {
         opacity: 1;
         transform: scale(0.75);
     }
@@ -402,7 +402,7 @@
         header .text-container {
             padding: 0;
         }
-        header > .cover {
+        header > .cover-parent {
             display: none;
         }
         header > nav .play-button {

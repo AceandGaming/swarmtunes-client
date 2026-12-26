@@ -1,7 +1,6 @@
 <script lang="ts">
     import type { Color } from "colorthief"
     import ColourCache from "@ts/core/colour-cache"
-    import { untrack, onMount } from "svelte"
 
     interface WithCover {
         GetArtwork(size: "small" | "medium" | "large"): string | undefined
@@ -12,22 +11,36 @@
         lazy = true,
         colour = $bindable(),
         loading = $bindable(true),
-        failed = $bindable(false),
-        resolution = "auto",
-        class: className = "cover"
     }: {
         item?: WithCover
         lazy?: boolean
         colour?: Color
         loading?: boolean
-        failed?: boolean
-        resolution?: "auto" | "small" | "medium" | "large"
-        class?: string
     } = $props()
 
-    let imageSrc: string = $state("")
+    let img: HTMLImageElement
 
-    let image: HTMLImageElement
+    let imageSrcs: {
+        small: string
+        medium: string
+        large: string
+    } | undefined = $derived.by(() => {
+        if (!item) {
+            return undefined
+        }
+
+        const small = item.GetArtwork("small")
+        const medium = item.GetArtwork("medium")
+        const large = item.GetArtwork("large")
+
+        if (!(small && medium && large)) {
+            return undefined
+        }
+
+        return {
+            small, medium, large
+        }
+    })
 
     let backgroundColour: string | undefined = $derived.by(() => {
         if (!colour) {
@@ -38,84 +51,36 @@
         return `hsl(${hsl.h} ${hsl.s}% ${Math.max(hsl.l - 20, 0)}%)`
     })
 
-    function UpdateImageSrc() {
-        if (!item) {
-            return
-        }
-
-        let res: "small" | "medium" | "large"
-        if (resolution == "auto") {
-            const rect = image.getBoundingClientRect()
-
-            const size = Math.max(rect.width, rect.height) * window.devicePixelRatio
-
-            if (size > 256) {
-                res = "large"
-            } else if (size > 64) {
-                res = "medium"
-            } else {
-                res = "small"
-            }
-        } else {
-            res = resolution
-        }
-
-        const src = item.GetArtwork(res)
-        if (!src) {
-            return
-        }
-
-        if (src == untrack(() => imageSrc)) {
-            return
-        }
-
-        imageSrc = src
-        return src
-    }
-
-    $effect(() => {
-        const src = UpdateImageSrc()
-        if (!src) {
-            failed = true
-            return
-        }
-        failed = false
-
-        loading = true
-        ColourCache.GetColour(src).then(c => (colour = c))
-    })
-
     function OnLoad() {
         loading = false
+
+        if (imageSrcs && img) {
+            ColourCache.GetColour(img.currentSrc, img).then(c => colour = c)
+        }
     }
     function OnError() {
-        imageSrc = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
         loading = false
-        failed = true
     }
-    function OnResize() {
-        UpdateImageSrc()
-    }
-
-    onMount(() => {
-        const observer = new ResizeObserver(OnResize)
-        observer.observe(image)
-
-        return () => observer.disconnect()
-    })
 </script>
-
 <img
-    class={className}
+    class="cover"
     loading={lazy ? "lazy" : "eager"}
-    src={imageSrc}
+    
+    src={imageSrcs ? imageSrcs.medium : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}
+    srcset={imageSrcs ? [
+        `${imageSrcs.small} 64w`,
+        `${imageSrcs.medium} 256w`,
+        `${imageSrcs.large} 1024w`
+    ].join(", ") : undefined}
+    sizes="auto"
+
     alt=""
     class:loading={loading}
-    class:failed={failed}
     style={backgroundColour ? `--colour: ${backgroundColour}` : ""}
     onload={OnLoad}
     onerror={OnError}
-    bind:this={image}
+
+    bind:this={img}
 />
 
 <style>
