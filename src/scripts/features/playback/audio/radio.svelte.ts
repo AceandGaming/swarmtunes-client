@@ -43,9 +43,7 @@ export default class RadioPlayer extends AudioPlayer {
 
         this.effectCleanup = $effect.root(() => {
             $effect(() => {
-                console.log("test")
                 if (radio.currentSong) {
-                    console.log("asdasdasdads")
                     onMetadata(radio.currentSong)
                 }
             })
