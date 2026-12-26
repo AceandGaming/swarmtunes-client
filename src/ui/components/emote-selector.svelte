@@ -9,8 +9,6 @@
     let open = $state(false)
     let search = $state("")
 
-    const emotes = $derived(GetAllEmotes().filter(emote => emote.name.includes(search)))
-
     function onclick(emote: EmoteType) {
         onEmoteSelect(emote)
 
@@ -26,11 +24,16 @@
     <input type="text" bind:value={search} placeholder="Search Emotes" />
     <div class="clip">
         <div class="emotes">
-            {#each emotes as emote}
-                <button class="no-defaults" title={emote.name} onclick={() => onclick(emote)}>
-                    <Emote emote={emote} --emote-size="50px" />
-                </button>
-            {/each}
+            {#await GetAllEmotes()}
+                <div class="loading-text" ></div>
+            {:then emotes} 
+                {#each emotes.filter(emote => emote.name.includes(search)) as emote}
+                    <button class="no-defaults" title={emote.name} onclick={() => onclick(emote)}>
+                        <Emote emote={emote} --emote-size="50px" />
+                    </button>
+                {/each}
+            {/await}
+            
         </div>
     </div>
 </div>

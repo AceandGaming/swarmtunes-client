@@ -6,18 +6,28 @@ const CHANEL_IDS = [
 ]
 
 const emotes: Map<string, Emote> = new Map()
+let emotePromise: Promise<any> | undefined
 
-export async function LoadEmotes() {
-    for (const channelId of CHANEL_IDS) {
+function WaitForEmotes() {
+    if (emotePromise) {
+        return emotePromise
+    }
+
+    emotePromise = Promise.allSettled(CHANEL_IDS.map(async (channelId) => {
         const emotesOfChannel = await GetEmotesOfChannel(channelId)
         for (const emote of emotesOfChannel) {
             emotes.set(emote.name, emote)
         }
-    }
+    }))
+
+    return emotePromise
 }
-export function GetEmoteByName(name: string): Emote | undefined {
+
+export async function GetEmoteByName(name: string): Promise<Emote | undefined> {
+    await WaitForEmotes()
     return emotes.get(name)
 }
-export function GetAllEmotes(): Emote[] {
+export async function GetAllEmotes(): Promise<Emote[]> {
+    await WaitForEmotes()
     return Array.from(emotes.values())
 }

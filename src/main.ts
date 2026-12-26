@@ -9,7 +9,6 @@ import { Initialize as InitializeLogin } from "@ts/state/auth.svelte.ts"
 import { InitMediaSession } from "@ts/features/playback/media-session.ts"
 import PlaybackController from "@ts/features/playback/playback"
 import SongProvider from "@ts/features/song/provider"
-import { LoadEmotes } from "@ts/emotes.ts"
 
 import { isTauri } from "@tauri-apps/api/core"
 import { platform } from "@tauri-apps/plugin-os"
@@ -29,7 +28,6 @@ function Main() {
 
     mount(App, { target: document.body })
 
-    LoadEmotes()
     if (songId) {
         SongProvider.Get(songId).then(song => {
             if (song) {

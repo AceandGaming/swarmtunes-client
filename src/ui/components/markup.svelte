@@ -7,7 +7,7 @@
     }
     type EmoteNode = {
         type: "emote"
-        emote: EmoteType
+        emote: Promise<EmoteType | undefined>
     }
     type MarkupNode = TextNode | EmoteNode
 
@@ -46,7 +46,7 @@
             buffer = ""
         }
 
-        function PushEmote(emote: EmoteType) {
+        function PushEmote(emote: Promise<EmoteType | undefined>) {
             Pop()
             Segment().nodes.push({ type: "emote", emote })
         }
@@ -92,7 +92,7 @@
                 }
 
                 const emote = GetEmoteByName(content.slice(i + 1, end))
-                if (emote && end > i + 2) {
+                if (end > i + 2) {
                     PushEmote(emote)
                     i = end - 1
                     continue
@@ -111,7 +111,12 @@
 {#snippet inline(nodes: MarkupNode[])}
     {#each nodes as node}
         {#if node.type === "emote"}
-            <Emote emote={node.emote} />
+            {#await node.emote then emote}
+                {#if emote}
+                    <Emote emote={emote} />
+                {/if}
+            {/await}
+            
         {:else}
             {node.text}
         {/if}
