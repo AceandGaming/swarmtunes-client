@@ -425,11 +425,19 @@
         position: relative;
         grid-area: cover;
 
+        height: 100%;
+        min-height: 0;
+
         cursor: pointer;
+    }
+    .swarmfm > .cover :global(.cover) {
+        width: auto;
+        height: 100%;
+        object-fit: cover;
     }
 
     @media (hover: hover) {
-        .swarmfm > .cover:hover :global(img) {
+        .swarmfm > .cover:hover :global(.cover) {
             filter: brightness(0.5);
         }
     }

@@ -41,7 +41,7 @@ export async function FetchNeuro21Meta(): Promise<Neuro21Metadata> {
     return await response.json()
 }
 export function CreateSongFromNeuro21(meta: Neuro21NowPlaying): Song {
-    const matches = meta.song.title.match(/(.*?) \((.*)\)/)
+    const matches = meta.song.title.match(/(.*) \((.*)\)/)
 
     let title, singer
     if (matches === null) {
@@ -62,13 +62,15 @@ export function CreateSongFromNeuro21(meta: Neuro21NowPlaying): Song {
                 return Capitalize(singer)
         }
     })
+
+    const artists = meta.song.artist.split("/")
     
 
     return new Song(
         meta.song.id,
         title,
         undefined,
-        [{ name: meta.song.artist }],
+        artists.map(a => ({ name: a })),
         singers.map(a => ({ name: a })),
         {},
         new Date(Date.now()),

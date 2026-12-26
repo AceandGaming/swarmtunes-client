@@ -39,19 +39,22 @@ export default class RadioPlayer extends AudioPlayer {
         this.audio.ontimeupdate = () => this.TriggerUpdate()
         this.audio.onended = () => this.TriggerEnded()
 
-        this.audio.src = source
+        this.audio.src = source + `?now=${Date.now()}`
 
         this.effectCleanup = $effect.root(() => {
-            if (radio.currentSong) {
-                onMetadata(radio.currentSong)
-            }
+            $effect(() => {
+                console.log("test")
+                if (radio.currentSong) {
+                    console.log("asdasdasdads")
+                    onMetadata(radio.currentSong)
+                }
+            })
         })
     }
     public Load(): Promise<void> | void {
         this.audio.load()
     }
     public Play(): void {
-        console.log("play")
         const buffered = this.audio.buffered;
 
         if (buffered.length > 0) {
