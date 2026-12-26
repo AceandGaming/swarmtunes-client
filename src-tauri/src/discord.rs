@@ -33,3 +33,10 @@ pub fn update_activity(
 
     Ok(())
 }
+
+pub fn clear_activity(discord: &mut DiscordIpcClient) -> Result<(), Box<dyn std::error::Error>> {
+    discord.clear_activity()?;
+    discord.close()?;
+
+    Ok(())
+}

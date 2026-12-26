@@ -2,6 +2,8 @@
     import Toggle from "@ui/components/toggle.svelte"
     import SelectMenu from "@ui/components/select-menu.svelte"
     import Settings from "@ts/state/settings.svelte.ts"
+    import Device from "@ts/environment/device.svelte.ts"
+    import { isTauri } from "@tauri-apps/api/core"
 
     import Theme from "@ts/state/theme.svelte.ts"
 
@@ -49,6 +51,15 @@
             options={artworkOptions}
         />
     </div>
+    {#if isTauri() && !Device.behavesMobile}
+        <div class="setting">
+            {@render settingInfo(
+                "Discord Rich Presence",
+                "Show the currently playing song as your Discord status."
+            )}
+            <Toggle bind:value={Settings.discordIpc} />
+        </div>
+    {/if}
 </div>
 
 <style>

@@ -1,44 +1,153 @@
 mod discord;
 mod settings;
 
-use discord::{start_discord, update_activity};
+use discord::{clear_activity, start_discord, update_activity};
 use settings::SettingsState;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use tauri::Manager;
 
-struct DiscordState(Mutex<Option<discord_rich_presence::DiscordIpcClient>>);
+const RECONNECT_COOLDOWN: Duration = Duration::from_secs(10);
 
-fn update_discord(id: &str, title: &str, subtitle: &str, discord: &tauri::State<'_, DiscordState>) {
-    let Ok(mut guard) = discord.0.lock() else {
-        log::error!("Discord: failed to acquire state lock");
-        return;
-    };
+#[derive(Clone)]
+struct TrackMetadata {
+    id: String,
+    title: String,
+    subtitle: String,
+}
 
-    if let Some(client) = guard.as_mut() {
-        if update_activity(client, id, title, subtitle).is_ok() {
+struct DiscordStateInner {
+    client: Option<discord_rich_presence::DiscordIpcClient>,
+    metadata: Option<TrackMetadata>,
+    enabled: bool,
+    retry_after: Option<Instant>,
+    connection_failure_logged: bool,
+}
+
+impl Default for DiscordStateInner {
+    fn default() -> Self {
+        Self {
+            client: None,
+            metadata: None,
+            enabled: true,
+            retry_after: None,
+            connection_failure_logged: false,
+        }
+    }
+}
+
+pub(crate) struct DiscordState(Mutex<DiscordStateInner>);
+
+impl DiscordState {
+    pub(crate) fn new() -> Self {
+        Self(Mutex::new(DiscordStateInner::default()))
+    }
+
+    pub(crate) fn set_enabled(&self, enabled: bool) {
+        let mut guard = self.0.lock().unwrap_or_else(|error| error.into_inner());
+
+        if guard.enabled == enabled {
             return;
         }
 
-        log::warn!("Discord: activity update failed");
+        guard.enabled = enabled;
+
+        if !enabled {
+            clear_client(&mut guard);
+            return;
+        }
+
+        guard.retry_after = None;
+        guard.connection_failure_logged = false;
+
+        if let Some(metadata) = guard.metadata.clone() {
+            apply_metadata(&mut guard, &metadata);
+        }
     }
 
-    *guard = None;
+    fn update_metadata(&self, id: String, title: String, subtitle: String) {
+        let mut guard = self.0.lock().unwrap_or_else(|error| error.into_inner());
+
+        let metadata = TrackMetadata {
+            id,
+            title,
+            subtitle,
+        };
+        guard.metadata = Some(metadata.clone());
+
+        if !guard.enabled {
+            return;
+        }
+
+        apply_metadata(&mut guard, &metadata);
+    }
+}
+
+fn clear_client(guard: &mut DiscordStateInner) {
+    if let Some(mut client) = guard.client.take() {
+        if let Err(error) = clear_activity(&mut client) {
+            log::debug!("Discord: failed to clear activity: {error}");
+        }
+    }
+}
+
+fn apply_metadata(guard: &mut DiscordStateInner, metadata: &TrackMetadata) {
+    if !guard.enabled {
+        return;
+    }
+
+    if let Some(client) = guard.client.as_mut() {
+        match update_activity(client, &metadata.id, &metadata.title, &metadata.subtitle) {
+            Ok(()) => return,
+            Err(error) => {
+                log::debug!("Discord: activity update failed: {error}");
+                guard.client = None;
+            }
+        }
+    }
+
+    let now = Instant::now();
+    if guard
+        .retry_after
+        .is_some_and(|retry_after| now < retry_after)
+    {
+        return;
+    }
 
     let mut client = match start_discord() {
         Ok(client) => client,
         Err(error) => {
-            log::warn!("Discord: connection failed: {error}");
+            guard.retry_after = Some(now + RECONNECT_COOLDOWN);
+            if guard.connection_failure_logged {
+                log::debug!("Discord: connection failed: {error}");
+            } else {
+                log::warn!("Discord: connection failed: {error}");
+                guard.connection_failure_logged = true;
+            }
             return;
         }
     };
 
-    match update_activity(&mut client, id, title, subtitle) {
+    match update_activity(
+        &mut client,
+        &metadata.id,
+        &metadata.title,
+        &metadata.subtitle,
+    ) {
         Ok(()) => {
             log::info!("Discord: connected and activity updated");
-            *guard = Some(client);
+            guard.client = Some(client);
+            guard.retry_after = None;
+            guard.connection_failure_logged = false;
         }
         Err(error) => {
-            log::error!("Discord: activity update failed after reconnect: {error}");
+            guard.retry_after = Some(now + RECONNECT_COOLDOWN);
+            if guard.connection_failure_logged {
+                log::debug!("Discord: activity update failed after reconnect: {error}");
+            } else {
+                log::warn!("Discord: activity update failed after connect: {error}");
+                guard.connection_failure_logged = true;
+            }
         }
     }
 }
@@ -50,7 +159,7 @@ fn update_metadata(
     subtitle: String,
     discord: tauri::State<'_, DiscordState>,
 ) {
-    update_discord(&id, &title, &subtitle, &discord);
+    discord.update_metadata(id, title, subtitle);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -72,7 +181,7 @@ pub fn run() {
                 )?;
             }
 
-            app.manage(DiscordState(Mutex::new(None)));
+            app.manage(DiscordState::new());
             app.manage(SettingsState::default());
 
             Ok(())

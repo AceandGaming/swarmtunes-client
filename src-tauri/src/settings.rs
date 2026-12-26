@@ -54,6 +54,12 @@ impl SettingsState {
 }
 
 #[tauri::command]
-pub fn update_settings(settings: Settings, state: State<'_, SettingsState>) {
+pub fn update_settings(
+    settings: Settings,
+    state: State<'_, SettingsState>,
+    discord: State<'_, crate::DiscordState>,
+) {
+    let discord_ipc = settings.discord_ipc;
     state.set(settings);
+    discord.set_enabled(discord_ipc);
 }
