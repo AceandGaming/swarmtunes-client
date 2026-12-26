@@ -7,19 +7,19 @@
     "theme_color": "#1c1c1c",
     "icons": [
         {
-            "src": "/icon_filled.webp",
+            "src": "/images/icon_filled.webp",
             "sizes": "1024x1024",
             "type": "image/webp",
             "purpose": "maskable"
         },
         {
-            "src": "/icon-small.webp",
+            "src": "/images/icon-small.webp",
             "sizes": "64x64",
             "type": "image/webp",
             "purpose": "any"
         },
         {
-            "src": "/icon.webp",
+            "src": "/images/icon.webp",
             "sizes": "1024x1024",
             "type": "image/webp",
             "purpose": "any"
