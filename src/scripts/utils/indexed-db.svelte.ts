@@ -9,7 +9,9 @@ $effect.root(() => {
         }
 
         personalDBs.forEach(db => {
-            db.ClearContents()
+            if (db.opened) {
+                db.ClearContents()
+            }
         })
     })
 })
