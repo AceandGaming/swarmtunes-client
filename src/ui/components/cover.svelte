@@ -73,6 +73,7 @@
         `${imageSrcs.large} 1024w`
     ].join(", ") : undefined}
     sizes="auto"
+    crossorigin="anonymous"
 
     alt=""
     class:loading={loading}
