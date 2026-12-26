@@ -5,10 +5,8 @@ use discord::{clear_activity, start_discord, update_activity};
 use settings::SettingsState;
 #[cfg(desktop)]
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
-#[cfg(desktop)]
-use std::time::Duration;
-use std::time::Instant;
+use std::sync::{mpsc, Mutex};
+use std::time::{Duration, Instant};
 use tauri::Manager;
 #[cfg(desktop)]
 use tauri::{
@@ -18,6 +16,7 @@ use tauri::{
 };
 
 const RECONNECT_COOLDOWN: Duration = Duration::from_secs(10);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 
 #[cfg(desktop)]
 struct QuitState(AtomicBool);
@@ -56,7 +55,59 @@ struct TrackMetadata {
     subtitle: String,
 }
 
-struct DiscordStateInner {
+enum DiscordCommand {
+    SetEnabled(bool),
+    UpdateMetadata {
+        id: String,
+        title: String,
+        subtitle: String,
+    },
+}
+
+pub(crate) struct DiscordState {
+    sender: Mutex<mpsc::Sender<DiscordCommand>>,
+}
+
+impl DiscordState {
+    pub(crate) fn new() -> Self {
+        let (sender, receiver) = mpsc::channel();
+
+        if let Err(error) = std::thread::Builder::new()
+            .name("discord-ipc".into())
+            .spawn(move || discord_worker(receiver))
+        {
+            log::error!("Discord: failed to start worker thread: {error}");
+        }
+
+        Self {
+            sender: Mutex::new(sender),
+        }
+    }
+
+    pub(crate) fn set_enabled(&self, enabled: bool) {
+        self.send(DiscordCommand::SetEnabled(enabled));
+    }
+
+    fn update_metadata(&self, id: String, title: String, subtitle: String) {
+        self.send(DiscordCommand::UpdateMetadata {
+            id,
+            title,
+            subtitle,
+        });
+    }
+
+    fn send(&self, command: DiscordCommand) {
+        let sender = self
+            .sender
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        if let Err(error) = sender.send(command) {
+            log::error!("Discord: failed to send command to worker: {error}");
+        }
+    }
+}
+
+struct DiscordWorker {
     client: Option<discord_rich_presence::DiscordIpcClient>,
     metadata: Option<TrackMetadata>,
     enabled: bool,
@@ -64,7 +115,7 @@ struct DiscordStateInner {
     connection_failure_logged: bool,
 }
 
-impl Default for DiscordStateInner {
+impl Default for DiscordWorker {
     fn default() -> Self {
         Self {
             client: None,
@@ -76,117 +127,152 @@ impl Default for DiscordStateInner {
     }
 }
 
-pub(crate) struct DiscordState(Mutex<DiscordStateInner>);
+fn discord_worker(receiver: mpsc::Receiver<DiscordCommand>) {
+    let mut worker = DiscordWorker::default();
 
-impl DiscordState {
-    pub(crate) fn new() -> Self {
-        Self(Mutex::new(DiscordStateInner::default()))
+    while let Ok(command) = receiver.recv() {
+        match command {
+            DiscordCommand::SetEnabled(enabled) => worker.set_enabled(enabled),
+            DiscordCommand::UpdateMetadata {
+                id,
+                title,
+                subtitle,
+            } => worker.update_metadata(TrackMetadata {
+                id,
+                title,
+                subtitle,
+            }),
+        }
+    }
+}
+
+enum ConnectOutcome {
+    Connected(discord_rich_presence::DiscordIpcClient),
+    Failed(String),
+    TimedOut,
+}
+
+fn connect_with_timeout(metadata: &TrackMetadata) -> ConnectOutcome {
+    let (sender, receiver) = mpsc::channel();
+    let metadata = metadata.clone();
+
+    let spawn_result = std::thread::Builder::new()
+        .name("discord-ipc-connect".into())
+        .spawn(move || {
+            let result = start_discord()
+                .and_then(|mut client| {
+                    update_activity(
+                        &mut client,
+                        &metadata.id,
+                        &metadata.title,
+                        &metadata.subtitle,
+                    )?;
+                    Ok(client)
+                })
+                .map_err(|error| error.to_string());
+            let _ = sender.send(result);
+        });
+
+    if let Err(error) = spawn_result {
+        return ConnectOutcome::Failed(error.to_string());
     }
 
-    pub(crate) fn set_enabled(&self, enabled: bool) {
-        let mut guard = self.0.lock().unwrap_or_else(|error| error.into_inner());
+    match receiver.recv_timeout(CONNECT_TIMEOUT) {
+        Ok(Ok(client)) => ConnectOutcome::Connected(client),
+        Ok(Err(error)) => ConnectOutcome::Failed(error),
+        Err(mpsc::RecvTimeoutError::Timeout) => ConnectOutcome::TimedOut,
+        Err(mpsc::RecvTimeoutError::Disconnected) => {
+            ConnectOutcome::Failed("connection worker exited unexpectedly".into())
+        }
+    }
+}
 
-        if guard.enabled == enabled {
+impl DiscordWorker {
+    fn set_enabled(&mut self, enabled: bool) {
+        if self.enabled == enabled {
             return;
         }
 
-        guard.enabled = enabled;
+        self.enabled = enabled;
 
         if !enabled {
-            clear_client(&mut guard);
+            self.clear_client();
             return;
         }
 
-        guard.retry_after = None;
-        guard.connection_failure_logged = false;
+        self.retry_after = None;
+        self.connection_failure_logged = false;
 
-        if let Some(metadata) = guard.metadata.clone() {
-            apply_metadata(&mut guard, &metadata);
+        if let Some(metadata) = self.metadata.clone() {
+            self.apply_metadata(&metadata);
         }
     }
 
-    fn update_metadata(&self, id: String, title: String, subtitle: String) {
-        let mut guard = self.0.lock().unwrap_or_else(|error| error.into_inner());
+    fn update_metadata(&mut self, metadata: TrackMetadata) {
+        self.metadata = Some(metadata.clone());
 
-        let metadata = TrackMetadata {
-            id,
-            title,
-            subtitle,
-        };
-        guard.metadata = Some(metadata.clone());
-
-        if !guard.enabled {
+        if !self.enabled {
             return;
         }
 
-        apply_metadata(&mut guard, &metadata);
-    }
-}
-
-fn clear_client(guard: &mut DiscordStateInner) {
-    if let Some(mut client) = guard.client.take() {
-        if let Err(error) = clear_activity(&mut client) {
-            log::debug!("Discord: failed to clear activity: {error}");
-        }
-    }
-}
-
-fn apply_metadata(guard: &mut DiscordStateInner, metadata: &TrackMetadata) {
-    if !guard.enabled {
-        return;
+        self.apply_metadata(&metadata);
     }
 
-    if let Some(client) = guard.client.as_mut() {
-        match update_activity(client, &metadata.id, &metadata.title, &metadata.subtitle) {
-            Ok(()) => return,
-            Err(error) => {
-                log::debug!("Discord: activity update failed: {error}");
-                guard.client = None;
+    fn clear_client(&mut self) {
+        if let Some(mut client) = self.client.take() {
+            if let Err(error) = clear_activity(&mut client) {
+                log::debug!("Discord: failed to clear activity: {error}");
             }
         }
     }
 
-    let now = Instant::now();
-    if guard
-        .retry_after
-        .is_some_and(|retry_after| now < retry_after)
-    {
-        return;
-    }
-
-    let mut client = match start_discord() {
-        Ok(client) => client,
-        Err(error) => {
-            guard.retry_after = Some(now + RECONNECT_COOLDOWN);
-            if guard.connection_failure_logged {
-                log::debug!("Discord: connection failed: {error}");
-            } else {
-                log::warn!("Discord: connection failed: {error}");
-                guard.connection_failure_logged = true;
-            }
+    fn apply_metadata(&mut self, metadata: &TrackMetadata) {
+        if !self.enabled {
             return;
         }
-    };
 
-    match update_activity(
-        &mut client,
-        &metadata.id,
-        &metadata.title,
-        &metadata.subtitle,
-    ) {
-        Ok(()) => {
-            log::info!("Discord: connected and activity updated");
-            guard.client = Some(client);
-            guard.retry_after = None;
-            guard.connection_failure_logged = false;
+        if let Some(client) = self.client.as_mut() {
+            match update_activity(client, &metadata.id, &metadata.title, &metadata.subtitle) {
+                Ok(()) => return,
+                Err(error) => {
+                    log::debug!("Discord: activity update failed: {error}");
+                    self.client = None;
+                }
+            }
         }
-        Err(error) => {
-            guard.retry_after = Some(now + RECONNECT_COOLDOWN);
-            if guard.connection_failure_logged {
-                log::debug!("Discord: activity update failed after reconnect: {error}");
-            } else {
-                log::warn!("Discord: activity update failed after connect: {error}");
-                guard.connection_failure_logged = true;
+
+        let now = Instant::now();
+        if self
+            .retry_after
+            .is_some_and(|retry_after| now < retry_after)
+        {
+            return;
+        }
+
+        match connect_with_timeout(metadata) {
+            ConnectOutcome::Connected(client) => {
+                log::info!("Discord: connected and activity updated");
+                self.client = Some(client);
+                self.retry_after = None;
+                self.connection_failure_logged = false;
+            }
+            ConnectOutcome::Failed(error) => {
+                self.retry_after = Some(now + RECONNECT_COOLDOWN);
+                if self.connection_failure_logged {
+                    log::debug!("Discord: connection failed: {error}");
+                } else {
+                    log::warn!("Discord: connection failed: {error}");
+                    self.connection_failure_logged = true;
+                }
+            }
+            ConnectOutcome::TimedOut => {
+                self.retry_after = Some(now + RECONNECT_COOLDOWN);
+                if self.connection_failure_logged {
+                    log::debug!("Discord: connection timed out");
+                } else {
+                    log::warn!("Discord: connection timed out");
+                    self.connection_failure_logged = true;
+                }
             }
         }
     }
