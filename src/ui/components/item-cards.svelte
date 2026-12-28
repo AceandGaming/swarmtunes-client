@@ -108,7 +108,7 @@
     >
         <div class="art-container">
             <div class="duration">{FormatDuration(item.seconds)}</div>
-            <Cover item={item} --size="100%" bind:colour={colour} />
+            <Cover item={item} --size="100%" bind:colour={colour} extractColour={true} />
         </div>
         <h1><Markup content={item.displayTitle} /></h1>
     </div>

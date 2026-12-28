@@ -211,6 +211,7 @@
         transition: background-color 0.1s ease-out;
 
         content-visibility: auto;
+        contain-intrinsic-size: auto 55px;
 
         &:hover {
             background-color: #ffffff20;

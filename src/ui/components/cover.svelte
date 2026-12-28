@@ -12,6 +12,7 @@
         colour = $bindable(),
         loading = $bindable(true),
         sizes = "auto",
+        extractColour = false,
         onLoaded,
         onFailed
     }: {
@@ -20,6 +21,7 @@
         sizes?: string
         colour?: Color
         loading?: boolean
+        extractColour?: boolean
         onLoaded?: () => void
         onFailed?: () => void
     } = $props()
@@ -88,7 +90,9 @@
     }
     function OnLoad() {
         loading = false
-        ScheduleColour()
+        if (extractColour) {
+            ScheduleColour()
+        }
         onLoaded?.()
     }
     function OnError() {
