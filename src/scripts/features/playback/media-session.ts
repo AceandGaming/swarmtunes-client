@@ -1,12 +1,14 @@
 import PlaybackController from "@ts/features/playback/playback"
 import type { Song } from "@ts/features/song/model"
 import Device from "@ts/environment/device.svelte.ts"
-import { isTauri, invoke } from "@tauri-apps/api/core"
+import { isTauri } from "@tauri-apps/api/core"
 
-function UpdateTauriMetadata(song: Song) {
+async function UpdateTauriMetadata(song: Song) {
     if (!isTauri()) {
         return
     }
+
+    const invoke = (await import("@tauri-apps/api/core")).invoke
 
     invoke("update_metadata", {
         id: song.id,

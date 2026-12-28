@@ -1,5 +1,4 @@
 import { isTauri } from "@tauri-apps/api/core"
-import { fetch as tauriFetch } from "@tauri-apps/plugin-http"
 
 const SERVER_URL = import.meta.env.VITE_API_URL
 const API_VERSION = 2
@@ -19,7 +18,7 @@ export class HttpError extends Error {
     }
 }
 
-export function Fetch(
+export async function Fetch(
     url: string,
     init?: RequestInit,
     authenticated: boolean = false
@@ -27,11 +26,13 @@ export function Fetch(
     const method = (init?.method ?? "GET").toUpperCase()
 
     if (isTauri() && (authenticated || method !== "GET")) {
+        const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http")
+
         const absoluteUrl = new URL(url, window.location.href).href
-        return tauriFetch(absoluteUrl, init)
+        return await tauriFetch(absoluteUrl, init)
     }
 
-    return fetch(url, init)
+    return await fetch(url, init)
 }
 
 async function FetchJson(

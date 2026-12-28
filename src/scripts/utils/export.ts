@@ -1,5 +1,3 @@
-import { downloadDir, join } from "@tauri-apps/api/path"
-import { download } from "@tauri-apps/plugin-upload"
 import { isTauri } from "@tauri-apps/api/core"
 import { GetSongExportUrl } from "@ts/api/song"
 import type { Song } from "@ts/features/song/model"
@@ -7,6 +5,9 @@ import Toasts from "@ui/toasts/state.svelte.ts"
 import { HttpError } from "@ts/api/network"
 
 async function ExportSongTauri(url: string, filename: string) {
+    const { downloadDir, join } = await import("@tauri-apps/api/path")
+    const { download } = await import("@tauri-apps/plugin-upload")
+
     const absUrl = new URL(url, location.origin).href
 
     const path = await join(await downloadDir(), filename)

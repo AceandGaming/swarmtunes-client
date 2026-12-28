@@ -11,7 +11,6 @@ import PlaybackController from "@ts/features/playback/playback"
 import SongProvider from "@ts/features/song/provider"
 
 import { isTauri } from "@tauri-apps/api/core"
-import { platform } from "@tauri-apps/plugin-os"
 import { LoadTheme } from "@ts/state/theme.svelte"
 
 document.cookie = "cookie=A cookie for Neuro-sama; max-age=260000; secure; samesite=none; path=/"
@@ -64,8 +63,14 @@ window.Debug = async () => {
     debug.ImportDebug()
 }
 
-if (isTauri() && platform() == "windows") {
-    Update()
-} else {
+(async () => {
+    if (isTauri()) {
+        const { platform } = await import("@tauri-apps/plugin-os")
+        if (platform() == "windows") {
+            Update()
+            return
+        }
+    }
+
     Main()
-}
+})()

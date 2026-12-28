@@ -1,4 +1,10 @@
-import { invoke, isTauri } from "@tauri-apps/api/core"
+import { isTauri } from "@tauri-apps/api/core"
+import { invoke as invokeT } from "@tauri-apps/api/core"
+
+let invoke: typeof invokeT
+if (isTauri()) {
+    invoke = (await import("@tauri-apps/api/core")).invoke
+}
 
 const defaultSettings = {
     useOriginalLanguage: false,

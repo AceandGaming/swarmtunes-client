@@ -1,8 +1,13 @@
 /* eslint-disable svelte/prefer-svelte-reactivity */
 import { IconLayoutGrid, IconWorld, IconSettings } from "@tabler/icons-svelte-runes"
 import type { Component } from "svelte"
-import { openUrl } from "@tauri-apps/plugin-opener"
 import { isTauri } from "@tauri-apps/api/core"
+import type { openUrl as openUrlT } from "@tauri-apps/plugin-opener"
+
+let openUrl: typeof openUrlT
+if (isTauri()) {
+    openUrl = (await import("@tauri-apps/plugin-opener")).openUrl
+}
 
 export type Page = {
     name: string
