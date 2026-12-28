@@ -1,52 +1,20 @@
 import { defineConfig, loadEnv } from "vite"
 import path from "node:path"
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
 import basicSsl from "@vitejs/plugin-basic-ssl"
 
+const homePrefetchSource = readFileSync(
+    fileURLToPath(new URL("./vite/home-prefetch.js", import.meta.url)),
+    "utf8"
+)
+
 function HomePrefetchPlugin(apiUrl: string) {
     const base = `${apiUrl.replace(/\/$/, "")}/v2`
-    const script = `(() => {
-  const known = ["library", "settings", "about", "setlists", "mediaview"];
-  if (known.includes(location.pathname.split("/")[1])) return;
-  const api = ${JSON.stringify(base)};
-  window.__swarmtunesPrefetch = { responses: Object.create(null) };
-  const responses = window.__swarmtunesPrefetch.responses;
-  const idsQuery = (ids) => {
-    const params = new URLSearchParams();
-    for (const id of ids) params.append("id", id);
-    params.set("limit", "100");
-    return params.toString();
-  };
-  const json = (path) => {
-    const promise = fetch(api + path, { credentials: "include", priority: "high" }).then((response) => {
-      if (!response.ok) throw new Error("prefetch failed " + response.status);
-      return response.json();
-    });
-    promise.catch(() => {});
-    responses[path] = promise;
-    return promise;
-  };
-  let hasPersistentCache = false;
-  try {
-    hasPersistentCache = !!localStorage.getItem("swarmtunes-cache-v1");
-  } catch {}
-  const homePromise = json("/home?originalType=collection").then((home) => {
-    if (hasPersistentCache) {
-      return home;
-    }
-    const collectionIds = [].concat(
-      home.setlists || [],
-      home.discs || [],
-      home.recentlyPlayed || [],
-      home.originals || []
-    );
-    if (collectionIds.length > 0 && collectionIds.length <= 100) {
-      json("/collections/?" + idsQuery(collectionIds));
-    }
-    return home;
-  });
-  window.__swarmtunesPrefetch.ready = homePromise.catch(() => {});
-})();`
+    const script = homePrefetchSource
+        .replace("__API_BASE__", JSON.stringify(base))
+        .replace("__CACHE_MARKER__", JSON.stringify("swarmtunes-cache-v1"))
 
     return {
         name: "swarmtunes-home-prefetch",
@@ -66,6 +34,7 @@ function HomePrefetchPlugin(apiUrl: string) {
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "")
     const apiUrl = process.env.VITE_API_URL || env.VITE_API_URL
+
     return {
         plugins: [
             svelte({
@@ -119,7 +88,6 @@ export default defineConfig(({ mode }) => {
         build: {
             target: "ios15",
             cssTarget: "ios15",
-
             modulePreload: {
                 polyfill: false
             },
@@ -133,11 +101,13 @@ export default defineConfig(({ mode }) => {
                         groups: [
                             {
                                 name: "svelte",
-                                test: /node_modules\/svelte\//
+                                test: /node_modules[\\/]svelte[\\/]/,
+                                priority: 10
                             },
                             {
                                 name: "app",
-                                test: /\/src\/(app\.svelte|main\.ts|scripts\/(api\/(auth|collection|network|pages|playlist|song)\.ts|core\/(colour-cache|navigator\.svelte|radio\.svelte)\.ts|emotes\.ts|environment\/device\.svelte\.ts|features\/(collection\/(cache|model|provider)\.ts|playback\/(media-session|playback\.svelte|playback|player-manager|song-queue)\.ts|playlist\/(downloads|model)\.ts|song\/(cache|downloads\.svelte|model|provider)\.ts)|state\/(auth\.svelte|settings\.svelte|theme\.svelte|ui\.svelte)\.ts|utils\/(format|indexed-db\.svelte|interaction|misc|stored-value|tauri)\.ts)|ui\/(components\/(cover\.svelte|emote\.svelte|item-cards\.svelte|item-list\.svelte|item-sticks\.svelte|link\.svelte|markup\.svelte|media-controls\.svelte|seek\.svelte|volume-button\.svelte)|context-menu\/state\.svelte\.ts|current-song-bar\/.*\.svelte|now-playing\.svelte|pages\/home\/.*|popup\/state\.svelte\.ts|toasts\/.*\.svelte))/
+                                test: /[\\/]src[\\/]/,
+                                tags: ["$initial"]
                             }
                         ]
                     }
