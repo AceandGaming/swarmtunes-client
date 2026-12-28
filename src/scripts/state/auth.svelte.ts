@@ -5,22 +5,9 @@ import {
     Logout as NetLogout
 } from "@ts/api/auth"
 import type { User } from "@ts/api/auth"
+import StoredValue from "@ts/utils/stored-value"
 
-const AUTH_HINT_MAX_AGE = 60 * 60 * 24 * 30
-
-function HasAuthHint() {
-    return document.cookie.split(";").some(cookie => cookie.trim() === `hasSession=1`)
-}
-
-function SetAuthHint() {
-    const secure = location.protocol === "https:" ? "; secure" : ""
-    document.cookie = `hasSession=1; max-age=${AUTH_HINT_MAX_AGE}; path=/; samesite=lax${secure}`
-}
-
-function ClearAuthHint() {
-    const secure = location.protocol === "https:" ? "; secure" : ""
-    document.cookie = `hasSession=; max-age=0; path=/; samesite=lax${secure}`
-}
+const hasSession = new StoredValue<boolean>("hasSession", false)
 
 let user: User | undefined = $state()
 let initialized = $state(false)
@@ -42,21 +29,22 @@ export const auth = {
 
 export async function Login(username: string, password: string) {
     user = await NetLogin(username, password)
-    SetAuthHint()
 
+    hasSession.set(true)
     return user
 }
 export async function Signup(username: string, password: string) {
     user = await NetSignup(username, password)
-    SetAuthHint()
 
+    hasSession.set(true)
     return user
 }
 export async function Logout() {
     await NetLogout()
-    ClearAuthHint()
+
+    hasSession.set(false)
     user = undefined
-}
+} 
 
 export async function Initialize() {
     if (initialized) {
@@ -64,7 +52,7 @@ export async function Initialize() {
         return
     }
 
-    if (!HasAuthHint()) {
+    if (!hasSession.get()) {
         user = undefined
         initialized = true
         return
@@ -72,9 +60,9 @@ export async function Initialize() {
 
     try {
         user = await NetGetMe()
-        SetAuthHint()
+        hasSession.set(true)
     } catch {
-        ClearAuthHint()
+        hasSession.set(false)
         user = undefined
     }
 
