@@ -19,6 +19,9 @@ export class RadioLiveMeta {
 
     private started = false
     private timeout: ReturnType<typeof setTimeout> | undefined
+                                
+    private lastFetch?: number
+    private lastTime: number
 
     private async UpdateMeta() {
         try {
@@ -27,6 +30,9 @@ export class RadioLiveMeta {
             this.currentTime = meta.currentTime
             this.duration = meta.duration
             this.currentSong = meta.song
+
+            this.lastFetch = performance.now()
+            this.lastTime = meta.currentTime
 
             let secondsTillEnd = meta.duration - meta.currentTime
             if (secondsTillEnd < 5 || !Number.isFinite(secondsTillEnd)) {
@@ -40,11 +46,14 @@ export class RadioLiveMeta {
         }
     }
 
-    constructor(private FetchMeta: () => Promise<Metadata>) {
+    constructor(
+        private FetchMeta: () => Promise<Metadata>
+    ) {
         this.currentTime = $state(0)
         this.duration = $state(0)
 
         this.currentSong = $state()
+        this.lastTime = 0
     }
 
     public EnsureStarted() {
@@ -54,8 +63,8 @@ export class RadioLiveMeta {
         this.started = true
 
         setInterval(() => {
-            if (this.currentSong) {
-                this.currentTime += UPDATE_INTERVAL
+            if (this.currentSong && this.lastFetch) {
+                this.currentTime = (performance.now() - this.lastFetch) / 1000 + this.lastTime
             }
         }, UPDATE_INTERVAL * 1000)
 
