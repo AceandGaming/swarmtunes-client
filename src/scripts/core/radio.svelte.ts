@@ -1,8 +1,9 @@
-import { CreateSongFromNeuro21, FetchNeuro21Meta } from "@ts/api/external/neuro21"
-import { CreateSongFromSwarmFM, FetchSwarmFMMeta } from "@ts/api/external/swarmfm"
 import type { Song } from "@ts/features/song/model"
 
 const UPDATE_INTERVAL = 0.5
+
+export const SWARMFM_STREAM = "https://cast.sw.arm.fm/stream_aac"
+export const NEURO21_STREAM = "https://radio.twinskaraoke.com/listen/neuro_21/radio.mp3"
 
 type Metadata = {
     currentTime: number
@@ -16,19 +17,27 @@ export class RadioLiveMeta {
 
     public currentSong: Song | undefined
 
+    private started = false
+    private timeout: ReturnType<typeof setTimeout> | undefined
+
     private async UpdateMeta() {
-        const meta = await this.FetchMeta()
+        try {
+            const meta = await this.FetchMeta()
 
-        this.currentTime = meta.currentTime
-        this.duration = meta.duration
-        this.currentSong = meta.song
+            this.currentTime = meta.currentTime
+            this.duration = meta.duration
+            this.currentSong = meta.song
 
-        let secondsTillEnd = meta.duration - meta.currentTime
-        if (secondsTillEnd < 5 || !Number.isFinite(secondsTillEnd)) {
-            secondsTillEnd = 5
+            let secondsTillEnd = meta.duration - meta.currentTime
+            if (secondsTillEnd < 5 || !Number.isFinite(secondsTillEnd)) {
+                secondsTillEnd = 5
+            }
+
+            this.timeout = setTimeout(() => this.UpdateMeta(), secondsTillEnd * 1000)
+        } catch (error) {
+            console.warn("Failed to update radio metadata", error)
+            this.timeout = setTimeout(() => this.UpdateMeta(), 10_000)
         }
-
-        setTimeout(() => this.UpdateMeta(), secondsTillEnd * 1000)
     }
 
     constructor(private FetchMeta: () => Promise<Metadata>) {
@@ -36,6 +45,13 @@ export class RadioLiveMeta {
         this.duration = $state(0)
 
         this.currentSong = $state()
+    }
+
+    public EnsureStarted() {
+        if (this.started) {
+            return
+        }
+        this.started = true
 
         setInterval(() => {
             if (this.currentSong) {
@@ -45,9 +61,17 @@ export class RadioLiveMeta {
 
         this.UpdateMeta()
     }
+
+    public Stop() {
+        if (this.timeout) {
+            clearTimeout(this.timeout)
+            this.timeout = undefined
+        }
+    }
 }
 
 export const swarmfm = new RadioLiveMeta(async () => {
+    const { FetchSwarmFMMeta, CreateSongFromSwarmFM } = await import("@ts/api/external/swarmfm")
     const meta = await FetchSwarmFMMeta()
     const song = CreateSongFromSwarmFM(meta.current)
 
@@ -58,6 +82,7 @@ export const swarmfm = new RadioLiveMeta(async () => {
     }
 })
 export const neuro21 = new RadioLiveMeta(async () => {
+    const { FetchNeuro21Meta, CreateSongFromNeuro21 } = await import("@ts/api/external/neuro21")
     const meta = await FetchNeuro21Meta()
     const song = CreateSongFromNeuro21(meta.now_playing)
 
