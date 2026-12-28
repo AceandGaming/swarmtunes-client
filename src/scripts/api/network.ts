@@ -53,8 +53,13 @@ async function TakePrefetchedJson(url: string): Promise<{ data: any } | undefine
     if (!promise) {
         return undefined
     }
-    delete responses[url]
-    return { data: await promise }
+    try {
+        return { data: await promise }
+    } finally {
+        if (responses[url] === promise) {
+            delete responses[url]
+        }
+    }
 }
 
 export function IdsQuery(ids: string[]) {

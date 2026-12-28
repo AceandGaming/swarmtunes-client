@@ -31,7 +31,8 @@
         hasPersistentCache = !!localStorage.getItem(cacheMarker)
     } catch {}
 
-    const homePromise = json("/home?originalType=collection").then(home => {
+    const homePath = "/home?originalType=collection"
+    const homePromise = json(homePath).then(home => {
         if (hasPersistentCache) return home
         const collectionIds = [].concat(
             home.setlists || [],
@@ -45,5 +46,8 @@
         return home
     })
 
+    // Consumers awaiting the home path wait until the follow-up collection
+    // prefetch has also been registered, avoiding a race/double fetch.
+    responses[homePath] = homePromise
     window.__swarmtunesPrefetch.ready = homePromise.catch(() => {})
 })()
