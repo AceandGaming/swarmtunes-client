@@ -33,18 +33,32 @@
     let query: string = $state("")
     let searching = $derived(query.length > 0)
     let songs: Song[] | undefined = $state()
+    let searchRequestId = 0
 
-    async function SearchSongs(query: string) {
-        songs = await Search(query)
+    async function SearchSongs(query: string, requestId: number) {
+        try {
+            const results = await Search(query)
+            if (requestId !== searchRequestId) {
+                return
+            }
+            songs = results
+        } catch (error) {
+            if (requestId !== searchRequestId) {
+                return
+            }
+            console.warn("Failed to search songs", error)
+            songs = []
+        }
     }
 
     $effect(() => {
-        query
-        if (query.length === 0) {
+        const currentQuery = query
+        const requestId = ++searchRequestId
+        if (currentQuery.length === 0) {
             songs = undefined
         } else {
             const timeout = setTimeout(() => {
-                SearchSongs(query)
+                SearchSongs(currentQuery, requestId)
             }, 200)
             return () => clearTimeout(timeout)
         }

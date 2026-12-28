@@ -41,6 +41,7 @@
 
     let order: string = $state("userOrder")
 
+    let searchRequestId = 0
     let loadRequestId = 0
 
     let canReorder = $derived(
@@ -69,21 +70,46 @@
         return []
     })
 
-    async function SearchSongs(query: string) {
-        if (media instanceof Song) {
-            currentSongs = songs
-        } else if (media instanceof Collection) {
-            const ids = await SearchSongsOfCollection(media.id, query)
-            currentSongs = await SongProvider.GetMany(ids)
-        } else if (media instanceof Playlist) {
-            const ids = (await SearchItemsOfPlaylist(media.id, query)).map(i => i.songId)
-            currentSongs = await SongProvider.GetMany(ids)
+    async function SearchSongs(query: string, requestId: number) {
+        const source = media
+        try {
+            let ids: id[]
+            if (source instanceof Song) {
+                if (requestId !== searchRequestId) {
+                    return
+                }
+                currentSongs = songs
+                return
+            } else if (source instanceof Collection) {
+                ids = await SearchSongsOfCollection(source.id, query)
+            } else if (source instanceof Playlist) {
+                ids = (await SearchItemsOfPlaylist(source.id, query)).map(i => i.songId)
+            } else {
+                return
+            }
+
+            if (requestId !== searchRequestId || media !== source) {
+                return
+            }
+
+            const results = await SongProvider.GetMany(ids, true)
+            if (requestId !== searchRequestId || media !== source) {
+                return
+            }
+            currentSongs = results
+        } catch (error) {
+            if (requestId !== searchRequestId || media !== source) {
+                return
+            }
+            console.warn("Failed to search songs", error)
+            currentSongs = []
         }
     }
 
     $effect(() => {
-        query
-        if (query.length === 0) {
+        const currentQuery = query
+        const requestId = ++searchRequestId
+        if (currentQuery.length === 0) {
             const songsCopy = songs.slice()
 
             if (order === "title") {
@@ -99,7 +125,7 @@
             currentSongs = songsCopy
         } else {
             const timeout = setTimeout(() => {
-                SearchSongs(query)
+                SearchSongs(currentQuery, requestId)
             }, 200)
             return () => clearTimeout(timeout)
         }
@@ -108,6 +134,7 @@
     $effect(() => {
         const currentMedia = media
         const requestId = ++loadRequestId
+        searchRequestId++
 
         songs = []
         currentSongs = []
