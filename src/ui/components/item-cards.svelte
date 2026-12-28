@@ -6,9 +6,6 @@
     import type { Color } from "colorthief"
     import Ui from "@ts/state/ui.svelte.ts"
     import ContextMenu from "@ui/context-menu/state.svelte.ts"
-    import { CreateSongContextMenu } from "@ts/features/song/context-menu"
-    import { CreateCollectionContextMenu } from "@ts/features/collection/context-menu"
-    import { CreatePlaylistContextMenu } from "@ts/features/playlist/context-menu"
     import { Interaction } from "@ts/utils/interaction"
     import { flipNoScale, FormatDuration } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
@@ -71,13 +68,17 @@
     function OnCardClick(item: T) {
         Ui.media.Show(item)
     }
-    function ShowContextMenu(event: PointerEvent, item: T) {
+    async function ShowContextMenu(event: PointerEvent, item: T) {
         let menu
         if (item instanceof Song) {
+            const { CreateSongContextMenu } = await import("@ts/features/song/context-menu")
             menu = CreateSongContextMenu(item)
         } else if (item instanceof Collection) {
+            const { CreateCollectionContextMenu } =
+                await import("@ts/features/collection/context-menu")
             menu = CreateCollectionContextMenu(item)
         } else if (item instanceof Playlist) {
+            const { CreatePlaylistContextMenu } = await import("@ts/features/playlist/context-menu")
             menu = CreatePlaylistContextMenu(item)
         } else {
             return

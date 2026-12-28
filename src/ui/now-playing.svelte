@@ -3,9 +3,9 @@
     import type { Song } from "@ts/features/song/model"
     import { ContextMenuGroup } from "@ui/context-menu/state.svelte.ts"
     import { IconX } from "@tabler/icons-svelte-runes"
-    import { CreateSongContextMenu } from "@ts/features/song/context-menu"
 
-    function ContextMenu(song: Song) {
+    async function ContextMenu(song: Song) {
+        const { CreateSongContextMenu } = await import("@ts/features/song/context-menu")
         let menu = CreateSongContextMenu(song)
         menu = menu.filter(m => m.group !== ContextMenuGroup.Queue)
 
@@ -24,13 +24,27 @@
 
 <div id="now-playing">
     <div class="title">
-        <img src="/emotes/evil-cheer.webp" alt="" />
+        <img
+            src="/emotes/evil-cheer.webp"
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            fetchpriority="low"
+        />
         <h1>Now Playing</h1>
-        <img src="/emotes/neuro-cheer.webp" alt="" />
+        <img
+            src="/emotes/neuro-cheer.webp"
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            fetchpriority="low"
+        />
     </div>
     <div class="scroll">
         {#if PlaybackState.queue.length > 0}
-            {#await import("@ui/components/item-list.svelte") then {default: ItemList }}
+            {#await import("@ui/components/item-list.svelte") then { default: ItemList }}
                 <ItemList
                     items={PlaybackState.queue.slice(0, 20)}
                     extraInfo={false}

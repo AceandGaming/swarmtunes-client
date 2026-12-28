@@ -17,7 +17,6 @@
     import { type Snippet } from "svelte"
     import type { ContextMenuOption } from "@ui/context-menu/state.svelte.ts"
     import ContextMenu from "@ui/context-menu/state.svelte.ts"
-    import { ToggleSongLike, IsSongLiked } from "@ts/state/liked-songs.svelte.ts"
     import { auth } from "@ts/state/auth.svelte.ts"
     import Device from "@ts/environment/device.svelte.ts"
 
@@ -26,7 +25,7 @@
         items: T[]
         animate?: boolean
         extraInfo?: boolean
-        contextMenu?: (item: T) => ContextMenuOption[]
+        contextMenu?: (item: T) => ContextMenuOption[] | Promise<ContextMenuOption[]>
         onItemClick?: (item: T) => void
         onReorder?: (items: T[]) => void
         trailing?: Snippet<[T]>
@@ -49,6 +48,13 @@
     let showHandles = $derived(draggable && Device.behavesMobile)
 
     let sortable: Sortable | undefined
+    let likedSongs = $state<typeof import("@ts/state/liked-songs.svelte.ts")>()
+
+    $effect(() => {
+        if (auth.loggedIn && !likedSongs) {
+            import("@ts/state/liked-songs.svelte.ts").then(module => (likedSongs = module))
+        }
+    })
 
     let itemLookup = $derived(new Map(items.map(item => [item.id, item])))
 
@@ -93,10 +99,10 @@
             class="like-button icon-button"
             onclick={e => {
                 e.stopPropagation()
-                ToggleSongLike(item.id)
+                likedSongs?.ToggleSongLike(item.id)
             }}
         >
-            {#if IsSongLiked(item.id)}
+            {#if likedSongs?.IsSongLiked(item.id)}
                 <IconHeartFilled />
             {:else}
                 <IconHeart />
@@ -112,11 +118,12 @@
             class:unavailable={"playable" in item && !item.audioInfo.playable}
             data-id={item.id}
             {@attach Interaction({
-                onContextMenu: e => {
+                onContextMenu: async e => {
                     if (!contextMenu) {
                         return
                     }
-                    ContextMenu.ShowWithEvent(e, contextMenu(item))
+                    const options = await contextMenu(item)
+                    ContextMenu.ShowWithEvent(e, options)
                 },
                 onClick: () => onItemClick?.(item)
             })}
@@ -154,9 +161,10 @@
                     <button
                         class="context-menu-button icon-button"
                         style:--button-height={Device.behavesMobile ? "65%" : "50%"}
-                        onclick={e => {
+                        onclick={async e => {
                             e.stopPropagation()
-                            ContextMenu.ShowWithEvent(e, contextMenu(item))
+                            const options = await contextMenu(item)
+                            ContextMenu.ShowWithEvent(e, options)
                         }}
                     >
                         <IconDotsVertical size="100%" />
