@@ -4,8 +4,9 @@
     import { GetPopup } from "@ui/popup/state.svelte.ts"
     import { auth, Logout } from "@ts/state/auth.svelte.ts"
     import { ConfirmAction, ShowLogin } from "@ui/popup/state.svelte.ts"
-    import ContextMenu from "@ui/context-menu/index.svelte"
-    import Toast from "@ui/toasts/ui.svelte"
+    import { state as MenuState } from "@ui/context-menu/state.svelte.ts"
+    import HomePage from "@ui/pages/home/ui.svelte"
+    import { GetToasts } from "@ui/toasts/state.svelte.ts"
     import Navigator from "@ts/core/navigator.svelte"
     import Link from "@ui/components/link.svelte"
     import Device from "@ts/environment/device.svelte.ts"
@@ -17,6 +18,30 @@
     $effect(() => {
         if (UI.fullscreen.visible) {
             loadFullscreen = true
+        }
+    })
+
+    let loadContextMenu = $state(false)
+    $effect(() => {
+        if (MenuState.visible) {
+            loadContextMenu = true
+        }
+    })
+
+    let loadToast = $state(false)
+    $effect(() => {
+        if (GetToasts().length > 0) {
+            loadToast = true
+        }
+    })
+
+    let showNowPlaying = $state(false)
+    $effect(() => {
+        const idle = (window as any).requestIdleCallback
+        if (idle) {
+            idle(() => (showNowPlaying = true), { timeout: 200 })
+        } else {
+            setTimeout(() => (showNowPlaying = true), 50)
         }
     })
 
@@ -70,11 +95,21 @@
             <CurrentSongBar />
         </footer>
     {/if}
-    <NowPlaying />
+    {#if showNowPlaying}
+        <NowPlaying />
+    {:else}
+        <div id="now-playing-preview" aria-hidden="true">
+            <div class="title"><h1>Now Playing</h1></div>
+        </div>
+    {/if}
     <div class="content">
-        {#await Navigator.current.import() then page}
-            <page.default />
-        {/await}
+        {#if Navigator.current.name === "home"}
+            <HomePage />
+        {:else}
+            {#await Navigator.current.import() then page}
+                <page.default />
+            {/await}
+        {/if}
     </div>
 </main>
 
@@ -84,8 +119,16 @@
     {/await}
 {/if}
 
-<ContextMenu />
-<Toast />
+{#if loadContextMenu}
+    {#await import("@ui/context-menu/index.svelte") then { default: ContextMenuView }}
+        <ContextMenuView />
+    {/await}
+{/if}
+{#if loadToast}
+    {#await import("@ui/toasts/ui.svelte") then { default: ToastView }}
+        <ToastView />
+    {/await}
+{/if}
 
 {#key popup}
     {#if popup}
@@ -96,7 +139,6 @@
 {/key}
 
 <svelte:document oncontextmenu={e => e.preventDefault()}></svelte:document>
-<svelte:window onload={() => (loadFullscreen = true)} />
 
 <style>
     main {
@@ -198,9 +240,30 @@
         gap: 10px;
         padding: 10px;
     }
-    #app > :global(#now-playing) {
+    #app > :global(#now-playing),
+    #app > #now-playing-preview {
         grid-area: now-playing;
         margin-right: 2px;
+    }
+    #now-playing-preview {
+        width: 250px;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        padding-bottom: 0;
+        gap: 10px;
+        background-color: var(--colour-surface);
+    }
+    #now-playing-preview .title {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 5px;
+        border-bottom: solid 1px var(--colour-text-muted);
+    }
+    #now-playing-preview .title h1 {
+        font-size: 1.5rem;
     }
     .content {
         position: relative;
@@ -227,7 +290,8 @@
                 "footer";
         }
 
-        #app > :global(#now-playing) {
+        #app > :global(#now-playing),
+        #app > #now-playing-preview {
             display: none !important;
         }
     }

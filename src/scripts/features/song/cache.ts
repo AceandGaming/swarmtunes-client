@@ -1,15 +1,10 @@
-import type { Song } from "@ts/features/song/model"
+import { Song, type SongDict } from "@ts/features/song/model"
+import { CreateTieredCache } from "@ts/utils/tiered-cache"
 
-class SongCache {
-    private songs = new Map<string, Song>()
+const songCache = CreateTieredCache<Song, SongDict>(
+    "song",
+    song => song.ToDict(),
+    dict => Song.FromDict(dict)
+)
 
-    public Get(id: id) {
-        return this.songs.get(id)
-    }
-    public Set(id: id, song: Song) {
-        this.songs.set(id, song)
-    }
-}
-
-const songCache = new SongCache()
 export default songCache

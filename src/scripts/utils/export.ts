@@ -1,4 +1,4 @@
-import { isTauri } from "@tauri-apps/api/core"
+import { isTauri } from "@ts/utils/tauri"
 import { GetSongExportUrl } from "@ts/api/song"
 import type { Song } from "@ts/features/song/model"
 import Toasts from "@ui/toasts/state.svelte.ts"

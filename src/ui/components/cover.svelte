@@ -11,22 +11,32 @@
         lazy = true,
         colour = $bindable(),
         loading = $bindable(true),
+        sizes = "auto",
+        extractColour = false,
+        onLoaded,
+        onFailed
     }: {
         item?: WithCover
         lazy?: boolean
+        sizes?: string
         colour?: Color
         loading?: boolean
+        extractColour?: boolean
+        onLoaded?: () => void
+        onFailed?: () => void
     } = $props()
 
     let img: HTMLImageElement
 
-    let imageSrcs: {
-        tiny: string
-        small: string
-        medium: string
-        large: string
-        extra: string
-    } | undefined = $derived.by(() => {
+    let imageSrcs:
+        | {
+              tiny: string
+              small: string
+              medium: string
+              large: string
+              extra: string
+          }
+        | undefined = $derived.by(() => {
         if (!item) {
             return undefined
         }
@@ -42,7 +52,11 @@
         }
 
         return {
-            tiny, small, medium, extra, large
+            tiny,
+            small,
+            medium,
+            extra,
+            large
         }
     })
 
@@ -55,38 +69,61 @@
         return `hsl(${hsl.h} ${hsl.s}% ${Math.max(hsl.l - 20, 0)}%)`
     })
 
+    function ScheduleColour() {
+        if (!imageSrcs || !img) {
+            return
+        }
+        const src = img.currentSrc
+        const extract = () => {
+            ColourCache.GetColour(src, img)
+                .then(c => (colour = c))
+                .catch(() => {})
+        }
+        setTimeout(() => {
+            const idle = (window as any).requestIdleCallback
+            if (idle) {
+                idle(extract, { timeout: 1000 })
+            } else {
+                extract()
+            }
+        }, 100)
+    }
     function OnLoad() {
         loading = false
-
-        if (imageSrcs && img) {
-            ColourCache.GetColour(img.currentSrc, img).then(c => colour = c)
+        if (extractColour) {
+            ScheduleColour()
         }
+        onLoaded?.()
     }
     function OnError() {
         loading = false
+        onFailed?.()
     }
 </script>
+
 <img
     class="cover"
     loading={lazy ? "lazy" : "eager"}
-    
-    src={imageSrcs ? imageSrcs.medium : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}
-    srcset={imageSrcs ? [
-        `${imageSrcs.tiny} 64w`,
-        `${imageSrcs.small} 160w`,
-        `${imageSrcs.medium} 256w`,
-        `${imageSrcs.large} 512w`,
-        `${imageSrcs.extra} 1024w`
-    ].join(", ") : undefined}
-    sizes="auto"
+    fetchpriority={lazy ? undefined : "high"}
+    src={imageSrcs
+        ? imageSrcs.medium
+        : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}
+    srcset={imageSrcs
+        ? [
+              `${imageSrcs.tiny} 64w`,
+              `${imageSrcs.small} 160w`,
+              `${imageSrcs.medium} 256w`,
+              `${imageSrcs.large} 512w`,
+              `${imageSrcs.extra} 1024w`
+          ].join(", ")
+        : undefined}
+    sizes={sizes}
     crossorigin="anonymous"
-
     alt=""
     class:loading={loading}
     style={backgroundColour ? `--colour: ${backgroundColour}` : ""}
     onload={OnLoad}
     onerror={OnError}
-
     bind:this={img}
 />
 

@@ -270,14 +270,8 @@ export class Database<T extends { id: string }> {
             })
         }
 
-        const exist = []
-        for (const id of ids) {
-            if (await exists(id)) {
-                exist.push(id)
-            }
-        }
-
-        return exist
+        const checks = await Promise.all(ids.map(async id => ({ id, exists: await exists(id) })))
+        return checks.filter(check => check.exists).map(check => check.id)
     }
     public async Has(id: string): Promise<boolean> {
         return (await this.Exists([id])).length > 0

@@ -1,5 +1,5 @@
 import { Collection } from "@ts/features/collection/model"
-import { Delete, Get, Post } from "./network"
+import { Delete, Get, IdsQuery, Post } from "./network"
 
 type CollectionType = "setlist" | "collection"
 
@@ -8,7 +8,14 @@ export async function GetCollection(id: id): Promise<Collection> {
     return Collection.FromDict(json)
 }
 export async function GetCollections(ids: id[]): Promise<Collection[]> {
-    const json = await Post(`/collections/batch`, { ids })
+    if (ids.length === 0) {
+        return []
+    }
+    // GET requests are cacheable by the CDN, unlike the dynamic batch POST.
+    const json =
+        ids.length <= 100
+            ? await Get(`/collections/?${IdsQuery(ids)}`)
+            : await Post(`/collections/batch`, { ids })
     return json.map(Collection.FromDict)
 }
 

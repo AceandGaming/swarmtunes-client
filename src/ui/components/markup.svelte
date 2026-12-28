@@ -25,6 +25,10 @@
     const { content }: { content: string } = $props()
 
     const markup: MarkupSegment[] = $derived.by(() => {
+        if (!/[*_:]/.test(content)) {
+            return [{ type: "plain", nodes: [{ type: "text", text: content }] }]
+        }
+
         const markup: MarkupSegment[] = []
         let buffer = ""
         let type: MarkupType = "plain"
@@ -116,7 +120,6 @@
                     <Emote emote={emote} />
                 {/if}
             {/await}
-            
         {:else}
             {node.text}
         {/if}

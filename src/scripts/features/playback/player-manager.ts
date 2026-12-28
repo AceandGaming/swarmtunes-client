@@ -1,6 +1,4 @@
-import { NEURO21_STREAM } from "@ts/api/external/neuro21"
-import { SWARMFM_STREAM } from "@ts/api/external/swarmfm"
-import { neuro21, swarmfm } from "@ts/core/radio.svelte"
+import { NEURO21_STREAM, SWARMFM_STREAM, neuro21, swarmfm } from "@ts/core/radio.svelte"
 import type AudioPlayer from "@ts/features/playback/audio"
 import type { Song } from "@ts/features/song/model"
 
@@ -69,7 +67,7 @@ export default class PlayerManager {
                 () => this.callbacks.ended(),
                 song => this.callbacks.loadedSong(song),
                 type === "swarmfm" ? SWARMFM_STREAM : NEURO21_STREAM,
-                type === "swarmfm" ? swarmfm :  neuro21,
+                type === "swarmfm" ? swarmfm : neuro21
             ) as AudioPlayer
             this.playerType = type
         }
@@ -133,7 +131,7 @@ export default class PlayerManager {
         const canPromote =
             this.preload &&
             this.preloadSong?.id === song.id &&
-            this.preloadClass === await this.PlayerClassFor(song)
+            this.preloadClass === (await this.PlayerClassFor(song))
 
         if (!canPromote) {
             this.CancelPreload()
@@ -292,7 +290,10 @@ export default class PlayerManager {
     }
 
     private async PlayerClassFor(song: Song): Promise<typeof AudioPlayer> {
-        const promise = song.audioInfo.type === "youtube" ? import("@ts/features/playback/audio/youtube") : import("@ts/features/playback/audio/ogg")
+        const promise =
+            song.audioInfo.type === "youtube"
+                ? import("@ts/features/playback/audio/youtube")
+                : import("@ts/features/playback/audio/ogg")
 
         return (await promise).default
     }

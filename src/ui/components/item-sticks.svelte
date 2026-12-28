@@ -3,7 +3,6 @@
     import type { Playlist } from "@ts/features/playlist/model"
     import { Song } from "@ts/features/song/model"
     import Cover from "@ui/components/cover.svelte"
-    import type { Color } from "colorthief"
     import Ui from "@ts/state/ui.svelte.ts"
     import Markup from "@ui/components/markup.svelte"
 
@@ -17,26 +16,8 @@
 </script>
 
 {#snippet Stick(item: item)}
-    {let colour: Color | undefined = $state()}
-    <!-- {let colourCss = $derived.by(() => {
-        if (!colour) {
-            return undefined
-        }
-        const hsl = colour.hsl()
-
-        const topColour = `hsl(${hsl.h}, ${hsl.s * 2}%, ${Math.min(hsl.l * 1, 70)}%)`
-        const bottomColour = `hsl(${hsl.h}, ${hsl.s * 1.5}%, ${Math.min(hsl.l / 1.5, 40)}%)`
-
-        return `linear-gradient(to bottom right, ${topColour}, ${bottomColour})`
-    })} -->
-
-    <div
-        class="stick"
-        //style:--colour={colourCss}
-
-        onclick={() => OnCardClick(item)}
-    >
-        <Cover item={item} bind:colour={colour} />
+    <div class="stick" onclick={() => OnCardClick(item)}>
+        <Cover item={item} />
         <div class="info">
             <h1><Markup content={item.displayTitle} /></h1>
             <h2 class="sub-text">{item.subtitle}</h2>

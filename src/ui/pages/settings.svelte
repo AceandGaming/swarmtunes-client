@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { isTauri } from "@tauri-apps/api/core"
+    import { isTauri } from "@ts/utils/tauri"
     import Toggle from "@ui/components/toggle.svelte"
     import SelectMenu from "@ui/components/select-menu.svelte"
     import Settings from "@ts/state/settings.svelte.ts"

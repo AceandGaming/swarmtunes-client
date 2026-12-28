@@ -1,7 +1,7 @@
 <script lang="ts">
     import PlaybackState from "@ts/features/playback/playback.svelte.ts"
     import ItemSticks from "@ui/components/item-sticks.svelte"
-    import { GetHome } from "@ui/pages/home/state.svelte.ts"
+    import { GetHome, GetHomeMashups } from "@ui/pages/home/state.svelte.ts"
     import Cover from "@ui/components/cover.svelte"
     import Ui from "@ts/state/ui.svelte.ts"
     import ItemCards from "@ui/components/item-cards.svelte"
@@ -10,9 +10,9 @@
     import Seek from "@ui/components/seek.svelte"
     import { IconPlayerPlayFilled, IconX } from "@tabler/icons-svelte-runes"
     import { Search } from "@ts/api/song"
-    import { CreateSongContextMenu } from "@ts/features/song/context-menu"
-    import { CreateCollectionContextMenu } from "@ts/features/collection/context-menu"
     import type { Song } from "@ts/features/song/model"
+    import type { Collection } from "@ts/features/collection/model"
+    import { onMount } from "svelte"
     import playbackController from "@ts/features/playback/playback"
     import { GetAllSongsOfCollections } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
@@ -29,6 +29,83 @@
     ]
     let station: Station["id"] = $state("swarmfm")
     const currentRadio = $derived(stations.find(option => option.id === station)!.radio)
+
+    let showMore = $state(false)
+    let moreQueued = false
+
+    function RevealMore() {
+        if (moreQueued) {
+            return
+        }
+        moreQueued = true
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                showMore = true
+                EnsureSelectedRadio()
+                GetHomeMashups()
+                    .then(value => (mashups = value))
+                    .catch(error => console.warn("Failed to load home mashups", error))
+            }, 0)
+        })
+    }
+
+    function EnsureSelectedRadio() {
+        stations.find(option => option.id === station)?.radio.EnsureStarted()
+    }
+
+    function SelectStation(id: Station["id"]) {
+        station = id
+        stations.find(option => option.id === id)?.radio.EnsureStarted()
+    }
+
+    const SongContextMenu = (song: Song) =>
+        import("@ts/features/song/context-menu").then(module => module.CreateSongContextMenu(song))
+    const CollectionContextMenu = (collection: Collection) =>
+        import("@ts/features/collection/context-menu").then(module =>
+            module.CreateCollectionContextMenu(collection)
+        )
+
+    onMount(() => {
+        // Cover loading is the critical path; these are fallbacks so the radio
+        // card and below-the-fold sections still load if the first cover is
+        // slow or fails.
+        const radioTimeout = setTimeout(EnsureSelectedRadio, 1500)
+        const moreTimeout = setTimeout(RevealMore, 800)
+        return () => {
+            clearTimeout(radioTimeout)
+            clearTimeout(moreTimeout)
+        }
+    })
+
+    let recentlyPlayed = $state<Collection[] | undefined>()
+    let setlists = $state<Collection[] | undefined>()
+    let discs = $state<Collection[] | undefined>()
+    let originals = $state<Collection[] | undefined>()
+    let mashups = $state<Song[] | undefined>()
+
+    function LoadSection<T>(promise: Promise<T>, apply: (value: T) => void) {
+        promise.then(apply).catch(error => console.warn("Failed to load home data", error))
+    }
+
+    const home = GetHome()
+    LoadSection(home.recentlyPlayed, value => (recentlyPlayed = value))
+    LoadSection(home.setlists, value => (setlists = value))
+    LoadSection(home.discs, value => (discs = value))
+    LoadSection(home.originals, value => (originals = value))
+
+    const recent = $derived.by(() => {
+        if (!setlists || !originals) {
+            return undefined
+        }
+        if (setlists.length === 0) {
+            return originals[0]
+        }
+        if (originals.length === 0) {
+            return setlists[0]
+        }
+        return setlists[0].date! > originals[0].date! ? setlists[0] : originals[0]
+    })
+    const recentLoaded = $derived(setlists !== undefined && originals !== undefined)
 
     let query: string = $state("")
     let searching = $derived(query.length > 0)
@@ -80,18 +157,15 @@
             <ItemList
                 items={songs}
                 onItemClick={song => PlaybackState.Play({ song, songs })}
-                contextMenu={CreateSongContextMenu}
+                contextMenu={SongContextMenu}
             />
         {/if}
     {:else}
-        {const { recentlyPlayed, setlists, discs, originals, mashups } = GetHome()}
-        {#await recentlyPlayed then recentlyPlayed}
-            {#if recentlyPlayed.length > 0}
-                <section class="recently-played">
-                    <ItemSticks items={recentlyPlayed} --height="70px" />
-                </section>
-            {/if}
-        {/await}
+        {#if recentlyPlayed && recentlyPlayed.length > 0}
+            <section class="recently-played">
+                <ItemSticks items={recentlyPlayed} --height="70px" />
+            </section>
+        {/if}
         <section>
             <div class="recent">
                 <div class="box">
@@ -100,37 +174,40 @@
                         <Link class="sub-text" href="setlists">View Setlists</Link>
                     </div>
                     <div class="recent-setlist">
-                        {#await Promise.all([setlists, originals])}
+                        {#if recentLoaded && recent}
+                            <Cover
+                                item={recent}
+                                lazy={false}
+                                sizes="(max-width: 600px) 150px, clamp(200px, 20vw, 300px)"
+                                onLoaded={RevealMore}
+                                onFailed={RevealMore}
+                            />
+                            <div class="info">
+                                <h1><Markup content={recent.displayTitle} /></h1>
+                                <h2>{recent.displayDate!}</h2>
+                                <h2>{recent.subtitle}</h2>
+                            </div>
+                            <div class="buttons">
+                                <button
+                                    class="primary"
+                                    onclick={async () =>
+                                        PlaybackState.Play({ songs: await recent.GetSongs() })}
+                                >
+                                    Play
+                                </button>
+                                <button onclick={() => Ui.media.Show(recent)}>View</button>
+                            </div>
+                        {:else if recentLoaded}
+                            <Cover />
+                            <div class="info">
+                                <h1>No new setlist</h1>
+                            </div>
+                        {:else}
                             <Cover />
                             <div class="info">
                                 <div class="loading-text"></div>
                             </div>
-                        {:then [setlists, originals]}
-                            {const recent =
-                                setlists[0].date! > originals[0].date! ? setlists[0] : originals[0]}
-                            <Cover item={recent} />
-                            <div class="info">
-                                {#if recent}
-                                    <h1><Markup content={recent.displayTitle} /></h1>
-                                    <h2>{recent.displayDate!}</h2>
-                                    <h2>{recent.subtitle}</h2>
-                                {:else}
-                                    <h1>No new setlist</h1>
-                                {/if}
-                            </div>
-                            {#if recent}
-                                <div class="buttons">
-                                    <button
-                                        class="primary"
-                                        onclick={async () =>
-                                            PlaybackState.Play({ songs: await recent.GetSongs() })}
-                                    >
-                                        Play
-                                    </button>
-                                    <button onclick={() => Ui.media.Show(recent)}>View</button>
-                                </div>
-                            {/if}
-                        {/await}
+                        {/if}
                     </div>
                 </div>
                 <div class="box">
@@ -141,7 +218,7 @@
                                 role="tab"
                                 aria-selected={station === option.id}
                                 class:active={station === option.id}
-                                onclick={() => (station = option.id)}
+                                onclick={() => SelectStation(option.id)}
                             >
                                 {option.label}
                             </button>
@@ -150,24 +227,33 @@
                     <div class="swarmfm">
                         {const song = $derived(currentRadio.currentSong)}
 
-                        <div
-                            class="cover"
-                            onclick={() => PlaybackState.PlayRadio(station)}
-                            role="button"
-                            tabindex="0"
-                        >
-                            <Cover item={song} />
-                            <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
-                        </div>
-                        <div class="info">
-                            {#if !song}
+                        {#if showMore}
+                            <div
+                                class="cover"
+                                onclick={() => PlaybackState.PlayRadio(station)}
+                                role="button"
+                                tabindex="0"
+                            >
+                                <Cover item={song} />
+                                <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
+                            </div>
+                            <div class="info">
+                                {#if !song}
+                                    <div class="loading-text"></div>
+                                {:else}
+                                    <h1>{song.displayTitle}</h1>
+                                    <h2 class="sub-text">{song.displayArtists}</h2>
+                                {/if}
+                            </div>
+                            <Seek
+                                played={currentRadio.currentTime}
+                                duration={currentRadio.duration}
+                            />
+                        {:else}
+                            <div class="info">
                                 <div class="loading-text"></div>
-                            {:else}
-                                <h1>{song.displayTitle}</h1>
-                                <h2 class="sub-text">{song.displayArtists}</h2>
-                            {/if}
-                        </div>
-                        <Seek played={currentRadio.currentTime} duration={currentRadio.duration} />
+                            </div>
+                        {/if}
                     </div>
                 </div>
             </div>
@@ -175,80 +261,76 @@
         <section class="originals">
             <div style="position: relative;">
                 <h1 class="neuro-text">Originals</h1>
-                <button
-                    class="primary"
-                    onclick={async () => {
-                        const songs = await GetAllSongsOfCollections(await originals)
+                {#if showMore}
+                    <button
+                        class="primary"
+                        onclick={async () => {
+                            const songs = await GetAllSongsOfCollections(originals ?? [])
 
-                        playbackController.Play({ songs })
-                    }}
-                >
-                    Play
-                </button>
+                            playbackController.Play({ songs })
+                        }}
+                    >
+                        Play
+                    </button>
+                {/if}
             </div>
-            {#await originals}
-                <div class="box" style="height: 200px">
-                    <div class="loading-text"></div>
-                </div>
-            {:then originals}
+            {#if originals && showMore}
                 <ItemCards items={originals} />
-            {/await}
+            {/if}
         </section>
-        <section>
-            <h1 class="neuro-text">Explore</h1>
+        {#if showMore}
+            <section>
+                <h1 class="neuro-text">Explore</h1>
 
-            <div class="more">
-                <div class="box">
-                    <div style="position: relative;">
-                        <h2>Mashups</h2>
-                        <button
-                            class="primary"
-                            onclick={async () => {
-                                const mashupSongs = await mashups
-                                playbackController.Play({ songs: mashupSongs })
-                            }}
-                        >
-                            Play
-                        </button>
+                <div class="more">
+                    <div class="box">
+                        <div style="position: relative;">
+                            <h2>Mashups</h2>
+                            <button
+                                class="primary"
+                                onclick={async () => {
+                                    const mashupSongs = mashups ?? []
+                                    playbackController.Play({ songs: mashupSongs })
+                                }}
+                            >
+                                Play
+                            </button>
+                        </div>
+
+                        {#if mashups}
+                            <ItemList
+                                items={mashups}
+                                onItemClick={song => PlaybackState.Play({ song, songs: mashups })}
+                                contextMenu={SongContextMenu}
+                            />
+                        {/if}
                     </div>
+                    <div class="box">
+                        <div style="position: relative;">
+                            <h2>Discs</h2>
+                            <button
+                                class="primary"
+                                onclick={async () => {
+                                    const songs = await GetAllSongsOfCollections(discs ?? [])
 
-                    {#await mashups}
-                        <div class="loading-text"></div>
-                    {:then mashups}
-                        <ItemList
-                            items={mashups}
-                            onItemClick={song => PlaybackState.Play({ song, songs: mashups })}
-                            contextMenu={CreateSongContextMenu}
-                        />
-                    {/await}
-                </div>
-                <div class="box">
-                    <div style="position: relative;">
-                        <h2>Discs</h2>
-                        <button
-                            class="primary"
-                            onclick={async () => {
-                                const songs = await GetAllSongsOfCollections(await discs)
+                                    playbackController.Play({ songs })
+                                }}
+                            >
+                                Play
+                            </button>
+                        </div>
 
-                                playbackController.Play({ songs })
-                            }}
-                        >
-                            Play
-                        </button>
+                        {#if discs}
+                            <ItemList
+                                items={discs}
+                                onItemClick={collection => Ui.media.Show(collection)}
+                                contextMenu={CollectionContextMenu}
+                            />
+                        {/if}
                     </div>
-
-                    {#await discs}
-                        <div class="loading-text"></div>
-                    {:then discs}
-                        <ItemList
-                            items={discs}
-                            onItemClick={collection => Ui.media.Show(collection)}
-                            contextMenu={CreateCollectionContextMenu}
-                        />
-                    {/await}
                 </div>
-            </div>
-        </section>
+            </section>
+        {/if}
     {/if}
 </div>
 

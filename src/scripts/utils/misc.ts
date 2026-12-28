@@ -4,7 +4,6 @@ import type { Song } from "@ts/features/song/model"
 import ColourCache from "@ts/core/colour-cache"
 import type { Color } from "colorthief"
 import type { Collection } from "@ts/features/collection/model"
-import { GetSongsOfCollection } from "@ts/api/collection"
 import SongProvider from "@ts/features/song/provider"
 
 export function flipNoScale(
@@ -83,7 +82,12 @@ export function ColourCss(
 
 export async function GetAllSongsOfCollections(collections: Collection[]) {
     const ids = (
-        await Promise.all(collections.map(collection => GetSongsOfCollection(collection.id)))
+        await Promise.all(
+            collections.map(async collection => {
+                await collection.LoadSongs()
+                return collection.GetSongIds()
+            })
+        )
     ).flat()
 
     const songs = await SongProvider.GetMany(ids, true)
@@ -96,5 +100,5 @@ export function RandomFrom<t>(input: t[]): t {
 }
 
 export function Capitalize(text: string) {
-    return text.charAt(0).toUpperCase() + text.slice(1);
+    return text.charAt(0).toUpperCase() + text.slice(1)
 }

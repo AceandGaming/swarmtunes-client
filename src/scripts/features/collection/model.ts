@@ -3,8 +3,9 @@ import { GetCoverUrl } from "@ts/api/song"
 import type { Song } from "@ts/features/song/model"
 import SongProvider from "@ts/features/song/provider"
 import Settings from "@ts/state/settings.svelte.ts"
+import { FormatDate } from "@ts/utils/format"
 
-type CollectionDict = {
+export type CollectionDict = {
     id: id
 
     title: string
@@ -27,11 +28,7 @@ export class Collection {
         return `${this.songCount} Songs`
     }
     public get displayDate() {
-        return this.date?.toLocaleDateString("en-AU", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        })
+        return this.date ? FormatDate(this.date) : undefined
     }
 
     public get songCount() {
@@ -65,21 +62,30 @@ export class Collection {
             dict.seconds
         )
     }
-    public GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
-        const artworks = Object.fromEntries(
-            Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
-        )
-        let art
-        if (this.disc != undefined) {
-            art = artworks["disc"]
-        } else {
-            art =
-                artworks["custom"] ||
-                artworks[Settings.preferredArtwork] ||
-                artworks["default"] ||
-                artworks["disc"] ||
-                artworks["plush"]
+    public ToDict(): CollectionDict {
+        return {
+            id: this.id,
+            title: this.title,
+            artworks: this.artworks,
+            date: this.date?.toISOString(),
+            disc: this.disc,
+            songCount: this._songCount,
+            seconds: this.seconds
         }
+    }
+    public GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
+        const path = (key: string) => {
+            const value = this.artworks[key]
+            return value ? `${key}/${value}` : undefined
+        }
+        const art =
+            this.disc != undefined
+                ? path("disc")
+                : path("custom") ||
+                  path(Settings.preferredArtwork) ||
+                  path("default") ||
+                  path("disc") ||
+                  path("plush")
 
         if (!art) {
             return

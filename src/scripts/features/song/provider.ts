@@ -14,9 +14,8 @@ export default class SongProvider {
             return []
         }
 
-        const songs = []
-        let missing = []
-        let inDatabase: id[] = []
+        const songs: Song[] = []
+        const missing: id[] = []
 
         for (const id of ids) {
             const song = SongCache.Get(id)
@@ -27,40 +26,70 @@ export default class SongProvider {
             }
         }
 
-        if (missing.length > 0) {
-            inDatabase = await SongDatabase.GetExists(missing)
-            if (inDatabase.length > 0) {
-                const newSongs = await SongDatabase.GetMany(inDatabase)
+        let remaining = missing
+        if (remaining.length > 0) {
+            const cached = await SongCache.LoadMany(remaining)
+            if (cached.size > 0) {
+                for (const song of cached.values()) {
+                    songs.push(song)
+                }
+                remaining = remaining.filter(id => !cached.has(id))
+            }
+        }
+
+        if (remaining.length > 0) {
+            try {
+                // Don't open the downloads database on the critical path when
+                // the network can answer immediately; fall back offline.
+                const newSongs = await GetSongs(remaining)
                 for (const song of newSongs) {
                     SongCache.Set(song.id, song)
                     songs.push(song)
                 }
+            } catch (error) {
+                const inDatabase = await SongDatabase.GetExists(remaining)
+                if (inDatabase.length === 0) {
+                    throw error
+                }
+                const localSongs = await SongDatabase.GetMany(inDatabase)
+                for (const song of localSongs) {
+                    SongCache.Set(song.id, song)
+                    songs.push(song)
+                }
             }
-
-            missing = missing.filter(id => !inDatabase.includes(id))
         }
-
-        if (missing.length > 0) {
-            const newSongs = await GetSongs(missing)
-
-            for (const song of newSongs) {
-                SongCache.Set(song.id, song)
-                songs.push(song)
-            }
-        }
-
-        console.log(
-            `Loaded ${songs.length}/${ids.length}, Fetched ${missing.length}, Cached ${ids.length - missing.length - inDatabase.length}, In Database ${inDatabase.length ?? 0}`
-        )
 
         if (retainOrder) {
-            return songs.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+            const order = new Map(ids.map((id, index) => [id, index]))
+            return songs.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
         }
 
         return songs
     }
     public static async Get(id: id): Promise<Song | undefined> {
         return (await this.GetMany([id]))[0]
+    }
+
+    public static async GetManyProgressive(
+        ids: id[],
+        onProgress: (songs: Song[]) => void,
+        firstChunkSize = 30
+    ): Promise<Song[]> {
+        if (ids.length <= firstChunkSize) {
+            const all = await this.GetMany(ids, true)
+            onProgress(all)
+            return all
+        }
+
+        const firstIds = ids.slice(0, firstChunkSize)
+        const restIds = ids.slice(firstChunkSize)
+        const first = await this.GetMany(firstIds, true)
+        onProgress(first)
+
+        const rest = await this.GetMany(restIds, true)
+        const all = [...first, ...rest]
+        onProgress(all)
+        return all
     }
     public static async GetBatched(batches: id[][], retainSongOrder = false): Promise<Song[][]> {
         const merged = batches.flat()

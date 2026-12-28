@@ -10,7 +10,7 @@ import { InitMediaSession } from "@ts/features/playback/media-session.ts"
 import PlaybackController from "@ts/features/playback/playback"
 import SongProvider from "@ts/features/song/provider"
 
-import { isTauri } from "@tauri-apps/api/core"
+import { isTauri } from "@ts/utils/tauri"
 import { LoadTheme } from "@ts/state/theme.svelte"
 
 document.cookie = "cookie=A cookie for Neuro-sama; max-age=260000; secure; samesite=none; path=/"
@@ -22,10 +22,10 @@ function Main() {
     window.history.replaceState({}, "", location.href)
 
     InitializeLogin()
-    InitMediaSession()
     LoadTheme()
 
     mount(App, { target: document.body })
+    setTimeout(InitMediaSession, 0)
 
     if (songId) {
         SongProvider.Get(songId).then(song => {
@@ -63,7 +63,7 @@ window.Debug = async () => {
     debug.ImportDebug()
 }
 
-(async () => {
+;(async () => {
     if (isTauri()) {
         const { platform } = await import("@tauri-apps/plugin-os")
         if (platform() == "windows") {
