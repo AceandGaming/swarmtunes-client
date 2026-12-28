@@ -1,5 +1,5 @@
 import { Song } from "@ts/features/song/model"
-import { Fetch, Get, API_URL, Post, V1_API_URL, Put } from "./network"
+import { Fetch, Get, API_URL, IdsQuery, Post, V1_API_URL, Put } from "./network"
 
 type SongType = "original" | "collab" | "cover" | "mashup"
 
@@ -8,7 +8,14 @@ export async function GetSong(id: id): Promise<Song> {
     return Song.FromDict(json)
 }
 export async function GetSongs(ids: id[]): Promise<Song[]> {
-    const json = await Post(`/songs/batch`, { ids })
+    if (ids.length === 0) {
+        return []
+    }
+    // GET requests are cacheable by the CDN, unlike the dynamic batch POST.
+    const json =
+        ids.length <= 100
+            ? await Get(`/songs/?${IdsQuery(ids)}`)
+            : await Post(`/songs/batch`, { ids })
     return json.map(Song.FromDict)
 }
 
@@ -78,7 +85,9 @@ export function GetCoverUrl(
     path: string,
     size: "tiny" | "small" | "medium" | "large" | "extra" = "medium"
 ) {
-    return `${API_URL}/covers/${path}?size=${size}`
+    // Version the immutable cover URLs so stale cached renditions from older
+    // size mappings are replaced with the current dimensions.
+    return `${API_URL}/covers/${path}?size=${size}&v=2`
 }
 export async function UploadCover(path: string, file: File) {
     const formData = new FormData()

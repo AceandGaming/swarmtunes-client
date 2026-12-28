@@ -1,4 +1,4 @@
-import { isTauri } from "@tauri-apps/api/core"
+import { isTauri } from "@ts/utils/tauri"
 
 const SERVER_URL = import.meta.env.VITE_API_URL
 const API_VERSION = 2
@@ -35,6 +35,38 @@ export async function Fetch(
     return await fetch(url, init)
 }
 
+type PrefetchState = {
+    responses?: Record<string, Promise<any>>
+    ready?: Promise<any>
+    homeData?: any
+}
+
+declare global {
+    interface Window {
+        __swarmtunesPrefetch?: PrefetchState
+    }
+}
+
+async function TakePrefetchedJson(url: string): Promise<{ data: any } | undefined> {
+    const responses =
+        typeof window !== "undefined" ? window.__swarmtunesPrefetch?.responses : undefined
+    const promise = responses?.[url]
+    if (!promise) {
+        return undefined
+    }
+    delete responses[url]
+    return { data: await promise }
+}
+
+export function IdsQuery(ids: string[]) {
+    const params = new URLSearchParams()
+    for (const id of ids) {
+        params.append("id", id)
+    }
+    params.set("limit", "100")
+    return params.toString()
+}
+
 async function FetchJson(
     url: string,
     method: string = "GET",
@@ -43,6 +75,17 @@ async function FetchJson(
 ): Promise<any> {
     if (!url.startsWith("/")) {
         url = `/${url}`
+    }
+
+    if (method === "GET" && !authenticated) {
+        try {
+            const prefetched = await TakePrefetchedJson(url)
+            if (prefetched) {
+                return prefetched.data
+            }
+        } catch {
+            // The inline prefetch failed; fall back to a normal request.
+        }
     }
 
     const init: RequestInit = {
