@@ -1,7 +1,6 @@
 import AudioPlayer from "@ts/features/playback/audio"
 import type { Song } from "@ts/features/song/model"
 import SongProvider from "@ts/features/song/provider"
-import Device from "@ts/environment/device.svelte.ts"
 
 export default class OggPlayer extends AudioPlayer {
     public get played(): number {
@@ -109,14 +108,8 @@ export default class OggPlayer extends AudioPlayer {
         })
     }
 
-    public Play(): void {
-        if (this.audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA || Device.behavesMobile) {
-            this.audio.play()
-        } else {
-            this.audio.oncanplay = () => {
-                this.audio.play()
-            }
-        }
+    public async Play(): Promise<void> {
+        await this.audio.play()
     }
     public Pause(): void {
         this.audio.pause()

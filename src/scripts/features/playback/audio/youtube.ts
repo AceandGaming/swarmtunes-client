@@ -1,6 +1,5 @@
 import AudioPlayer from "@ts/features/playback/audio"
 import type { Song } from "@ts/features/song/model"
-import Device from "@ts/environment/device.svelte.ts"
 import { GetURLFromId } from "@ts/api/external/youtube"
 
 export default class YoutubePlayer extends AudioPlayer {
@@ -115,14 +114,8 @@ export default class YoutubePlayer extends AudioPlayer {
         })
     }
 
-    public Play(): void {
-        if (this.audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA || Device.behavesMobile) {
-            this.audio.play()
-        } else {
-            this.audio.oncanplay = () => {
-                this.audio.play()
-            }
-        }
+    public async Play(): Promise<void> {
+        await this.audio.play()
     }
     public Pause(): void {
         this.audio.pause()

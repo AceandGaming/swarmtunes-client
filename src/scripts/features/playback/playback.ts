@@ -2,6 +2,7 @@ import SongQueue from "@ts/features/playback/song-queue"
 import type { Song } from "@ts/features/song/model"
 import StoredValue from "@ts/utils/stored-value"
 import PlayerManager, { type RadioType } from "@ts/features/playback/player-manager"
+import Toasts from "@ui/toasts/state.svelte.ts"
 
 type Callbacks = {
     loadedSong: (song: Song) => void
@@ -84,25 +85,68 @@ class PlaybackController {
             return
         }
 
-        const player = await this.audio.RequestPlayer(song)
-        await player.Load(song)
-        this.Trigger("loadedSong", song)
+        try {
+            const player = await this.audio.RequestPlayer(song)
+            await player.Load(song)
+            this.Trigger("loadedSong", song)
 
-        this.audio.BeginPlayback(player, song)
+            await this.audio.BeginPlayback(player, song)
 
-        this.audio.Preload(this.queue.PeekNext())
+            this.audio.Preload(this.queue.PeekNext())
+        } catch (error) {
+            await this.HandlePlaybackFailure(error, song)
+        }
     }
     private async PlaySwarmfm() {
-        const player = await this.audio.RequestRadioPlayer("swarmfm")
-        await player.Load(this.currentSong!)
+        try {
+            const player = await this.audio.RequestRadioPlayer("swarmfm")
+            await player.Load(this.currentSong!)
 
-        this.audio.BeginPlayback(player, this.currentSong!)
+            await this.audio.BeginPlayback(player, this.currentSong!)
+        } catch (error) {
+            await this.HandlePlaybackFailure(error, this.currentSong)
+        }
     }
     private async PlayNeuro21() {
-        const player = await this.audio.RequestRadioPlayer("neuro21")
-        await player.Load(this.currentSong!)
+        try {
+            const player = await this.audio.RequestRadioPlayer("neuro21")
+            await player.Load(this.currentSong!)
 
-        this.audio.BeginPlayback(player, this.currentSong!)
+            await this.audio.BeginPlayback(player, this.currentSong!)
+        } catch (error) {
+            await this.HandlePlaybackFailure(error, this.currentSong)
+        }
+    }
+
+    private async HandlePlaybackFailure(error: unknown, song?: Song) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+            return
+        }
+
+        console.warn("Playback failed", error)
+
+        const title = song?.displayTitle
+        Toasts.Add(title ? `Failed to play "${title}"` : "Playback failed", "failure")
+
+        if (this.repeat || this.queue.loaded.length <= 1) {
+            this.Pause()
+            return
+        }
+
+        await this.Next()
+    }
+
+    private async ResumePlayback() {
+        const player = this.audio.activePlayer
+        if (!player) {
+            return
+        }
+
+        try {
+            await player.Play()
+        } catch (error) {
+            await this.HandlePlaybackFailure(error, this.currentSong)
+        }
     }
 
     public PlayRadio(type: RadioType) {
@@ -130,7 +174,7 @@ class PlaybackController {
             this.TriggerQueue()
             this.PlaySong(this.currentSong!)
         } else {
-            this.audio.activePlayer?.Play()
+            this.ResumePlayback()
         }
     }
     public Pause() {
@@ -217,12 +261,17 @@ class PlaybackController {
         }
         this.TriggerQueue()
 
-        const promoted = await this.audio.TryPromote(nextSong)
-        if (promoted) {
-            this.Trigger("loadedSong", nextSong)
-            this.audio.BeginPlayback(promoted, nextSong)
+        try {
+            const promoted = await this.audio.TryPromote(nextSong)
+            if (promoted) {
+                this.Trigger("loadedSong", nextSong)
+                await this.audio.BeginPlayback(promoted, nextSong)
 
-            this.audio.Preload(this.queue.PeekNext())
+                this.audio.Preload(this.queue.PeekNext())
+                return
+            }
+        } catch (error) {
+            await this.HandlePlaybackFailure(error, nextSong)
             return
         }
 

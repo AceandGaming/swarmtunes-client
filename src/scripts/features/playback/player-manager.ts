@@ -84,10 +84,16 @@ export default class PlayerManager {
      * Starts playback and records when the request was made so the real
      * time-to-play can be logged once audio progress begins.
      */
-    public BeginPlayback(player: AudioPlayer, song: Song) {
+    public async BeginPlayback(player: AudioPlayer, song: Song) {
         this.playRequestedAt = performance.now()
         this.playRequestedSong = song
-        player.Play()
+        try {
+            await player.Play()
+        } catch (error) {
+            this.playRequestedAt = undefined
+            this.playRequestedSong = undefined
+            throw error
+        }
     }
 
     public Pause() {

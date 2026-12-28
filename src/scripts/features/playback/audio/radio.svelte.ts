@@ -52,7 +52,7 @@ export default class RadioPlayer extends AudioPlayer {
     public Load(): Promise<void> | void {
         this.audio.load()
     }
-    public Play(): void {
+    public async Play(): Promise<void> {
         const buffered = this.audio.buffered;
 
         if (buffered.length > 0) {
@@ -63,7 +63,7 @@ export default class RadioPlayer extends AudioPlayer {
             }
         }
 
-        this.audio.play()
+        await this.audio.play()
     }
     public Pause(): void {
         this.audio.pause()

@@ -51,7 +51,7 @@ export default abstract class AudioPlayer {
     }
 
     public abstract Load(song: Song): Promise<void> | void
-    public abstract Play(): void
+    public abstract Play(): Promise<void>
     public abstract Pause(): void
     public abstract Destroy(): Promise<void> | void
     public abstract SetVolume(volume: number): void
