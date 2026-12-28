@@ -32,13 +32,18 @@ export const state = new MenuState()
 
 export default class ContextMenu {
     public static Show({ options, x, y }: { options: ContextMenuOption[]; x: number; y: number }) {
-        if (!options.length) {
+        const visibleOptions = options
+            .filter(o => o.visible !== false)
+            .filter(o => o.group !== ContextMenuGroup.Admin || auth.admin)
+            .sort((a, b) => (a.group ?? 0) - (b.group ?? 0))
+
+        if (!visibleOptions.length) {
+            state.visible = false
             return
         }
+
         state.visible = true
-        state.options = [...options]
-            .sort((a, b) => (a.group ?? 0) - (b.group ?? 0))
-            .filter(o => o.group !== ContextMenuGroup.Admin || auth.admin)
+        state.options = visibleOptions
         state.x = x
         state.y = y
     }

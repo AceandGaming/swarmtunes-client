@@ -7,6 +7,7 @@ interface Artist {
 }
 
 type SongType = "original" | "collab" | "cover" | "mashup"
+type SongAudioType = "gdrive" | "youtube" | "manual" | "neuro21" | "swarmfm"
 type SongDict = {
     id: id
     title: string
@@ -23,9 +24,68 @@ type SongDict = {
     seconds: number
 
     playable: boolean
-    audioType: string
+    audioType: SongAudioType
     audioId: string
     drmProtected: boolean
+}
+
+type SongSupportedFeatures = {
+    sharing: boolean
+    exporting: boolean
+    addToPlaylist: boolean
+    queueable: boolean
+    isRadio: boolean
+}
+
+function GetSupportedFeatures(song: Song): SongSupportedFeatures { 
+    const type = song.audioInfo.type
+    switch (type) {
+        case "gdrive":
+            return {
+                sharing: true,
+                exporting: true,
+                addToPlaylist: true,
+                queueable: true,
+                isRadio: false
+            }
+        case "youtube":
+            return {
+                sharing: true,
+                exporting: false,
+                addToPlaylist: true,
+                queueable: true,
+                isRadio: false
+            }
+        case "manual":
+            return {
+                sharing: true,
+                exporting: false,
+                addToPlaylist: true,
+                queueable: true,
+                isRadio: false
+            }
+        case "neuro21":
+            return {
+                sharing: false,
+                exporting: false,
+                addToPlaylist: false,
+                queueable: false,
+                isRadio: true
+            }
+        case "swarmfm":
+            return {
+                sharing: false,
+                exporting: false,
+                addToPlaylist: false,
+                queueable: false,
+                isRadio: true
+            }
+        
+        default: {
+            const exhaustiveCheck: never = type;
+            throw new Error(`Unhandled song audio type: ${exhaustiveCheck}`);
+        }
+    }
 }
 
 export class Song {
@@ -80,6 +140,10 @@ export class Song {
         }
     }
 
+    public get features() {
+        return GetSupportedFeatures(this)
+    }
+
     public constructor(
         public readonly id: id,
         public readonly title: string,
@@ -91,7 +155,7 @@ export class Song {
         public readonly type: SongType,
         public readonly seconds: number,
         private readonly playable: boolean,
-        private readonly audioType: string,
+        private readonly audioType: SongAudioType,
         private readonly audioId: string,
         private readonly drmProtected: boolean,
         private readonly artworkOverride?: string

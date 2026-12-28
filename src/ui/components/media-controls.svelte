@@ -16,10 +16,16 @@
         class: className = "media-controls"
     } = $props()
     let shuffleFlipping = $state(false)
+
+    const minimalControls = $derived(PlaybackState.currentSong ? PlaybackState.currentSong.features.isRadio : false)
 </script>
 
 {#snippet controls()}
-    <button onclick={() => PlaybackState.Previous()} class="previous icon-button">
+    <button
+        disabled={minimalControls}
+        onclick={() => PlaybackState.Previous()}
+        class="previous icon-button"
+    >
         <IconPlayerTrackPrevFilled size={iconSize * 1.5} />
     </button>
     <button onclick={() => PlaybackState.PlayPause()} class="play-pause icon-button">
@@ -29,7 +35,7 @@
             <IconPlayerPlayFilled size={iconSize * 1.5} />
         {/if}
     </button>
-    <button onclick={() => PlaybackState.Next()} class="next icon-button">
+    <button disabled={minimalControls} onclick={() => PlaybackState.Next()} class="next icon-button">
         <IconPlayerTrackNextFilled size={iconSize * 1.5} />
     </button>
 {/snippet}
@@ -40,11 +46,13 @@
             class="shuffle icon-button"
             class:active={PlaybackState.shuffle}
             class:flipping={shuffleFlipping}
+            disabled={minimalControls}
             onanimationend={() => (shuffleFlipping = false)}
             onclick={() => {
                 PlaybackState.ToggleShuffle()
                 shuffleFlipping = true
             }}
+            
         >
             <IconArrowsShuffle size={iconSize} />
         </button>
@@ -55,6 +63,7 @@
             onclick={() => PlaybackState.ToggleRepeat()}
             class="repeat icon-button"
             class:active={PlaybackState.repeat}
+            disabled={minimalControls}
         >
             <IconRepeat size={iconSize} />
         </button>

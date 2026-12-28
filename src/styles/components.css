@@ -53,6 +53,11 @@ button.icon-button {
         transform 0.1s ease,
         color 0.1s ease;
 }
+button.icon-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    filter: none;
+}
 
 button.icon-button :is(svg, img) {
     height: 100%;
@@ -61,7 +66,7 @@ button.icon-button :is(svg, img) {
     margin: auto;
 }
 
-button.icon-button:active {
+button.icon-button:not(:disabled):active {
     transform: scale(0.9);
 }
 

@@ -16,7 +16,9 @@ import Toasts from "@ui/toasts/state.svelte.ts"
 import { ExportSong } from "@ts/utils/export"
 
 export function CreateSongContextMenu(song: Song): ContextMenuOption[] {
-    if (song.id == "swarmfm") {
+    const features = song.features
+
+    if (features.isRadio) {
         return []
     }
 
@@ -25,14 +27,15 @@ export function CreateSongContextMenu(song: Song): ContextMenuOption[] {
             label: "Add to Queue",
             group: ContextMenuGroup.Queue,
             icon: IconPlus,
-            Action: () => PlaybackController.AddToQueue(song)
+            Action: () => PlaybackController.AddToQueue(song),
+            visible: features.queueable
         },
         {
             label: "Add to Playlist",
             group: ContextMenuGroup.Playlist,
             icon: IconPlaylistAdd,
             Action: () => AddToPlaylist(song),
-            visible: auth.loggedIn
+            visible: auth.loggedIn && features.addToPlaylist
         },
         {
             label: "Share",
@@ -41,7 +44,8 @@ export function CreateSongContextMenu(song: Song): ContextMenuOption[] {
             Action: async () => {
                 const url = "https://share.swarmtunes.com/?s=" + (await ShareSongV1(song.id))
                 CopyToClipboard(url)
-            }
+            },
+            visible: features.sharing
         },
         {
             label: "Export",
@@ -54,7 +58,8 @@ export function CreateSongContextMenu(song: Song): ContextMenuOption[] {
                 } finally {
                     RemoveToast()
                 }
-            }
+            },
+            visible: features.exporting
         },
         {
             label: "Edit Song",

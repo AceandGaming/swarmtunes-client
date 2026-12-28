@@ -142,12 +142,12 @@
         ContextMenu.Show({ options, x, y })
     }
     async function Share() {
-        if (!PlaybackState.currentSong) {
+        const song = PlaybackState.currentSong
+        if (!song?.features.sharing) {
             return
         }
 
-        const url =
-            "https://share.swarmtunes.com/?s=" + (await ShareSongV1(PlaybackState.currentSong.id))
+        const url = "https://share.swarmtunes.com/?s=" + (await ShareSongV1(song.id))
         try {
             CopyToClipboard(url)
         } catch {
@@ -188,7 +188,7 @@
     {/if}
     <div class="top">
         <div>
-            {#if PlaybackState.currentSong}
+            {#if PlaybackState.currentSong ? !PlaybackState.currentSong.features.isRadio : false}
                 <button class="context-menu icon-button" onclick={ShowContextMenu}>
                     <IconDots size="100%" />
                 </button>
@@ -197,7 +197,7 @@
         <h3>{info.date}</h3>
         <div>
             {#if Device.behavesMobile}
-                {#if PlaybackState.currentSong}
+                {#if PlaybackState.currentSong?.features.sharing}
                     <button class="share icon-button" onclick={Share}>
                         <IconShare3 size="100%" />
                     </button>
@@ -229,7 +229,7 @@
             <h2>{info.artists}</h2>
         </div>
 
-        {#if auth.loggedIn && PlaybackState.currentSong}
+        {#if auth.loggedIn && PlaybackState.currentSong?.features.addToPlaylist}
             <button
                 class="add-to-playlist icon-button"
                 onclick={() => AddToPlaylist(PlaybackState.currentSong!)}
