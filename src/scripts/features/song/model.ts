@@ -9,7 +9,7 @@ interface Artist {
 
 type SongType = "original" | "collab" | "cover" | "mashup"
 type SongAudioType = "gdrive" | "youtube" | "manual" | "neuro21" | "swarmfm"
-type SongDict = {
+export type SongDict = {
     id: id
     title: string
     titleOriginal?: string
@@ -191,21 +191,39 @@ export class Song {
             song.drmProtected
         )
     }
+    public ToDict(): SongDict {
+        return {
+            id: this.id,
+            title: this.title,
+            titleOriginal: this.titleOriginal,
+            artists: this.artists,
+            singers: this.singers,
+            artworks: this.artworks,
+            dateReleased: this.dateReleased.toISOString(),
+            type: this.type,
+            seconds: this.seconds,
+            playable: this.playable,
+            audioType: this.audioType,
+            audioId: this.audioId,
+            drmProtected: this.drmProtected
+        }
+    }
 
     public GetArtwork(size: "tiny" | "small" | "medium" | "large" | "extra" = "medium") {
         if (this.artworkOverride) {
             return this.artworkOverride
         }
 
-        const artworks = Object.fromEntries(
-            Object.entries(this.artworks).map(([key, value]) => [key, `${key}/${value}`])
-        )
+        const path = (key: string) => {
+            const value = this.artworks[key]
+            return value ? `${key}/${value}` : undefined
+        }
         const art =
-            artworks["custom"] ||
-            artworks[Settings.preferredArtwork] ||
-            artworks["default"] ||
-            artworks["disc"] ||
-            artworks["plush"]
+            path("custom") ||
+            path(Settings.preferredArtwork) ||
+            path("default") ||
+            path("disc") ||
+            path("plush")
 
         if (!art) {
             return

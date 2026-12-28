@@ -9,30 +9,46 @@ export default class CollectionProvider {
             return collection
         }
 
+        const cached = await CollectionCache.LoadMany([id])
+        collection = cached.get(id)
+        if (collection) {
+            return collection
+        }
+
         collection = await GetCollection(id)
         CollectionCache.Set(id, collection)
         return collection
     }
     public static async GetMany(ids: id[], retainOrder = false): Promise<Collection[]> {
         const collections = CollectionCache.GetMany(ids)
-        const storedIds = collections.map(collection => collection.id)
+        const storedIds = new Set(collections.map(collection => collection.id))
 
-        const missing = ids.filter(id => !storedIds.includes(id))
-        if (missing.length == 0) {
-            return collections
+        const missingMemory = ids.filter(id => !storedIds.has(id))
+        if (missingMemory.length > 0) {
+            const cached = await CollectionCache.LoadMany(missingMemory)
+            for (const collection of cached.values()) {
+                if (!storedIds.has(collection.id)) {
+                    collections.push(collection)
+                    storedIds.add(collection.id)
+                }
+            }
         }
 
-        const newCollections = await GetCollections(missing)
-        for (const collection of newCollections) {
-            CollectionCache.Set(collection.id, collection)
+        const missing = ids.filter(id => !storedIds.has(id))
+        if (missing.length > 0) {
+            const newCollections = await GetCollections(missing)
+            for (const collection of newCollections) {
+                CollectionCache.Set(collection.id, collection)
+                collections.push(collection)
+            }
         }
 
-        const result = [...collections, ...newCollections]
         if (retainOrder) {
-            return result.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+            const order = new Map(ids.map((id, index) => [id, index]))
+            return collections.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
         }
 
-        return result
+        return collections
     }
     public static async GetBatched(
         batches: id[][],

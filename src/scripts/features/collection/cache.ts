@@ -1,20 +1,10 @@
-import type { Collection } from "@ts/features/collection/model"
+import { Collection, type CollectionDict } from "@ts/features/collection/model"
+import { CreateTieredCache } from "@ts/utils/tiered-cache"
 
-class CollectionCache {
-    private collections = new Map<string, Collection>()
+const cache = CreateTieredCache<Collection, CollectionDict>(
+    "collection",
+    collection => collection.ToDict(),
+    dict => Collection.FromDict(dict)
+)
 
-    public GetMany(ids: id[]): Collection[] {
-        return ids
-            .map(id => this.collections.get(id))
-            .filter(collection => collection !== undefined)
-    }
-    public Get(id: id): Collection | undefined {
-        return this.GetMany([id])[0]
-    }
-    public Set(id: id, song: Collection): void {
-        this.collections.set(id, song)
-    }
-}
-
-const cache = new CollectionCache()
 export default cache
