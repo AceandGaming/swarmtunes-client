@@ -15,8 +15,7 @@ export default class SongProvider {
         }
 
         const songs = []
-        let missing = []
-        let inDatabase: id[] = []
+        const missing: id[] = []
 
         for (const id of ids) {
             const song = SongCache.Get(id)
@@ -28,30 +27,26 @@ export default class SongProvider {
         }
 
         if (missing.length > 0) {
-            inDatabase = await SongDatabase.GetExists(missing)
-            if (inDatabase.length > 0) {
-                const newSongs = await SongDatabase.GetMany(inDatabase)
+            try {
+                // Don't open IndexedDB on the critical path when the network
+                // can answer immediately; only fall back to downloads offline.
+                const newSongs = await GetSongs(missing)
                 for (const song of newSongs) {
                     SongCache.Set(song.id, song)
                     songs.push(song)
                 }
+            } catch (error) {
+                const inDatabase = await SongDatabase.GetExists(missing)
+                if (inDatabase.length === 0) {
+                    throw error
+                }
+                const localSongs = await SongDatabase.GetMany(inDatabase)
+                for (const song of localSongs) {
+                    SongCache.Set(song.id, song)
+                    songs.push(song)
+                }
             }
-
-            missing = missing.filter(id => !inDatabase.includes(id))
         }
-
-        if (missing.length > 0) {
-            const newSongs = await GetSongs(missing)
-
-            for (const song of newSongs) {
-                SongCache.Set(song.id, song)
-                songs.push(song)
-            }
-        }
-
-        console.log(
-            `Loaded ${songs.length}/${ids.length}, Fetched ${missing.length}, Cached ${ids.length - missing.length - inDatabase.length}, In Database ${inDatabase.length ?? 0}`
-        )
 
         if (retainOrder) {
             return songs.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))

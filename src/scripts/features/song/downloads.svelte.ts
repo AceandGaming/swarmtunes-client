@@ -22,9 +22,6 @@ const personalDb = new Database<DownloadRef>("song-downloads", true)
 
 const downloadedSongs = new SvelteSet<string>([])
 
-sharedDb.Open()
-personalDb.Open()
-
 $effect.root(() => {
     $effect(() => {
         if (!auth.initialized) {
