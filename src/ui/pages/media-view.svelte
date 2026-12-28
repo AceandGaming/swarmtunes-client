@@ -32,9 +32,11 @@
     import { auth } from "@ts/state/auth.svelte.ts"
 
     let loading = $state(true)
+    let fullyLoaded = $state(false)
 
     let songs: Song[] = $state([])
     let media = $derived(Ui.media.current)
+    let loadPromise: Promise<Song[]> | undefined
 
     let query: string = $state("")
     let currentSongs: Song[] = $state([])
@@ -45,7 +47,7 @@
     let loadRequestId = 0
 
     let canReorder = $derived(
-        media instanceof Playlist && query.length === 0 && order == "userOrder"
+        media instanceof Playlist && fullyLoaded && query.length === 0 && order == "userOrder"
     )
 
     const sortOptions = $derived.by(() => {
@@ -141,6 +143,8 @@
         query = ""
         order = "userOrder"
         loading = true
+        fullyLoaded = false
+        loadPromise = undefined
 
         if (!currentMedia) {
             loading = false
@@ -150,35 +154,70 @@
         if (currentMedia instanceof Song) {
             songs = [currentMedia]
             loading = false
+            fullyLoaded = true
             return
         }
 
-        currentMedia
-            .GetSongs()
-            .then(s => {
+        const load = (async () => {
+            if (currentMedia instanceof Collection) {
+                await currentMedia.LoadSongs()
+            } else if (currentMedia instanceof Playlist) {
+                await currentMedia.LoadSongs()
+            } else {
+                return []
+            }
+
+            if (requestId !== loadRequestId || media !== currentMedia) {
+                return []
+            }
+
+            return await SongProvider.GetManyProgressive(currentMedia.GetSongIds(), partial => {
                 if (requestId !== loadRequestId || media !== currentMedia) {
                     return
                 }
                 loading = false
-                songs = s
+                songs = partial
+            })
+        })()
+
+        loadPromise = load
+            .then(all => {
+                if (requestId !== loadRequestId || media !== currentMedia) {
+                    return all
+                }
+                loading = false
+                fullyLoaded = true
+                songs = all
+                return all
             })
             .catch(error => {
                 if (requestId !== loadRequestId || media !== currentMedia) {
-                    return
+                    return songs
                 }
                 console.warn("Failed to load songs", error)
                 loading = false
+                return songs
             })
     })
 
-    function OnItemClick(song: Song) {
-        PlaybackController.Play({ song, songs })
+    async function OnItemClick(song: Song) {
+        const source = media
+        const all = (await loadPromise) ?? songs
+        if (media !== source) {
+            return
+        }
+        PlaybackController.Play({ song, songs: all.length > 0 ? all : [song] })
     }
-    function OnCoverClick() {
+    async function OnCoverClick() {
         if (loading) {
             return
         }
-        PlaybackController.Play({ songs })
+        const source = media
+        const all = (await loadPromise) ?? songs
+        if (media !== source) {
+            return
+        }
+        PlaybackController.Play({ songs: all })
     }
 
     function CreatePlaylistItemContextMenu(song: Song) {
