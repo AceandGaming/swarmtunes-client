@@ -42,7 +42,9 @@
             setTimeout(() => {
                 showMore = true
                 EnsureSelectedRadio()
-                GetHomeMashups().then(value => (mashups = value))
+                GetHomeMashups()
+                    .then(value => (mashups = value))
+                    .catch(error => console.warn("Failed to load home mashups", error))
             }, 0)
         })
     }
@@ -81,11 +83,15 @@
     let originals = $state<Collection[] | undefined>()
     let mashups = $state<Song[] | undefined>()
 
+    function LoadSection<T>(promise: Promise<T>, apply: (value: T) => void) {
+        promise.then(apply).catch(error => console.warn("Failed to load home data", error))
+    }
+
     const home = GetHome()
-    home.recentlyPlayed.then(value => (recentlyPlayed = value))
-    home.setlists.then(value => (setlists = value))
-    home.discs.then(value => (discs = value))
-    home.originals.then(value => (originals = value))
+    LoadSection(home.recentlyPlayed, value => (recentlyPlayed = value))
+    LoadSection(home.setlists, value => (setlists = value))
+    LoadSection(home.discs, value => (discs = value))
+    LoadSection(home.originals, value => (originals = value))
 
     const recent = $derived.by(() => {
         if (!setlists || !originals) {
