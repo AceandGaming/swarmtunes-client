@@ -1,5 +1,6 @@
 import { GetCoverUrl } from "@ts/api/song"
 import Settings from "@ts/state/settings.svelte.ts"
+import { FormatDate } from "@ts/utils/format"
 
 interface Artist {
     name: string
@@ -37,7 +38,7 @@ type SongSupportedFeatures = {
     isRadio: boolean
 }
 
-function GetSupportedFeatures(song: Song): SongSupportedFeatures { 
+function GetSupportedFeatures(song: Song): SongSupportedFeatures {
     const type = song.audioInfo.type
     switch (type) {
         case "gdrive":
@@ -80,10 +81,10 @@ function GetSupportedFeatures(song: Song): SongSupportedFeatures {
                 queueable: false,
                 isRadio: true
             }
-        
+
         default: {
-            const exhaustiveCheck: never = type;
-            throw new Error(`Unhandled song audio type: ${exhaustiveCheck}`);
+            const exhaustiveCheck: never = type
+            throw new Error(`Unhandled song audio type: ${exhaustiveCheck}`)
         }
     }
 }
@@ -124,11 +125,7 @@ export class Song {
     }
 
     public get displayDate() {
-        return this.dateReleased.toLocaleDateString("en-AU", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        })
+        return FormatDate(this.dateReleased)
     }
 
     public get audioInfo() {

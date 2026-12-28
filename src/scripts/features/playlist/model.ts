@@ -3,6 +3,7 @@ import { GetCoverUrl } from "@ts/api/song"
 import type { Song } from "@ts/features/song/model"
 import SongProvider from "@ts/features/song/provider"
 import Settings from "@ts/state/settings.svelte.ts"
+import { FormatDate } from "@ts/utils/format"
 
 type PlaylistType = "user" | "likedSongs"
 type PlaylistDict = {
@@ -25,11 +26,7 @@ export class Playlist {
         return `${this.songCount} Songs`
     }
     public get displayDate() {
-        return this.dateCreated.toLocaleDateString("en-AU", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        })
+        return FormatDate(this.dateCreated)
     }
     public get songCount() {
         if (this.items) {
