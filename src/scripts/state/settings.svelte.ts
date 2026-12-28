@@ -1,9 +1,9 @@
-import { isTauri } from "@tauri-apps/api/core"
-import { invoke as invokeT } from "@tauri-apps/api/core"
+import { isTauri } from "@ts/utils/tauri"
 
-let invoke: typeof invokeT
-if (isTauri()) {
-    invoke = (await import("@tauri-apps/api/core")).invoke
+let invokePromise: Promise<(typeof import("@tauri-apps/api/core"))["invoke"]> | undefined
+function Invoke(...args: Parameters<(typeof import("@tauri-apps/api/core"))["invoke"]>) {
+    invokePromise ??= import("@tauri-apps/api/core").then(module => module.invoke)
+    return invokePromise.then(invoke => invoke(...args))
 }
 
 const defaultSettings = {
@@ -48,7 +48,7 @@ if (isTauri()) {
     $effect.root(() => {
         $effect(() => {
             const snapshot = $state.snapshot(settings)
-            invoke("update_settings", { settings: snapshot }).catch(e => {
+            Invoke("update_settings", { settings: snapshot }).catch(e => {
                 console.error("Failed to sync settings to Rust", e)
             })
         })

@@ -1,13 +1,7 @@
 /* eslint-disable svelte/prefer-svelte-reactivity */
 import { IconLayoutGrid, IconWorld, IconSettings } from "@tabler/icons-svelte-runes"
 import type { Component } from "svelte"
-import { isTauri } from "@tauri-apps/api/core"
-import type { openUrl as openUrlT } from "@tauri-apps/plugin-opener"
-
-let openUrl: typeof openUrlT
-if (isTauri()) {
-    openUrl = (await import("@tauri-apps/plugin-opener")).openUrl
-}
+import { isTauri } from "@ts/utils/tauri"
 
 export type Page = {
     name: string
@@ -66,8 +60,10 @@ function UpdatePage(url: URL) {
     const name = url.pathname.split("/")[1]
     if (name in pages) {
         currentPage = pages[name]
-    } else {
+    } else if (name !== "") {
         console.warn(`Page ${name} not found`)
+        currentPage = pages.home
+    } else {
         currentPage = pages.home
     }
 }
@@ -76,8 +72,6 @@ let currentPage: Page = $state(pages.home)
 
 $effect.root(() => {
     $effect(() => {
-        console.log(`Navigated to ${currentPage.label}`)
-
         const url = `/${currentPage.name}`
         if (url === new URL(location.href).pathname) {
             return
@@ -113,7 +107,7 @@ export default {
         const url = new URL(href, currentUrl)
         if (url.host != currentUrl.host) {
             if (isTauri()) {
-                openUrl(url.href)
+                import("@tauri-apps/plugin-opener").then(({ openUrl }) => openUrl(url.href))
             } else {
                 window.open(url.href, "_blank")
             }

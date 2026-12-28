@@ -1,7 +1,7 @@
 import PlaybackController from "@ts/features/playback/playback"
 import type { Song } from "@ts/features/song/model"
 import Device from "@ts/environment/device.svelte.ts"
-import { isTauri } from "@tauri-apps/api/core"
+import { isTauri } from "@ts/utils/tauri"
 
 async function UpdateTauriMetadata(song: Song) {
     if (!isTauri()) {
