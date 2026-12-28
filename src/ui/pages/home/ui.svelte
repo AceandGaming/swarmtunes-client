@@ -1,7 +1,7 @@
 <script lang="ts">
     import PlaybackState from "@ts/features/playback/playback.svelte.ts"
     import ItemSticks from "@ui/components/item-sticks.svelte"
-    import { GetHome, GetHomeSync } from "@ui/pages/home/state.svelte.ts"
+    import { GetHome, GetHomeMashups } from "@ui/pages/home/state.svelte.ts"
     import Cover from "@ui/components/cover.svelte"
     import Ui from "@ts/state/ui.svelte.ts"
     import ItemCards from "@ui/components/item-cards.svelte"
@@ -42,6 +42,7 @@
             setTimeout(() => {
                 showMore = true
                 EnsureSelectedRadio()
+                GetHomeMashups().then(value => (mashups = value))
             }, 0)
         })
     }
@@ -74,21 +75,17 @@
         }
     })
 
-    const syncHome = GetHomeSync()
-    let recentlyPlayed = $state<Collection[] | undefined>(syncHome?.recentlyPlayed)
-    let setlists = $state<Collection[] | undefined>(syncHome?.setlists)
-    let discs = $state<Collection[] | undefined>(syncHome?.discs)
-    let originals = $state<Collection[] | undefined>(syncHome?.originals)
-    let mashups = $state<Song[] | undefined>(syncHome?.mashups)
+    let recentlyPlayed = $state<Collection[] | undefined>()
+    let setlists = $state<Collection[] | undefined>()
+    let discs = $state<Collection[] | undefined>()
+    let originals = $state<Collection[] | undefined>()
+    let mashups = $state<Song[] | undefined>()
 
-    if (!syncHome) {
-        const home = GetHome()
-        home.recentlyPlayed.then(value => (recentlyPlayed = value))
-        home.setlists.then(value => (setlists = value))
-        home.discs.then(value => (discs = value))
-        home.originals.then(value => (originals = value))
-        home.mashups.then(value => (mashups = value))
-    }
+    const home = GetHome()
+    home.recentlyPlayed.then(value => (recentlyPlayed = value))
+    home.setlists.then(value => (setlists = value))
+    home.discs.then(value => (discs = value))
+    home.originals.then(value => (originals = value))
 
     const recent = $derived.by(() => {
         if (!setlists || !originals) {

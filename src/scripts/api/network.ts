@@ -38,7 +38,6 @@ export async function Fetch(
 type PrefetchState = {
     responses?: Record<string, Promise<any>>
     ready?: Promise<any>
-    homeData?: any
 }
 
 declare global {

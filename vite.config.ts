@@ -26,9 +26,12 @@ function HomePrefetchPlugin(apiUrl: string) {
     responses[path] = promise;
     return promise;
   };
-  const homePromise = json("/home?originalType=collection&hydrate=true").then((home) => {
-    if (home.hydrated) {
-      window.__swarmtunesPrefetch.homeData = home;
+  let hasPersistentCache = false;
+  try {
+    hasPersistentCache = !!localStorage.getItem("swarmtunes-cache-v1");
+  } catch {}
+  const homePromise = json("/home?originalType=collection").then((home) => {
+    if (hasPersistentCache) {
       return home;
     }
     const collectionIds = [].concat(
@@ -37,12 +40,8 @@ function HomePrefetchPlugin(apiUrl: string) {
       home.recentlyPlayed || [],
       home.originals || []
     );
-    const songIds = home.mashups || [];
     if (collectionIds.length > 0 && collectionIds.length <= 100) {
       json("/collections/?" + idsQuery(collectionIds));
-    }
-    if (songIds.length > 0 && songIds.length <= 100) {
-      json("/songs/?" + idsQuery(songIds));
     }
     return home;
   });
