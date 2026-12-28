@@ -15,21 +15,12 @@ import { LoadTheme } from "@ts/state/theme.svelte"
 
 document.cookie = "cookie=A cookie for Neuro-sama; max-age=260000; secure; samesite=none; path=/"
 
-async function WaitForHomePrefetch() {
-    const ready = window.__swarmtunesPrefetch?.ready
-    if (!ready) {
-        return
-    }
-    await Promise.race([ready, new Promise(resolve => setTimeout(resolve, 60))])
-}
-
-async function Main() {
+function Main() {
     const currentUrl = new URL(window.location.href)
 
     const songId = currentUrl.searchParams.get("song")
     window.history.replaceState({}, "", location.href)
 
-    await WaitForHomePrefetch()
     InitializeLogin()
     LoadTheme()
 
