@@ -41,6 +41,8 @@
 
     let order: string = $state("userOrder")
 
+    let loadRequestId = 0
+
     let canReorder = $derived(
         media instanceof Playlist && query.length === 0 && order == "userOrder"
     )
@@ -104,21 +106,42 @@
     })
 
     $effect(() => {
-        if (!media) {
-            return
-        }
+        const currentMedia = media
+        const requestId = ++loadRequestId
 
+        songs = []
+        currentSongs = []
+        query = ""
+        order = "userOrder"
         loading = true
-        if (media instanceof Song) {
-            songs = [media]
+
+        if (!currentMedia) {
             loading = false
             return
         }
 
-        media.GetSongs().then(s => {
+        if (currentMedia instanceof Song) {
+            songs = [currentMedia]
             loading = false
-            songs = s
-        })
+            return
+        }
+
+        currentMedia
+            .GetSongs()
+            .then(s => {
+                if (requestId !== loadRequestId || media !== currentMedia) {
+                    return
+                }
+                loading = false
+                songs = s
+            })
+            .catch(error => {
+                if (requestId !== loadRequestId || media !== currentMedia) {
+                    return
+                }
+                console.warn("Failed to load songs", error)
+                loading = false
+            })
     })
 
     function OnItemClick(song: Song) {

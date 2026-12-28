@@ -99,6 +99,6 @@ export class Collection {
     public async GetSongs(): Promise<Song[]> {
         await this.LoadSongs()
 
-        return await SongProvider.GetMany(this.GetSongIds())
+        return await SongProvider.GetMany(this.GetSongIds(), true)
     }
 }
