@@ -3,7 +3,6 @@ import type { Song } from "@ts/features/song/model"
 import StoredValue from "@ts/utils/stored-value"
 import PlayerManager, { type RadioType } from "@ts/features/playback/player-manager"
 import Toasts from "@ui/toasts/state.svelte.ts"
-import { neuro21, swarmfm } from "@ts/core/radio.svelte"
 
 type Callbacks = {
     loadedSong: (song: Song) => void
@@ -153,11 +152,9 @@ class PlaybackController {
     public PlayRadio(type: RadioType) {
         switch (type) {
             case "swarmfm":
-                swarmfm.EnsureStarted()
                 this.PlaySwarmfm()
                 break
             case "neuro21":
-                neuro21.EnsureStarted()
                 this.PlayNeuro21()
                 break
         }

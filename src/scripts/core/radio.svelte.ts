@@ -14,16 +14,30 @@ type Metadata = {
 export class RadioLiveMeta {
     public currentTime: number
     public duration: number
-
     public currentSong: Song | undefined
 
-    private started = false
-    private timeout: ReturnType<typeof setTimeout> | undefined
-                                
+    private active = false
+    private interval: ReturnType<typeof setInterval> | undefined
+
     private lastFetch?: number
     private lastTime: number
 
+    private subscribers: Set<number>
+    private nextId: number
+
+    private metadataStale: boolean
+
     private async UpdateMeta() {
+        console.log("Fetching metadata")
+
+        const Update = () => {
+            if (this.active) {
+                this.UpdateMeta()
+            } else {
+                this.metadataStale = true
+            }
+        }
+
         try {
             const meta = await this.FetchMeta()
 
@@ -39,43 +53,72 @@ export class RadioLiveMeta {
                 secondsTillEnd = 5
             }
 
-            this.timeout = setTimeout(() => this.UpdateMeta(), secondsTillEnd * 1000)
+            this.metadataStale = false
+
+            setTimeout(() => Update(), secondsTillEnd * 1000)
         } catch (error) {
             console.warn("Failed to update radio metadata", error)
-            this.timeout = setTimeout(() => this.UpdateMeta(), 10_000)
+            setTimeout(() => Update(), 10_000)
         }
     }
 
-    constructor(
-        private FetchMeta: () => Promise<Metadata>
-    ) {
+    constructor(private FetchMeta: () => Promise<Metadata>) {
         this.currentTime = $state(0)
         this.duration = $state(0)
 
         this.currentSong = $state()
         this.lastTime = 0
+
+        // eslint-disable-next-line svelte/prefer-svelte-reactivity
+        this.subscribers = new Set()
+        this.metadataStale = true
+        this.nextId = 0
     }
 
-    public EnsureStarted() {
-        if (this.started) {
+    public Subscribe() {
+        const id = this.nextId
+        this.nextId += 1
+
+        this.Start()
+
+        this.subscribers.add(id)
+        return id
+    }
+    public Unsubscribe(id: number) {
+        this.subscribers.delete(id)
+
+        if (this.subscribers.size === 0) {
+            this.Stop()
+        }
+    }
+
+    private Start() {
+        if (this.active) {
             return
         }
-        this.started = true
+        this.active = true
 
-        setInterval(() => {
+        console.log("Starting meta update")
+
+        this.interval = setInterval(() => {
             if (this.currentSong && this.lastFetch) {
                 this.currentTime = (performance.now() - this.lastFetch) / 1000 + this.lastTime
             }
         }, UPDATE_INTERVAL * 1000)
 
-        this.UpdateMeta()
-    }
-
-    public Stop() {
-        if (this.timeout) {
-            clearTimeout(this.timeout)
-            this.timeout = undefined
+        if (this.metadataStale) {
+            this.UpdateMeta()
         }
+    }
+    private Stop() {
+        console.log("Stopping meta update")
+
+        if (this.interval) {
+            clearInterval(this.interval)
+            this.interval = undefined
+        }
+
+        this.active = false
     }
 }
 

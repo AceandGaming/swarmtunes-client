@@ -13,12 +13,14 @@ function WaitForEmotes() {
         return emotePromise
     }
 
-    emotePromise = Promise.allSettled(CHANEL_IDS.map(async (channelId) => {
-        const emotesOfChannel = await GetEmotesOfChannel(channelId)
-        for (const emote of emotesOfChannel) {
-            emotes.set(emote.name, emote)
-        }
-    }))
+    emotePromise = Promise.allSettled(
+        CHANEL_IDS.map(async channelId => {
+            const emotesOfChannel = await GetEmotesOfChannel(channelId)
+            for (const emote of emotesOfChannel) {
+                emotes.set(emote.name, emote)
+            }
+        })
+    )
 
     return emotePromise
 }

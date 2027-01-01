@@ -47,9 +47,8 @@ export function CreateSongFromNeuro21(meta: Neuro21NowPlaying): Song {
     if (matches === null) {
         title = meta.song.title
         singer = ""
-    }
-    else {
-        [, title, singer] = matches
+    } else {
+        ;[, title, singer] = matches
     }
 
     const singers: string[] = singer.split(" & ").map(singer => {
@@ -64,7 +63,6 @@ export function CreateSongFromNeuro21(meta: Neuro21NowPlaying): Song {
     })
 
     const artists = meta.song.artist.split("/")
-    
 
     return new Song(
         meta.song.id,

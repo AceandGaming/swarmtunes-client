@@ -19,6 +19,7 @@ export default class RadioPlayer extends AudioPlayer {
 
     private audio: HTMLAudioElement
     private effectCleanup: ReturnType<typeof $effect.root>
+    private radioId: ReturnType<RadioLiveMeta["Subscribe"]>
 
     constructor(
         onPlay: () => void,
@@ -31,6 +32,8 @@ export default class RadioPlayer extends AudioPlayer {
         private radio: RadioLiveMeta
     ) {
         super(onPlay, onPause, onUpdate, onEnded)
+
+        this.radioId = radio.Subscribe()
 
         this.audio = new Audio()
 
@@ -53,13 +56,13 @@ export default class RadioPlayer extends AudioPlayer {
         this.audio.load()
     }
     public async Play(): Promise<void> {
-        const buffered = this.audio.buffered;
+        const buffered = this.audio.buffered
 
         if (buffered.length > 0) {
-            const end = buffered.end(buffered.length - 1);
+            const end = buffered.end(buffered.length - 1)
 
             if (Number.isFinite(end) && end > 0) {
-                this.audio.currentTime = Math.max(0, end - RADIO_BUFFER);
+                this.audio.currentTime = Math.max(0, end - RADIO_BUFFER)
             }
         }
 
@@ -70,12 +73,13 @@ export default class RadioPlayer extends AudioPlayer {
     }
     public Destroy(): Promise<void> | void {
         this.audio.src = ""
-
         this.audio.remove()
         // @ts-ignore
         this.audio = null
 
         this.effectCleanup()
+
+        this.radio.Unsubscribe(this.radioId)
     }
     public SetVolume(volume: number): void {
         this.audio.volume = volume

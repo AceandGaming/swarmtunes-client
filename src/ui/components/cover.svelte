@@ -9,6 +9,7 @@
     let {
         item,
         lazy = true,
+        priority = "auto",
         colour = $bindable(),
         loading = $bindable(true),
         sizes = "auto",
@@ -21,6 +22,7 @@
         sizes?: string
         colour?: Color
         loading?: boolean
+        priority?: "auto" | "high" | "low"
         extractColour?: boolean
         onLoaded?: () => void
         onFailed?: () => void
@@ -104,7 +106,7 @@
 <img
     class="cover"
     loading={lazy ? "lazy" : "eager"}
-    fetchpriority={lazy ? undefined : "high"}
+    fetchpriority={priority}
     src={imageSrcs
         ? imageSrcs.medium
         : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}

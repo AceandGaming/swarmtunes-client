@@ -17,7 +17,9 @@
     } = $props()
     let shuffleFlipping = $state(false)
 
-    const minimalControls = $derived(PlaybackState.currentSong ? PlaybackState.currentSong.features.isRadio : false)
+    const minimalControls = $derived(
+        PlaybackState.currentSong ? PlaybackState.currentSong.features.isRadio : false
+    )
 </script>
 
 {#snippet controls()}
@@ -35,7 +37,11 @@
             <IconPlayerPlayFilled size={iconSize * 1.5} />
         {/if}
     </button>
-    <button disabled={minimalControls} onclick={() => PlaybackState.Next()} class="next icon-button">
+    <button
+        disabled={minimalControls}
+        onclick={() => PlaybackState.Next()}
+        class="next icon-button"
+    >
         <IconPlayerTrackNextFilled size={iconSize * 1.5} />
     </button>
 {/snippet}
@@ -52,7 +58,6 @@
                 PlaybackState.ToggleShuffle()
                 shuffleFlipping = true
             }}
-            
         >
             <IconArrowsShuffle size={iconSize} />
         </button>

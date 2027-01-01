@@ -24,17 +24,21 @@
     <input type="text" bind:value={search} placeholder="Search Emotes" />
     <div class="clip">
         {#if open}
-        <div class="emotes">
-            {#await GetAllEmotes()}
-                <div class="loading-text" ></div>
-            {:then emotes} 
-                {#each emotes.filter(emote => emote.name.includes(search)) as emote}
-                    <button class="no-defaults" title={emote.name} onclick={() => onclick(emote)}>
-                        <Emote emote={emote} --emote-size="50px" />
-                    </button>
-                {/each}
-            {/await}
-        </div>
+            <div class="emotes">
+                {#await GetAllEmotes()}
+                    <div class="loading-text"></div>
+                {:then emotes}
+                    {#each emotes.filter(emote => emote.name.includes(search)) as emote}
+                        <button
+                            class="no-defaults"
+                            title={emote.name}
+                            onclick={() => onclick(emote)}
+                        >
+                            <Emote emote={emote} --emote-size="50px" />
+                        </button>
+                    {/each}
+                {/await}
+            </div>
         {/if}
     </div>
 </div>

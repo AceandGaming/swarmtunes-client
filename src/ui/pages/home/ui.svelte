@@ -12,7 +12,6 @@
     import { Search } from "@ts/api/song"
     import type { Song } from "@ts/features/song/model"
     import type { Collection } from "@ts/features/collection/model"
-    import { onMount } from "svelte"
     import playbackController from "@ts/features/playback/playback"
     import { GetAllSongsOfCollections } from "@ts/utils/misc"
     import Markup from "@ui/components/markup.svelte"
@@ -31,32 +30,15 @@
     const currentRadio = $derived(stations.find(option => option.id === station)!.radio)
 
     let showMore = $state(false)
-    let moreQueued = false
-
-    function RevealMore() {
-        if (moreQueued) {
-            return
-        }
-        moreQueued = true
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                showMore = true
-                EnsureSelectedRadio()
-                GetHomeMashups()
-                    .then(value => (mashups = value))
-                    .catch(error => console.warn("Failed to load home mashups", error))
-            }, 0)
-        })
-    }
-
-    function EnsureSelectedRadio() {
-        stations.find(option => option.id === station)?.radio.EnsureStarted()
-    }
-
     function SelectStation(id: Station["id"]) {
         station = id
-        stations.find(option => option.id === id)?.radio.EnsureStarted()
     }
+
+    $effect(() => {
+        const radio = currentRadio
+        const id = radio.Subscribe()
+        return () => radio.Unsubscribe(id)
+    })
 
     const SongContextMenu = (song: Song) =>
         import("@ts/features/song/context-menu").then(module => module.CreateSongContextMenu(song))
@@ -64,18 +46,6 @@
         import("@ts/features/collection/context-menu").then(module =>
             module.CreateCollectionContextMenu(collection)
         )
-
-    onMount(() => {
-        // Cover loading is the critical path; these are fallbacks so the radio
-        // card and below-the-fold sections still load if the first cover is
-        // slow or fails.
-        const radioTimeout = setTimeout(EnsureSelectedRadio, 1500)
-        const moreTimeout = setTimeout(RevealMore, 800)
-        return () => {
-            clearTimeout(radioTimeout)
-            clearTimeout(moreTimeout)
-        }
-    })
 
     let recentlyPlayed = $state<Collection[] | undefined>()
     let setlists = $state<Collection[] | undefined>()
@@ -178,9 +148,10 @@
                             <Cover
                                 item={recent}
                                 lazy={false}
+                                priority="high"
                                 sizes="(max-width: 600px) 150px, clamp(200px, 20vw, 300px)"
-                                onLoaded={RevealMore}
-                                onFailed={RevealMore}
+                                onLoaded={() => (showMore = true)}
+                                onFailed={() => (showMore = true)}
                             />
                             <div class="info">
                                 <h1><Markup content={recent.displayTitle} /></h1>
@@ -226,7 +197,6 @@
                     </div>
                     <div class="swarmfm">
                         {const song = $derived(currentRadio.currentSong)}
-
                         {#if showMore}
                             <div
                                 class="cover"
@@ -234,7 +204,7 @@
                                 role="button"
                                 tabindex="0"
                             >
-                                <Cover item={song} />
+                                <Cover item={song} lazy={false} />
                                 <div class="overlay"><IconPlayerPlayFilled size="unset" /></div>
                             </div>
                             <div class="info">
@@ -261,18 +231,16 @@
         <section class="originals">
             <div style="position: relative;">
                 <h1 class="neuro-text">Originals</h1>
-                {#if showMore}
-                    <button
-                        class="primary"
-                        onclick={async () => {
-                            const songs = await GetAllSongsOfCollections(originals ?? [])
+                <button
+                    class="primary"
+                    onclick={async () => {
+                        const songs = await GetAllSongsOfCollections(originals ?? [])
 
-                            playbackController.Play({ songs })
-                        }}
-                    >
-                        Play
-                    </button>
-                {/if}
+                        playbackController.Play({ songs })
+                    }}
+                >
+                    Play
+                </button>
             </div>
             {#if originals && showMore}
                 <ItemCards items={originals} />
@@ -297,13 +265,13 @@
                             </button>
                         </div>
 
-                        {#if mashups}
+                        {#await GetHomeMashups() then mashups}
                             <ItemList
                                 items={mashups}
                                 onItemClick={song => PlaybackState.Play({ song, songs: mashups })}
                                 contextMenu={SongContextMenu}
                             />
-                        {/if}
+                        {/await}
                     </div>
                     <div class="box">
                         <div style="position: relative;">

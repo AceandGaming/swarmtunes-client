@@ -44,7 +44,7 @@ export async function Logout() {
 
     hasSession.set(false)
     user = undefined
-} 
+}
 
 export async function Initialize() {
     if (initialized) {
