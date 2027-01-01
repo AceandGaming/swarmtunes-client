@@ -36,10 +36,6 @@ export default class PlayerManager {
         private readonly canPreload: () => boolean
     ) {}
 
-    /**
-     * Returns the player to use for a song, switching player implementations
-     * when needed. Any preload is discarded because the active song changed.
-     */
     public async RequestPlayer(song: Song): Promise<AudioPlayer> {
         const PlayerClass = await this.PlayerClassFor(song)
 
@@ -107,10 +103,6 @@ export default class PlayerManager {
         this.player?.SetVolume(volume)
     }
 
-    /**
-     * Requests that the given song is preloaded while the current one plays.
-     * The download is deferred until it cannot compete with active playback.
-     */
     public Preload(nextSong?: Song) {
         this.pendingNextSong = nextSong
         this.preloadPending = !!nextSong
@@ -146,8 +138,6 @@ export default class PlayerManager {
         this.preloadSong = undefined
         this.preloadClass = undefined
 
-        // Destroying the old player revokes its own blob URL. The promoted
-        // player keeps its URL and takes ownership of it as the active player.
         this.player?.Destroy()
         this.player = player
 
@@ -214,10 +204,7 @@ export default class PlayerManager {
             return
         }
 
-        // Starting a second download while the current song is still buffering
-        // makes it compete for bandwidth (very noticeable when throttled).
-        // Wait until the current song is fully buffered or paused, otherwise
-        // retry on the next time update.
+        // Wait until the current song is fully buffered or paused, otherwise retry on the next time update.
         if (this.IsPlaybackUsingBandwidth()) {
             return
         }
@@ -233,8 +220,6 @@ export default class PlayerManager {
             return false
         }
 
-        // A play has been requested but hasn't produced audio yet: it is still
-        // buffering, so don't start another download on top of it.
         if (this.playRequestedAt !== undefined) {
             return true
         }
@@ -245,16 +230,12 @@ export default class PlayerManager {
 
         const duration = player.duration
 
-        // Unknown duration (e.g. a live stream): there is no safe point to wait for.
         if (duration <= 0) {
             return false
         }
 
         const remaining = Math.max(0, duration - player.played)
 
-        // Only preload once the current song has buffered all (or almost all)
-        // of its audio. Otherwise the next download competes with the active
-        // one, which makes playback stall on throttled connections.
         return player.bufferedAhead < remaining - 2
     }
 
@@ -274,8 +255,6 @@ export default class PlayerManager {
         try {
             await player.Load(nextSong)
 
-            // A different preload (or none at all) superseded this one while
-            // the audio source was loading.
             if (this.preload !== player) {
                 return
             }

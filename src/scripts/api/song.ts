@@ -85,8 +85,6 @@ export function GetCoverUrl(
     path: string,
     size: "tiny" | "small" | "medium" | "large" | "extra" = "medium"
 ) {
-    // Version the immutable cover URLs so stale cached renditions from older
-    // size mappings are replaced with the current dimensions.
     return `${API_URL}/covers/${path}?size=${size}&v=2`
 }
 export async function UploadCover(path: string, file: File) {

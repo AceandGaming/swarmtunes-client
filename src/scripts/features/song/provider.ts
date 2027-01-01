@@ -39,8 +39,6 @@ export default class SongProvider {
 
         if (remaining.length > 0) {
             try {
-                // Don't open the downloads database on the critical path when
-                // the network can answer immediately; fall back offline.
                 const newSongs = await GetSongs(remaining)
                 for (const song of newSongs) {
                     SongCache.Set(song.id, song)

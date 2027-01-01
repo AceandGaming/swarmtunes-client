@@ -67,8 +67,6 @@ export default class OggPlayer extends AudioPlayer {
 
         const audio = await SongProvider.GetAudio(song.id)
 
-        // The player may have been destroyed (or had its load superseded)
-        // while the audio source was being fetched.
         if (this.destroyed) {
             audio.Dispose()
             return

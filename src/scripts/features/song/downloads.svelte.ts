@@ -15,8 +15,6 @@ type DownloadRef = {
     id: string
 }
 
-// Shared between all users - songs are not personal data, only the list of
-// downloaded songs is.
 const sharedDb = new Database<Item>("songs")
 const personalDb = new Database<DownloadRef>("song-downloads", true)
 

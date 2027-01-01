@@ -88,7 +88,6 @@ function QueueRecord(record: CacheRecord<any>, entry: MemoryEntry<any>) {
     pendingRecords.push(record)
     pendingEntries.push(entry)
     if (persistTimer === undefined) {
-        // Delay persistence past the initial render/first-cover critical path.
         persistTimer = setTimeout(FlushPendingRecords, 200)
     }
 }
@@ -116,7 +115,7 @@ function PrunePersistentCache() {
                 await cacheDb.Delete(...remove)
             }
         } catch {
-            // Persistent caching is best-effort; failures must not break loading.
+            // Failures must not break loading.
         } finally {
             prunePromise = undefined
         }
@@ -261,7 +260,7 @@ export function CreateTieredCache<TModel, TData>(
                     setTimeout(() => void cacheDb.Delete(...expired).catch(() => {}), 200)
                 }
             } catch {
-                // Ignore IndexedDB failures and fall back to the network.
+                // Fall back to the network.
             }
 
             return result

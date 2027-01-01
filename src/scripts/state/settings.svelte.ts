@@ -43,8 +43,7 @@ $effect.root(() => {
 })
 
 if (isTauri()) {
-    // Any setting in this object is automatically available to Rust via
-    // SettingsState in src-tauri/src/settings.rs.
+    // Any setting in this object is automatically available to Rust
     $effect.root(() => {
         $effect(() => {
             const snapshot = $state.snapshot(settings)

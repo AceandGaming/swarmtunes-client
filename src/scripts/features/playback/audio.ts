@@ -43,9 +43,6 @@ export default abstract class AudioPlayer {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public async WaitForReady(timeout: number = 15000): Promise<void> {}
 
-    /**
-     * Seconds of audio buffered ahead of the current playback position.
-     */
     public get bufferedAhead(): number {
         return 0
     }
