@@ -92,7 +92,7 @@ class PlaybackController {
             if (this.currentSong?.id == id) {
                 this.Next()
             }
-        }, 500) 
+        }, 500)
     }
 
     private async PlaySong(song: Song) {
