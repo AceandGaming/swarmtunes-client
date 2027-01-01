@@ -137,8 +137,10 @@ class PlaybackController {
     }
 
     private async HandlePlaybackFailure(error: unknown, song?: Song) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-            return
+        if (error instanceof DOMException) {
+            if (error.name === "NotAllowedError" || error.name === "AbortError") {
+                return
+            }
         }
 
         console.warn("Playback failed", error)
