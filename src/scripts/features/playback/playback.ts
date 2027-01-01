@@ -56,6 +56,7 @@ class PlaybackController {
     } = {}
 
     private audio: PlayerManager
+    private failureSkipCount: number = 0
 
     constructor() {
         this.audio = new PlayerManager(
@@ -79,9 +80,25 @@ class PlaybackController {
         this.Trigger("timeUpdate", player.played, player.duration)
     }
 
+    private async OnCannotPlay() {
+        if (this.failureSkipCount > 3) {
+            console.error("Refusing to skip: Too many failures")
+            return
+        }
+        this.failureSkipCount++
+
+        const id = this.currentSong?.id
+        setTimeout(() => {
+            if (this.currentSong?.id == id) {
+                this.Next()
+            }
+        }, 500) 
+    }
+
     private async PlaySong(song: Song) {
         if (!song.audioInfo.playable) {
-            this.Next()
+            Toasts.Add("Cannot play song", "failure")
+            this.OnCannotPlay()
             return
         }
 
@@ -93,6 +110,7 @@ class PlaybackController {
             await this.audio.BeginPlayback(player, song)
 
             this.audio.Preload(this.queue.PeekNext())
+            this.failureSkipCount = 0
         } catch (error) {
             await this.HandlePlaybackFailure(error, song)
         }
@@ -133,7 +151,7 @@ class PlaybackController {
             return
         }
 
-        await this.Next()
+        await this.OnCannotPlay()
     }
 
     private async ResumePlayback() {
