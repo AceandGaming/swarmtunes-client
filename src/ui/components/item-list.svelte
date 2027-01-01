@@ -43,7 +43,6 @@
 
     let element: HTMLElement
 
-    let toggledFlip = $derived(animate ? flipNoScale : () => ({ duration: 0 }))
     let draggable = $derived(onReorder !== undefined)
     let showHandles = $derived(draggable && Device.behavesMobile)
 
@@ -111,83 +110,108 @@
     {/if}
 {/snippet}
 
-<ul bind:this={element} class="item-list">
-    {#each items as item (item.id)}
-        <li
-            animate:toggledFlip={{ duration: 300 }}
-            class:unavailable={"playable" in item && !item.audioInfo.playable}
-            data-id={item.id}
-            {@attach Interaction({
-                onContextMenu: async e => {
-                    if (!contextMenu) {
-                        return
-                    }
+{#snippet itemContent(item: T)}
+    <div class="cover-wrapper">
+        <Cover item={item} />
+        {#if extraInfo && item instanceof Song && GetDownloads().has(item.id)}
+            <IconDown size="unset" />
+        {/if}
+    </div>
+    <div class="info">
+        <h1>
+            {item.displayTitle}
+        </h1>
+        <h2 class="sub-text">{item.subtitle}</h2>
+    </div>
+    {#if extraInfo}
+        <p class="sub-text date-info">{item.displayDate}</p>
+
+        {#if Device.behavesMobile}
+            {@render likeButton(item)}
+
+            {#if !Device.looksMobile}
+                <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
+            {/if}
+        {:else}
+            <div class="extra-animation-wrapper">
+                {@render likeButton(item)}
+
+                <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
+            </div>
+        {/if}
+
+        {#if contextMenu}
+            <button
+                class="context-menu-button icon-button"
+                style:--button-height={Device.behavesMobile ? "65%" : "50%"}
+                onclick={async e => {
+                    e.stopPropagation()
                     const options = await contextMenu(item)
                     ContextMenu.ShowWithEvent(e, options)
-                },
-                onClick: () => onItemClick?.(item)
-            })}
+                }}
+            >
+                <IconDotsVertical size="100%" />
+            </button>
+        {/if}
+    {/if}
+    {#if trailing}
+        <div class="trailing">
+            {@render trailing(item)}
+        </div>
+    {/if}
+    {#if showHandles}
+        <button
+            class="drag-handle icon-button"
+            data-ignore-interaction="true"
+            title="Drag to reorder"
+            aria-label="Drag to reorder"
         >
-            <div class="cover-wrapper">
-                <Cover item={item} />
-                {#if extraInfo && item instanceof Song && GetDownloads().has(item.id)}
-                    <IconDown size="unset" />
-                {/if}
-            </div>
-            <div class="info">
-                <h1>
-                    {item.displayTitle}
-                </h1>
-                <h2 class="sub-text">{item.subtitle}</h2>
-            </div>
-            {#if extraInfo}
-                <p class="sub-text date-info">{item.displayDate}</p>
+            <IconGripVertical size={18} />
+        </button>
+    {/if}
+{/snippet}
 
-                {#if Device.behavesMobile}
-                    {@render likeButton(item)}
-
-                    {#if !Device.looksMobile}
-                        <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
-                    {/if}
-                {:else}
-                    <div class="extra-animation-wrapper">
-                        {@render likeButton(item)}
-
-                        <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
-                    </div>
-                {/if}
-
-                {#if contextMenu}
-                    <button
-                        class="context-menu-button icon-button"
-                        style:--button-height={Device.behavesMobile ? "65%" : "50%"}
-                        onclick={async e => {
-                            e.stopPropagation()
-                            const options = await contextMenu(item)
-                            ContextMenu.ShowWithEvent(e, options)
-                        }}
-                    >
-                        <IconDotsVertical size="100%" />
-                    </button>
-                {/if}
-            {/if}
-            {#if trailing}
-                <div class="trailing">
-                    {@render trailing(item)}
-                </div>
-            {/if}
-            {#if showHandles}
-                <button
-                    class="drag-handle icon-button"
-                    data-ignore-interaction="true"
-                    title="Drag to reorder"
-                    aria-label="Drag to reorder"
-                >
-                    <IconGripVertical size={18} />
-                </button>
-            {/if}
-        </li>
-    {/each}
+<ul bind:this={element} class="item-list">
+    {#if animate}
+        {#each items as item (item.id)}
+            <li
+                animate:flipNoScale={{ duration: 300 }}
+                class:unavailable={"playable" in item && !item.audioInfo.playable}
+                data-id={item.id}
+                {@attach Interaction({
+                    onContextMenu: async e => {
+                        if (!contextMenu) {
+                            return
+                        }
+                        const options = await contextMenu(item)
+                        ContextMenu.ShowWithEvent(e, options)
+                    },
+                    onClick: () => onItemClick?.(item)
+                })}
+            >
+                {@render itemContent(item)}
+            </li>
+        {/each}
+    {:else}
+        {#each items as item (item.id)}
+            <li
+                class:unavailable={"playable" in item && !item.audioInfo.playable}
+                data-id={item.id}
+                {@attach Interaction({
+                    onContextMenu: async e => {
+                        if (!contextMenu) {
+                            return
+                        }
+                        const options = await contextMenu(item)
+                        ContextMenu.ShowWithEvent(e, options)
+                    },
+                    onClick: () => onItemClick?.(item)
+                })}
+            >
+                {@render itemContent(item)}
+            </li>
+        {/each}
+    {/if}
 </ul>
 
 <style>

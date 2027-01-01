@@ -29,7 +29,6 @@
     let creatingSortable = false
 
     let draggable = $derived(onReorder !== undefined)
-    let toggledFlip = $derived(animate ? flipNoScale : () => ({ duration: 0 }))
     let itemLookup = $derived(new Map(items.map(item => [item.id, item])))
 
     async function CreateSortable() {
@@ -115,11 +114,19 @@
 {/snippet}
 
 <div class="item-cards" class:grid={grid} bind:this={element}>
-    {#each items as item (item.id)}
-        <div class="card-wrapper" data-id={item.id} animate:toggledFlip={{ duration: 300 }}>
-            {@render Card(item)}
-        </div>
-    {/each}
+    {#if animate}
+        {#each items as item (item.id)}
+            <div class="card-wrapper" data-id={item.id} animate:flipNoScale={{ duration: 300 }}>
+                {@render Card(item)}
+            </div>
+        {/each}
+    {:else}
+        {#each items as item (item.id)}
+            <div class="card-wrapper" data-id={item.id}>
+                {@render Card(item)}
+            </div>
+        {/each}
+    {/if}
 </div>
 
 <style>
