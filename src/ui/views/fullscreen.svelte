@@ -265,17 +265,6 @@
         >
             <div class="dragger" class:edit={editQueue}></div>
 
-            <!-- TODO: FIX. The editing system is kinda stupiud and buggy-->
-            <!-- <button
-                class="icon-button edit-button"
-                onclick={() => editQueue = !editQueue}
-            >
-                {#if editQueue}
-                    <IconEditFilled size={30} />
-                {:else}
-                    <IconEdit size={30} />
-                {/if}
-            </button> -->
             <div class="scroll">
                 <ItemList
                     items={PlaybackState.queue.slice(0, 20)}
@@ -420,12 +409,6 @@
             &.edit {
                 opacity: 0;
             }
-        }
-
-        .edit-button {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
         }
 
         .scroll {
