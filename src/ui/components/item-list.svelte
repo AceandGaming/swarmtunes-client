@@ -96,6 +96,7 @@
     {#if auth.loggedIn && item instanceof Song}
         <button
             class="like-button icon-button"
+            data-ignore-interaction="true"
             onclick={e => {
                 e.stopPropagation()
                 likedSongs?.ToggleSongLike(item.id)
@@ -127,22 +128,23 @@
         <p class="sub-text date-info">{item.displayDate}</p>
 
         {#if Device.behavesMobile}
-            {@render likeButton(item)}
-
             {#if !Device.looksMobile}
                 <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
             {/if}
+
+            {@render likeButton(item)}
         {:else}
             <div class="extra-animation-wrapper">
-                {@render likeButton(item)}
-
                 <p class="sub-text duration">{FormatDuration(item.seconds)}</p>
+
+                {@render likeButton(item)}
             </div>
         {/if}
 
         {#if contextMenu}
             <button
                 class="context-menu-button icon-button"
+                data-ignore-interaction="true"
                 style:--button-height={Device.behavesMobile ? "65%" : "50%"}
                 onclick={async e => {
                     e.stopPropagation()
@@ -327,6 +329,8 @@
         .like-button {
             position: absolute;
             max-width: 100%;
+
+            z-index: 1;
 
             opacity: 0;
         }
