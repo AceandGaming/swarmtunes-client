@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "check": "tsc --noEmit; svelte-check; eslint src/; prettier --check src/"
+    "check": "tsc --noEmit; svelte-check; eslint src/; prettier --check src/",
+    "check:ts": "tsc --noEmit; svelte-check",
+    "check:lint": "eslint src/; prettier --check src/"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
