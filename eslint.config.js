@@ -9,6 +9,17 @@ import "eslint-plugin-only-warn"
 
 const gitignorePath = path.resolve(import.meta.dirname, ".gitignore")
 
+// ESLint's --cache flag requires the config to be serializable. Strip
+// non-serializable compiler callbacks that are only needed by Svelte itself.
+const svelteLintConfig = {
+    ...svelteConfig,
+    compilerOptions: Object.fromEntries(
+        Object.entries(svelteConfig.compilerOptions).filter(
+            ([, value]) => typeof value !== "function"
+        )
+    )
+}
+
 export default defineConfig(
     includeIgnoreFile(gitignorePath),
     js.configs.recommended,
@@ -36,7 +47,7 @@ export default defineConfig(
                 projectService: true,
                 extraFileExtensions: [".svelte"],
                 parser: ts.parser,
-                svelteConfig
+                svelteConfig: svelteLintConfig
             }
         }
     },
