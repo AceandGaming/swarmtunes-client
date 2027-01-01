@@ -273,7 +273,19 @@
             <button class="icon-button play-button" onclick={OnCoverClick}>
                 <IconPlayerPlayFilled size="40" />
             </button>
-            <input class="search" bind:value={query} placeholder="Search" type="text" />
+            <div class="search-box">
+                <input bind:value={query} placeholder="Search" type="text" />
+                {#if query.length > 0}
+                    <button
+                        class="clear-search icon-button"
+                        type="button"
+                        aria-label="Clear search"
+                        onclick={() => (query = "")}
+                    >
+                        <IconX />
+                    </button>
+                {/if}
+            </div>
             {#if media instanceof Playlist && auth.loggedIn}
                 {const downloading = $derived(Downloading())}
                 {#key downloading}
@@ -452,17 +464,29 @@
         z-index: 0;
         gap: 5px;
     }
-    header > nav .search {
+    header > nav .search-box {
+        position: relative;
+
         flex: 0 1 200px;
         min-width: 0;
+    }
+    header > nav .search-box input {
+        width: 100%;
 
         filter: opacity(0.8);
         transition: filter 0.2s ease-in-out;
-        padding: 5px 10px;
+        padding: 5px 34px 5px 10px;
         height: 30px;
     }
-    header > nav .search:focus {
+    header > nav .search-box input:focus {
         filter: opacity(1);
+    }
+    header > nav .search-box .clear-search {
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        translate: 0 -50%;
+        cursor: pointer;
     }
     header > nav .sort-control {
         flex: 0 1 max-content;
@@ -508,7 +532,7 @@
             right: 10px;
             width: 35px;
         }
-        header > nav .search {
+        header > nav .search-box input {
             font-size: 16px;
             height: 35px;
         }
